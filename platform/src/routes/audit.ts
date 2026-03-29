@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { sendError } from "../lib/errors.js";
+import { sendError, UNAUTHENTICATED_MESSAGE } from "../lib/errors.js";
 import { resolveActiveTenant } from "../lib/tenant.js";
 
 const querySchema = z.object({
@@ -33,7 +33,7 @@ export async function registerAuditRoutes(app: FastifyInstance): Promise<void> {
     const rid = request.platformContext.requestId;
     const uid = request.session.userId;
     if (!uid) {
-      sendError(reply, 401, "UNAUTHENTICATED", "Not authenticated", rid);
+      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
       return;
     }
 

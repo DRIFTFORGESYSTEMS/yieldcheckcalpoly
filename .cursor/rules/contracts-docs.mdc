@@ -9,7 +9,13 @@ alwaysApply: true
 
 # Contracts & docs
 
-**No parallel API design — contract first, then code.** Read and update `docs/CONTRACTS.md` **before** implementing or changing routes, payloads, auth, tenancy, or env contracts. Implementation must match the doc in the **same change** (same PR); do not add “temporary” or duplicate endpoints outside the contract.
+**Prime directive — read `docs/CONTRACTS.md` first (v0.3.x).** Implement only what matches it. **No parallel API design:** contract first, then code. Update `docs/CONTRACTS.md` in the **same change** as any API, auth, tenancy, or env contract change.
+
+**Related rules:** `monorepo-scope.mdc`, `security-baseline.mdc`, `git-commit-push.mdc`, `b2b-planner-handbook.mdc`, `workflow-reminders.mdc`.
+
+**Two DB tracks:** `platform/src/db/migrations/` (Node API / plain Postgres) vs `platform/supabase/migrations/` (Supabase vault + RLS) — see `platform/supabase/README.md` and CONTRACTS **Prime directive**; do not mix tenant models on one DB without reconciling.
+
+**Handoff:** Spec pass — re-read CONTRACTS vs code; fix doc or code. Prefer **Conventional Commits** at stable boundaries.
 
 - The source of truth for cross-team alignment is `docs/CONTRACTS.md` (create if missing).
 - If you change any of the following, update `docs/CONTRACTS.md` in the **same** change:

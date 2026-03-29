@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import argon2 from "argon2";
 import { z } from "zod";
 import { writeAuditEvent } from "../lib/audit.js";
-import { sendError } from "../lib/errors.js";
+import { sendError, UNAUTHENTICATED_MESSAGE } from "../lib/errors.js";
 import { userHasTenantAccess } from "../lib/tenant.js";
 
 const loginBody = z.object({
@@ -55,13 +55,13 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       | undefined;
 
     if (!user) {
-      sendError(reply, 401, "UNAUTHENTICATED", "Invalid credentials", rid);
+      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
       return;
     }
 
     const valid = await argon2.verify(user.password_hash, password);
     if (!valid) {
-      sendError(reply, 401, "UNAUTHENTICATED", "Invalid credentials", rid);
+      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
       return;
     }
 
@@ -139,7 +139,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       const rid = request.platformContext.requestId;
       const uid = request.session.userId;
       if (!uid) {
-        sendError(reply, 401, "UNAUTHENTICATED", "Not authenticated", rid);
+        sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
         return;
       }
 
@@ -195,7 +195,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     const rid = request.platformContext.requestId;
     const uid = request.session.userId;
     if (!uid) {
-      sendError(reply, 401, "UNAUTHENTICATED", "Not authenticated", rid);
+      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
       return;
     }
 
@@ -204,7 +204,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     const user = userRes.rows[0] as { id: string; email: string } | undefined;
     if (!user) {
       await request.session.destroy();
-      sendError(reply, 401, "UNAUTHENTICATED", "Not authenticated", rid);
+      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
       return;
     }
 

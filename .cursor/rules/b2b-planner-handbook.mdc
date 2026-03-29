@@ -5,6 +5,7 @@ alwaysApply: true
 
 # B2B monorepo — planner summary
 
+- **Prime directive:** Read `docs/CONTRACTS.md` first (v0.3.x). Implement only what matches; contract + code in the same PR. Optional rationale: `docs/DECISIONS.md`.
 - **Goal:** B2B-grade: tenant-safe data, no secrets in browser bundles, observability, repeatable deploys, login + audit, honest security/legal claims.
 - **Truth:** `docs/CONTRACTS.md` is the cross-team contract (auth, tenancy, errors, env vars, v1 APIs). Read it before implementing; update it in the same change as contract-affecting code.
 - **CONTRACTS wins:** If agents disagree, update `docs/CONTRACTS.md` once, then everyone follows it.

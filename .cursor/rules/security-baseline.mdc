@@ -3,11 +3,12 @@ description: Baseline security expectations for B2B SaaS work
 globs:
   - "platform/**"
   - "apps/**"
-alwaysApply: false
+alwaysApply: true
 ---
 
 # Security baseline
 
+- Align with `docs/CONTRACTS.md` (§2 tenancy, §3 errors: **401 `UNAUTHENTICATED`** + generic message, **403 tenant scope `TENANT_MISMATCH`**).
 - Never commit secrets, API keys, tokens, or production credentials. Use env vars and secret managers; `.env` stays local/untracked.
 - Never put privileged third-party API keys in frontend bundles (avoid exposing secrets via `VITE_*` for sensitive operations).
 - Assume multi-tenant isolation: every data access must be authorized for the current tenant; do not trust tenant identifiers from the client without verification.

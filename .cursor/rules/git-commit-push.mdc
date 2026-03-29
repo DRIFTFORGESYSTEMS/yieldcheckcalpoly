@@ -2,7 +2,7 @@
 description: Git hygiene — commit and push at meaningful boundaries with good messages
 globs:
   - "**/*"
-alwaysApply: false
+alwaysApply: true
 ---
 
 # Git: commit & push

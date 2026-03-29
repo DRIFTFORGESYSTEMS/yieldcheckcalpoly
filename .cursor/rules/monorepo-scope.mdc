@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Monorepo scope
 
-- `platform/`: shared backend concerns (auth, tenancy, DB, audit logs, server-side integrations, shared libraries).
+- `platform/`: shared backend concerns (auth, tenancy, DB, audit logs, server-side integrations, shared libraries). **You own `platform/` and `docs/CONTRACTS.md` for anything the API promises;** app work only **consumes** that contract.
 - `apps/*`: product UI and product-specific logic; calls platform via documented APIs in `docs/CONTRACTS.md`.
 - Avoid duplicating auth/tenant logic inside each app; prefer shared platform behavior.
 - Keep changes minimal and scoped to the user request; avoid drive-by refactors unrelated to the task.

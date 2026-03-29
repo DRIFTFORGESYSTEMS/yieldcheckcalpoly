@@ -1,5 +1,8 @@
 import type { FastifyReply } from "fastify";
 
+/** §3 — use with HTTP 401 and `UNAUTHENTICATED` (do not leak why auth failed). */
+export const UNAUTHENTICATED_MESSAGE = "Unauthorized.";
+
 export type ErrorCode =
   | "VALIDATION_ERROR"
   | "BAD_REQUEST"

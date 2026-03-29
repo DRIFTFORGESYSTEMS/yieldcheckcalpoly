@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { writeAuditEvent } from "../lib/audit.js";
-import { sendError } from "../lib/errors.js";
+import { sendError, UNAUTHENTICATED_MESSAGE } from "../lib/errors.js";
 
 const createTenantBody = z.object({
   name: z.string().trim().min(1).max(200),
@@ -12,7 +12,7 @@ export async function registerTenantRoutes(app: FastifyInstance): Promise<void> 
     const rid = request.platformContext.requestId;
     const uid = request.session.userId;
     if (!uid) {
-      sendError(reply, 401, "UNAUTHENTICATED", "Not authenticated", rid);
+      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
       return;
     }
 
@@ -42,7 +42,7 @@ export async function registerTenantRoutes(app: FastifyInstance): Promise<void> 
     const rid = request.platformContext.requestId;
     const uid = request.session.userId;
     if (!uid) {
-      sendError(reply, 401, "UNAUTHENTICATED", "Not authenticated", rid);
+      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
       return;
     }
 

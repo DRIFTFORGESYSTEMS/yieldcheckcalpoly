@@ -1,6 +1,19 @@
-# API & platform contracts (v0.3.1 — draft)
+# API & platform contracts (v0.3.3 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
+
+### Prime directive (v0.3 family)
+
+1. **Read this file first.** Implement only what matches it. Any API, auth, tenancy, or env change → update **`docs/CONTRACTS.md` in the same change** (same PR).
+2. **Optional rationale:** `docs/DECISIONS.md` — short “we chose X because …” entries.
+3. **Scope:** `platform/` = server truth: auth, DB, tenancy, audit, integrations, `/api/v1`. `apps/*` must **not** duplicate tenant/auth logic; they call documented APIs only.
+4. **Ownership:** Platform work **owns `platform/` and `docs/CONTRACTS.md`** for anything the API promises; app agents **only consume** the contract.
+5. **Two database tracks** — do **not** apply both tenant/vault models to the **same** DB without reconciling (see `platform/supabase/README.md`):
+   - **`platform/src/db/migrations/`** — plain Postgres for the **Node/Fastify** API (`npm run db:migrate`).
+   - **`platform/supabase/migrations/`** — Supabase-only `tenants` + `vault_entries`, RLS, JWT `partner_id`, **no `service_role`** on those tables (Data Sovereignty Pledge).
+6. **Supabase vault:** JWTs MUST carry **`partner_id`** in `app_metadata` or `user_metadata` (see comments in that migration).
+7. **Platform build order (when extending):** health + ready + request id + errors → DB → tenant enforcement → auth → audit → product API slice.
+8. **Handoff — spec pass:** Re-read this doc vs code; list violations; fix **code or doc**. Commit/push at stable boundaries; use **Conventional Commits** (`feat(platform):`, `docs:`, …).
 
 ## Start here (boss / planner + all agents)
 
@@ -89,7 +102,7 @@ All non-2xx JSON responses SHOULD use this envelope (field names stable for clie
 ```json
 {
   "error": {
-    "code": "TENANT_FORBIDDEN",
+    "code": "INTERNAL_ERROR",
     "message": "Human-readable summary for operators and support.",
     "request_id": "01jqxyz..."
   }
@@ -106,7 +119,7 @@ All non-2xx JSON responses SHOULD use this envelope (field names stable for clie
 |--------|-------------------------|
 | 400 | `VALIDATION_ERROR`, `BAD_REQUEST` |
 | 401 | `UNAUTHENTICATED`, `UNAUTHORIZED` |
-| 403 | `FORBIDDEN`, `TENANT_FORBIDDEN`, `TENANT_MISMATCH` |
+| 403 | `FORBIDDEN`, `TENANT_MISMATCH` (wrong tenant/partner scope — **prefer `TENANT_MISMATCH`**), other `FORBIDDEN` |
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT` |
 | 429 | `RATE_LIMITED` |
@@ -333,7 +346,7 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 | **Secrets in browser** | Server-only secret storage; session or short-lived tokens; public env for non-sensitive config only. |
 | **Missing tenant isolation** | Mandatory `tenant_id` on rows; data-layer injection; tests that prove cross-tenant access fails. |
 | **Backups / RPO-RTO** | Automated backups; **tested restore**; encryption at rest; documented RPO/RTO targets when you sell B2B. |
-| **Monitoring** | Structured logs (§4) + metrics + alerts on 5xx, latency, auth failures; synthetic checks on `/health/ready`. |
+| **Monitoring** | Structured logs (§4) + metrics + alerts on 5xx, latency, auth failures; synthetic checks on `/api/v1/health/ready`. |
 
 ### Reliability & hardening (checklist)
 
@@ -358,3 +371,4 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 | v0.3 | 2026-03-28 | Documented 401 (`UNAUTHENTICATED`) and 403 (`TENANT_MISMATCH`) error JSON; Supabase scaffold under `platform/supabase/migrations/`. |
 | v0.3.1 | 2026-03-28 | Planner coordination: CONTRACTS wins; one pilot API slice + one pilot app; spec pass before merge/handoff. |
 | v0.3.2 | 2026-03-28 | Platform Node: env table aligned; tenant context errors use `TENANT_MISMATCH` (§3); readiness DB failure uses `SERVICE_UNAVAILABLE` (503). |
+| v0.3.3 | 2026-03-28 | Prime directive block (v0.3): two DB tracks, ownership, build order, spec pass; §3 generic error example neutral; 403 table clarifies `TENANT_MISMATCH` for tenant scope; §8 monitoring path `/api/v1/health/ready`. |

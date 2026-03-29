@@ -25,6 +25,8 @@ Use a more capable model for a **runthrough** or the **next big chunk** when any
 
 When wrapping up non-trivial work, **briefly tell the user** if they should consider Pro next, whether to add a rule or doc, and whether to push—**when any trigger above applies**. Keep it one short paragraph unless they asked for detail.
 
+**Spec pass (handoff):** Re-read `docs/CONTRACTS.md` vs code; list mismatches; fix **code or doc**. Commit at stable boundaries using **Conventional Commits** (`feat(platform):`, `docs:`, etc.).
+
 ---
 
 **Pro model:** Use for release runthroughs, unclear “what’s next,” security/auth/tenant work, big multi-file changes, or after repeated failed attempts.
