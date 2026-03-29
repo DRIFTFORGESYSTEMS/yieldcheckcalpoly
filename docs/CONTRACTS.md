@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.0 — draft)
+# API & platform contracts (v0.4.1 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -388,6 +388,8 @@ First product slice: **Notes** stored in Node/Postgres (`notes` table). Every ro
 
 Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
 
+**Noterelay (pilot app):** local dev uses Vite **`/api` → `http://127.0.0.1:8080`** so the session cookie stays same-origin; optional **`VITE_PLATFORM_API_URL`** overrides for a direct platform origin. The app ships a **Driftforge cloud (pilot)** panel: login, active tenant, list/create notes via this contract.
+
 *App-specific resources (e.g. projects, documents) are added under `/api/v1/...` per product with the same error and tenancy rules.*
 
 ---
@@ -428,3 +430,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
 | v0.3.2 | 2026-03-28 | Platform Node: env table aligned; tenant context errors use `TENANT_MISMATCH` (§3); readiness DB failure uses `SERVICE_UNAVAILABLE` (503). |
 | v0.3.3 | 2026-03-28 | Prime directive block (v0.3): two DB tracks, ownership, build order, spec pass; §3 generic error example neutral; 403 table clarifies `TENANT_MISMATCH` for tenant scope; §8 monitoring path `/api/v1/health/ready`. |
 | v0.4.0 | 2026-03-28 | Pilot lock-in: **noterelay** + **`/api/v1/notes`**; §7 login request/response; shared tenant resolution for tenant-scoped routes; migration `002_notes.sql`. |
+| v0.4.1 | 2026-03-29 | Noterelay: pilot UI + `platformApi` + Vite `/api` proxy; §7 Noterelay dev note; `.env.example` hygiene. |
