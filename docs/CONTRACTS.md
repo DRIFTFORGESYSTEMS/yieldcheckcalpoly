@@ -1,6 +1,37 @@
-# API & platform contracts (v0.1 — draft)
+# API & platform contracts (v0.2 — draft)
 
-**Single source of truth.** All work in `platform/` and `apps/*` MUST conform to this document. When behavior or URLs change, update this file in the same change (or immediately after).
+## Start here (boss / planner + all agents)
+
+**Goal:** Move MVPs to **B2B-grade** products: your cloud, **tenant-safe** data, no credential leaks in the browser, **observability** (you know when things break), **repeatable deploys**, **login + audit trail**, and a **legal/security posture that matches reality**.
+
+**Repo layout (do not use a top-level folder named `main`):**
+
+- `platform/` — shared backend: auth, DB, tenancy, audit, **server-side** API keys and integrations.
+- `apps/<product>/` — each product UI (e.g. `noterelay`, `closedoc`); **no privileged secrets** in the browser.
+
+Open **one Cursor workspace at the repo root** so `platform/` and `apps/*` stay visible.
+
+**Single source of truth (non-negotiable):** This file is the contract for auth, tenancy, errors, env classification, and v1 APIs. **Chats forget; the file does not.** Every agent reads this first. Any API, auth, tenancy, or env contract change → update **`docs/CONTRACTS.md` in the same change** (or immediately after). Optional rationale log: **`docs/DECISIONS.md`** (“we chose X because …”).
+
+**Agent setup (recommended):**
+
+| Role | Responsibility |
+|------|----------------|
+| **Boss / planner** | Milestones, refines this doc, breaks work into small steps. |
+| **Platform** | Implements `platform/` to the contract. |
+| **One chat per app** | Implements `apps/<name>/` to the contract. |
+| **Spec enforcer** | After large sessions, when switching agents, or before merge: re-read `docs/CONTRACTS.md`, list violations, fix **doc or code**. |
+
+**Build order (saves rework):**
+
+1. Planner: architecture + `CONTRACTS.md` v0 (TBDs OK; **one naming scheme**).
+2. Platform: API + DB + **tenant isolation** + auth + **audit on mutations**.
+3. Pick **one** app first; migrate it to the API (then copy the pattern).
+4. Reliability: HTTPS, backups + **tested restore**, logging + alerts, CI/CD.
+5. Hardening: validation, rate limits, dependency audits.
+6. Corporate surface: admin export / data access if UI is down; terms / DPA / SLA when real buyers appear — **must match what you actually run**.
+
+**Model use (rule of thumb):** Prefer a stronger model for **trust boundaries**, **contracts**, and **first time we do X**; routine UI wiring can follow patterns already fixed here.
 
 **Pending decisions (planner input):** primary cloud/host (if any); first app to migrate off local-only / ad-hoc APIs.
 
@@ -103,10 +134,42 @@ Validation detail (optional extension):
 
 - **Prefix:** `/api/v1` for all product APIs served by `platform/`.
 - **Breaking changes:** new major version (`/api/v2`) or explicit deprecation window documented here.
+- **Production:** HTTPS only; **clear errors** (§3); **no silent data loss** — failed writes surface as errors with `request_id`.
 
 ---
 
-## 6. v1 endpoint list (initial stub)
+## 6. Environment variables
+
+Document every new variable here with **server** vs **public** scope. Platform agents implement server-side names; app agents only use **public** names in frontends.
+
+### Rules
+
+| Rule | Detail |
+|------|--------|
+| **Secrets only on the server** | DB URLs, signing keys, integration API keys, session secrets — never in client bundles. |
+| **No `VITE_*` for sensitive APIs** | Vite exposes `VITE_*` to the browser. Do not use it for passwords, private API keys, or “server” tokens. |
+| **Tenant context** | Derived from session + validated membership; **do not trust** `tenant_id` in a JSON body alone for authorization (see §2). |
+
+### Platform (`platform/`) — illustrative
+
+| Variable | Scope | Description |
+|----------|-------|-------------|
+| `DATABASE_URL` | **server** | Primary DB connection string |
+| Session / JWT signing material | **server** | Key or secret for cookies/tokens |
+| `PLATFORM_PUBLIC_ORIGIN` | **server** | Canonical public URL (cookies, redirects, CORS allowlist) |
+| Integration credentials (e.g. email, storage) | **server** | Name each when wired; rotate via secret store |
+
+### Browser apps (`apps/<product>/`, e.g. Vite)
+
+| Variable | Scope | Description |
+|----------|-------|-------------|
+| `VITE_PLATFORM_API_URL` | **public** (bundled) | Absolute origin of the platform API (scheme + host + optional port), **no** trailing slash and **no** `/api` suffix. Empty string means same-origin (local dev: prefer a dev-server **proxy** so `Set-Cookie` stays first-party). |
+
+*Add rows as products need non-secret public config only.*
+
+---
+
+## 7. v1 endpoint list (initial stub)
 
 *Expand as platform is implemented. Example JSON is illustrative.*
 
@@ -132,7 +195,18 @@ Validation detail (optional extension):
 |--------|------|-------------|
 | POST | `/api/v1/auth/login` | Establish session (or return redirect hint for OIDC) |
 | POST | `/api/v1/auth/logout` | End session |
+| POST | `/api/v1/auth/active-tenant` | Set the session **active** tenant (must be an existing membership) |
 | GET | `/api/v1/auth/me` | Current principal + tenant memberships |
+
+**Example: POST `/api/v1/auth/active-tenant`**
+
+Request body:
+
+```json
+{ "tenant_id": "550e8400-e29b-41d4-a716-446655440000" }
+```
+
+Response: **204 No Content** on success. Sets the session active tenant for subsequent requests that do not send `X-Tenant-Id`.
 
 **Example: GET `/api/v1/auth/me`**
 
@@ -196,19 +270,34 @@ Validation detail (optional extension):
 
 ---
 
-## 7. B2B risk register (planner — non-exhaustive)
+## 8. B2B risk register & operational bar
+
+### Core risks
 
 | Risk | Mitigation direction |
 |------|----------------------|
-| **Secrets in browser** | No API keys or client secrets in frontends; use session cookies or short-lived tokens; env only for public config (e.g. analytics id if any). |
-| **Missing tenant isolation** | Mandatory `tenant_id` on rows; middleware + data layer enforcement; integration tests that attempt cross-tenant access. |
-| **Backups / RPO-RTO** | Managed DB PITR or automated snapshots; documented restore drill; encryption at rest. |
-| **Monitoring** | Structured logs + metrics + alerting on 5xx, latency, auth failures; synthetic checks on `/health/ready`. |
+| **Secrets in browser** | Server-only secret storage; session or short-lived tokens; public env for non-sensitive config only. |
+| **Missing tenant isolation** | Mandatory `tenant_id` on rows; data-layer injection; tests that prove cross-tenant access fails. |
+| **Backups / RPO-RTO** | Automated backups; **tested restore**; encryption at rest; documented RPO/RTO targets when you sell B2B. |
+| **Monitoring** | Structured logs (§4) + metrics + alerts on 5xx, latency, auth failures; synthetic checks on `/health/ready`. |
+
+### Reliability & hardening (checklist)
+
+- **CI/CD:** build/test on merge; deploy from known artifacts.
+- **Validation & rate limits** on auth and public-facing routes.
+- **Dependency audits** (supply chain) on a recurring schedule.
+
+### Corporate / legal surface (when real buyers appear)
+
+- **Admin export or API access** if the UI is down — capability and limits documented honestly.
+- **Terms, DPA, SLA** must **match** actual retention, subprocessors, uptime, and security practices.
 
 ---
 
-## 8. Changelog
+## 9. Changelog
 
 | Version | Date | Notes |
 |---------|------|-------|
 | v0.1 | 2026-03-28 | Initial draft; cloud, IdP, and first migrated app TBD. |
+| v0.1.1 | 2026-03-28 | Document `POST /api/v1/auth/active-tenant` for browser session tenant switching. |
+| v0.2 | 2026-03-28 | Boss/planner “start here”: layout, agents, build order, env var rules, ops/legal bar. |
