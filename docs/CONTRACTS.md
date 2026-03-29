@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.3 — draft)
+# API & platform contracts (v0.4.4 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -480,3 +480,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
 | v0.4.1 | 2026-03-29 | Noterelay: pilot UI + `platformApi` + Vite `/api` proxy; §7 Noterelay dev note; `.env.example` hygiene. |
 | v0.4.2 | 2026-03-29 | Spec pass: §1 Bearer not implemented (cookie only); §3 rate-limit (429) envelope; §6 `DATABASE_URL` wording; §7 health/ready success + UUID examples for `/auth/me` and audit; notes PATCH `{}` no-op; remove unused `TENANT_FORBIDDEN` type in code. |
 | v0.4.3 | 2026-03-29 | §6: clarify **no `VITE_*` for privileged ops**; document optional bundled **`VITE_GROQ_API_KEY`** / **`VITE_ANTHROPIC_API_KEY`** (optional, not for auth/tenant API). |
+| v0.4.4 | 2026-03-29 | Ops scaffolding (non-API): root `docker-compose.yml` (Postgres), `platform/Dockerfile` + `db:migrate:prod`, `.github/workflows/platform-ci.yml`, expanded `platform/README.md` deploy checklist. |

@@ -1,0 +1,24 @@
+# Local Postgres for Driftforge platform (matches platform/.env.example defaults).
+# docker compose up -d
+# Then: cd platform && copy .env.example .env, set SESSION_SECRET, npm run db:migrate
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: driftforge-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: driftforge_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - driftforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d driftforge_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  driftforge_pgdata:
