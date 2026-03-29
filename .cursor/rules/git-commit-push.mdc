@@ -48,3 +48,9 @@ Prefer granular staging when the diff is mixed:
 If the user wants a single command after a focused change:
 
 - `git add <paths>` then `git commit -m "..."` then `git push`
+
+---
+
+**Push now** if you just made a meaningful commit, are handing off or ending the session, or remote collaborators need your work—**do not push** if the repo is mid-refactor on purpose, has secrets, or the user asked for no commits.
+
+**Tell the user to push** when those “push now” cases apply and they might not realize remote is behind.

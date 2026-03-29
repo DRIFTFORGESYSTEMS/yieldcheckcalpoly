@@ -1,0 +1,34 @@
+---
+description: When to use Pro, capture rules/docs, and push — plus user-visible callouts
+alwaysApply: true
+---
+
+# Workflow: Pro model, rules/docs, and telling the user
+
+## When to prefer a **Pro** (or stronger) model
+
+Use a more capable model for a **runthrough** or the **next big chunk** when any of these apply:
+
+- Pre-release or pre-demo **end-to-end review** (auth, tenancy, data paths, error handling).
+- **Security-sensitive** changes (secrets, cookies/JWT, tenant isolation, public endpoints).
+- **Large or cross-cutting** edits (many files, unclear architecture, migration).
+- Requirements are **ambiguous** and you need a careful plan before coding.
+- The same issue already needed **multiple retries** with a fast model.
+
+## When to **add a Cursor rule** or **update markdown**
+
+- **New `.cursor/rules/*.mdc`**: A correction or convention keeps coming up; you want the agent to always follow a project-specific pattern.
+- **`docs/CONTRACTS.md` / `docs/DECISIONS.md`**: Whenever API/auth/tenancy/env contracts or notable architecture choices change (see the contracts rule).
+- **README / onboarding docs**: New setup steps, env vars, or “how we work” that humans need repeatedly.
+
+## Agent behavior
+
+When wrapping up non-trivial work, **briefly tell the user** if they should consider Pro next, whether to add a rule or doc, and whether to push—**when any trigger above applies**. Keep it one short paragraph unless they asked for detail.
+
+---
+
+**Pro model:** Use for release runthroughs, unclear “what’s next,” security/auth/tenant work, big multi-file changes, or after repeated failed attempts.
+
+**Add a rule or markdown:** When a pattern repeats, contracts/architecture change, or setup needs documenting for humans.
+
+**Push:** After a good commit, before you switch tasks or close the chat, and when others need your branch—unless the tree is intentionally broken or the user said no commits.
