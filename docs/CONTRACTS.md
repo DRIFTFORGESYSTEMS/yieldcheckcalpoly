@@ -1,4 +1,4 @@
-# API & platform contracts (v0.3 — draft)
+# API & platform contracts (v0.3.1 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -14,6 +14,12 @@
 Open **one Cursor workspace at the repo root** so `platform/` and `apps/*` stay visible.
 
 **Single source of truth (non-negotiable):** This file is the contract for auth, tenancy, errors, env classification, and v1 APIs. **Chats forget; the file does not.** Every agent reads this first. Any API, auth, tenancy, or env contract change → update **`docs/CONTRACTS.md` in the same change** (or immediately after). Optional rationale log: **`docs/DECISIONS.md`** (“we chose X because …”).
+
+**Planner coordination (non-negotiable):**
+
+1. **`docs/CONTRACTS.md` wins.** If agents disagree, update the doc **once**, then everyone follows it.
+2. **One “first API slice”.** Platform builds it; **one pilot app** uses it first; the other two **wait** or do **UI-only prep** (no new unofficial APIs).
+3. **Before merge / big handoff — “spec pass”:** re-read `docs/CONTRACTS.md` vs code; fix doc or code until they match.
 
 **Agent setup (recommended):**
 
@@ -343,3 +349,4 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 | v0.1.1 | 2026-03-28 | Document `POST /api/v1/auth/active-tenant` for browser session tenant switching. |
 | v0.2 | 2026-03-28 | Boss/planner “start here”: layout, agents, build order, env var rules, ops/legal bar. |
 | v0.3 | 2026-03-28 | Documented 401 (`UNAUTHENTICATED`) and 403 (`TENANT_MISMATCH`) error JSON; Supabase scaffold under `platform/supabase/migrations/`. |
+| v0.3.1 | 2026-03-28 | Planner coordination: CONTRACTS wins; one pilot API slice + one pilot app; spec pass before merge/handoff. |

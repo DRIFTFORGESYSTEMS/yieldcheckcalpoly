@@ -7,6 +7,8 @@ alwaysApply: true
 
 - **Goal:** B2B-grade: tenant-safe data, no secrets in browser bundles, observability, repeatable deploys, login + audit, honest security/legal claims.
 - **Truth:** `docs/CONTRACTS.md` is the cross-team contract (auth, tenancy, errors, env vars, v1 APIs). Read it before implementing; update it in the same change as contract-affecting code.
+- **CONTRACTS wins:** If agents disagree, update `docs/CONTRACTS.md` once, then everyone follows it.
+- **One first API slice:** Platform builds it; **one pilot app** integrates first; other apps wait or do UI-only prep (no parallel unofficial APIs).
+- **Spec pass:** Before merge or big handoff — re-read `docs/CONTRACTS.md` vs code; fix doc or code until they match.
 - **Optional rationale:** `docs/DECISIONS.md` for “we chose X because …”.
-- **Spec enforcer pass:** After big sessions, agent handoffs, or before merge — re-read `docs/CONTRACTS.md`, list mismatches, fix code or doc.
 - **Scope:** `platform/` = server truth; `apps/<product>/` = UI calling documented APIs only.
