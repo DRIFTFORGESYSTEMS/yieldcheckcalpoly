@@ -1,5 +1,7 @@
 # API & platform contracts (v0.2 — draft)
 
+*Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
+
 ## Start here (boss / planner + all agents)
 
 **Goal:** Move MVPs to **B2B-grade** products: your cloud, **tenant-safe** data, no credential leaks in the browser, **observability** (you know when things break), **repeatable deploys**, **login + audit trail**, and a **legal/security posture that matches reality**.
