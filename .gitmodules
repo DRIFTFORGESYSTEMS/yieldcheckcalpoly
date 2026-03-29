@@ -1,0 +1,9 @@
+[submodule "apps/framelogicpro"]
+	path = apps/framelogicpro
+	url = https://github.com/DRIFTFORGESYSTEMS/framelogicpro.git
+[submodule "apps/noterelay"]
+	path = apps/noterelay
+	url = https://github.com/DRIFTFORGESYSTEMS/noterelay.git
+[submodule "apps/closedoc"]
+	path = apps/closedoc
+	url = https://github.com/DRIFTFORGESYSTEMS/closedoc.git
