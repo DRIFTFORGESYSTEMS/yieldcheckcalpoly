@@ -1,4 +1,4 @@
-# API & platform contracts (v0.3.3 — draft)
+# API & platform contracts (v0.4.0 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -54,7 +54,7 @@ Open **one Cursor workspace at the repo root** so `platform/` and `apps/*` stay 
 
 **Model use (rule of thumb):** Prefer a stronger model for **trust boundaries**, **contracts**, and **first time we do X**; routine UI wiring can follow patterns already fixed here.
 
-**Pending decisions (planner input):** primary cloud/host (if any); first app to migrate off local-only / ad-hoc APIs.
+**Pilot (locked for first slice):** **`noterelay`** is the first app to integrate; platform pilot resource is **`/api/v1/notes`** (tenant-scoped CRUD below). **Pending:** primary cloud/host (if any).
 
 ---
 
@@ -260,10 +260,25 @@ The **DRIFTFORGE Company Bible** is maintained outside this repository; align pl
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/v1/auth/login` | Establish session (or return redirect hint for OIDC) |
+| POST | `/api/v1/auth/login` | Establish **httpOnly cookie** session (email/password until OIDC; §1) |
 | POST | `/api/v1/auth/logout` | End session |
 | POST | `/api/v1/auth/active-tenant` | Set the session **active** tenant (must be an existing membership) |
 | GET | `/api/v1/auth/me` | Current principal + tenant memberships |
+
+**Example: POST `/api/v1/auth/login`**
+
+Request body (`application/json`):
+
+```json
+{
+  "email": "user@example.com",
+  "password": "string",
+  "tenant_id": "550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+- `tenant_id` is optional; when set, it becomes the active tenant only if the user is a member. Wrong membership → **403** `TENANT_MISMATCH`.
+- Response: **204 No Content**; session cookie `df_sid` is set.
 
 **Example: POST `/api/v1/auth/active-tenant`**
 
@@ -333,6 +348,46 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 }
 ```
 
+### Pilot — Notes (Noterelay)
+
+First product slice: **Notes** stored in Node/Postgres (`notes` table). Every row has **`tenant_id`**; all queries are scoped; invalid `X-Tenant-Id` or non-membership → **403** `TENANT_MISMATCH` (§3). Missing tenant context when required → **403** `FORBIDDEN`. Wrong or unknown note id for the resolved tenant → **404** `NOT_FOUND`.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/notes?limit=50` | List notes for **active** tenant (newest first; `limit` 1–100, default 50) |
+| POST | `/api/v1/notes` | Create note |
+| GET | `/api/v1/notes/:id` | Get one note |
+| PATCH | `/api/v1/notes/:id` | Update title/body |
+| DELETE | `/api/v1/notes/:id` | Delete note |
+
+**Example: POST `/api/v1/notes`**
+
+```json
+{
+  "title": "Standup",
+  "body": "Ship notes API"
+}
+```
+
+**Example: GET `/api/v1/notes`**
+
+```json
+{
+  "items": [
+    {
+      "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      "tenant_id": "550e8400-e29b-41d4-a716-446655440000",
+      "title": "Standup",
+      "body": "Ship notes API",
+      "created_at": "2026-03-28T10:00:00.000Z",
+      "updated_at": "2026-03-28T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
+
 *App-specific resources (e.g. projects, documents) are added under `/api/v1/...` per product with the same error and tenancy rules.*
 
 ---
@@ -372,3 +427,4 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 | v0.3.1 | 2026-03-28 | Planner coordination: CONTRACTS wins; one pilot API slice + one pilot app; spec pass before merge/handoff. |
 | v0.3.2 | 2026-03-28 | Platform Node: env table aligned; tenant context errors use `TENANT_MISMATCH` (§3); readiness DB failure uses `SERVICE_UNAVAILABLE` (503). |
 | v0.3.3 | 2026-03-28 | Prime directive block (v0.3): two DB tracks, ownership, build order, spec pass; §3 generic error example neutral; 403 table clarifies `TENANT_MISMATCH` for tenant scope; §8 monitoring path `/api/v1/health/ready`. |
+| v0.4.0 | 2026-03-28 | Pilot lock-in: **noterelay** + **`/api/v1/notes`**; §7 login request/response; shared tenant resolution for tenant-scoped routes; migration `002_notes.sql`. |

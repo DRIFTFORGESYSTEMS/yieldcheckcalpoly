@@ -6,7 +6,7 @@ Shared API, auth, database, multi-tenant rules live here.
 
 1. Copy `.env.example` to `.env` and set at least `DATABASE_URL` and `SESSION_SECRET` (32+ characters).
 2. `npm install`
-3. `npm run db:migrate`
+3. `npm run db:migrate` (applies `001_initial.sql`, `002_notes.sql`, … in order)
 4. Optionally `npm run db:seed` (requires `PLATFORM_BOOTSTRAP_EMAIL` + `PLATFORM_BOOTSTRAP_PASSWORD` in `.env`).
 5. `npm run dev` — listens on `PLATFORM_PORT` (default 8080).
 

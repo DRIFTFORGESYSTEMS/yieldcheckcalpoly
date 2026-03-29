@@ -4,4 +4,4 @@ Optional log: **what we chose**, **when**, **why**. Normative API / auth / tenan
 
 | Date | Decision | Why |
 |------|----------|-----|
-| — | — | Add rows as you go. |
+| 2026-03-28 | First pilot app **noterelay**; first API resource **`/api/v1/notes`**. | CONTRACTS §7 pilot slice; single tenant-scoped CRUD pattern before more products. |

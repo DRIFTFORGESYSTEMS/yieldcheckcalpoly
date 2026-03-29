@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { sendError, UNAUTHENTICATED_MESSAGE } from "../lib/errors.js";
-import { resolveActiveTenant } from "../lib/tenant.js";
+import { sendError } from "../lib/errors.js";
+import { resolveTenantForRequest } from "../lib/tenantRequest.js";
 
 const querySchema = z.object({
   page_size: z.coerce.number().int().min(1).max(100).default(20),
@@ -31,11 +31,8 @@ function encodeCursor(createdAt: Date, id: string): string {
 export async function registerAuditRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/v1/audit/events", async (request, reply) => {
     const rid = request.platformContext.requestId;
-    const uid = request.session.userId;
-    if (!uid) {
-      sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
-      return;
-    }
+    const tenantId = await resolveTenantForRequest(app, request, reply);
+    if (!tenantId) return;
 
     const parsed = querySchema.safeParse(request.query);
     if (!parsed.success) {
@@ -53,51 +50,7 @@ export async function registerAuditRoutes(app: FastifyInstance): Promise<void> {
       return;
     }
 
-    const headerTenant = request.headers["x-tenant-id"];
-    const headerRaw = Array.isArray(headerTenant) ? headerTenant[0] : headerTenant;
-    const headerTrimmed = headerRaw?.trim();
-    let headerStr: string | undefined;
-    if (headerTrimmed) {
-      const uuidCheck = z.string().uuid().safeParse(headerTrimmed);
-      if (!uuidCheck.success) {
-        sendError(reply, 400, "VALIDATION_ERROR", "X-Tenant-Id must be a valid UUID", rid, [
-          { field: "x-tenant-id", issue: "invalid_format" },
-        ]);
-        return;
-      }
-      headerStr = uuidCheck.data;
-    }
     const pool = app.pg;
-
-    const resolved = await resolveActiveTenant(
-      pool,
-      uid,
-      headerStr?.trim() || undefined,
-      request.session.activeTenantId,
-    );
-
-    if ("forbidden" in resolved) {
-      sendError(
-        reply,
-        403,
-        "TENANT_MISMATCH",
-        "You do not have access to this tenant or partner scope.",
-        rid,
-      );
-      return;
-    }
-    if ("missing" in resolved) {
-      sendError(reply, 403, "FORBIDDEN", "No tenant context available", rid);
-      return;
-    }
-
-    const { tenantId } = resolved;
-    request.platformContext.userId = uid;
-    request.platformContext.tenantId = tenantId;
-    if (!headerStr) {
-      request.session.activeTenantId = tenantId;
-    }
-
     const { page_size, cursor } = parsed.data;
     let cursorTuple: { createdAt: string; id: string } | null = null;
     if (cursor) {

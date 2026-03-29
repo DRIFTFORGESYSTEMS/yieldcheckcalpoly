@@ -10,6 +10,7 @@ import { sendError } from "./lib/errors.js";
 import { registerAuditRoutes } from "./routes/audit.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerHealthRoutes } from "./routes/health.js";
+import { registerNotesRoutes } from "./routes/notes.js";
 import { registerTenantRoutes } from "./routes/tenants.js";
 
 export async function buildApp(env: Env, pool: Pool): Promise<FastifyInstance> {
@@ -111,6 +112,7 @@ export async function buildApp(env: Env, pool: Pool): Promise<FastifyInstance> {
   await registerAuthRoutes(app);
   await registerTenantRoutes(app);
   await registerAuditRoutes(app);
+  await registerNotesRoutes(app);
 
   app.setErrorHandler((err, request, reply) => {
     const rid = request.platformContext?.requestId ?? request.id;
