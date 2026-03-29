@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.5 — draft)
+# API & platform contracts (v0.4.6 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -368,6 +368,7 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 |--------|------|-------------|
 | GET | `/api/v1/tenants` | List tenants for principal |
 | POST | `/api/v1/tenants` | Create tenant (policy TBD) |
+| GET | `/api/v1/tenants/:tenantId/export` | **Tenant admins only:** download **ZIP** (`application/zip`) containing `notes.csv` and `audit_events.csv` for that tenant. Emits audit `tenant.export`. **403** `TENANT_MISMATCH` if not a member; **403** `FORBIDDEN` if member but not `role: admin`. Stricter rate limit than global default. |
 
 **Example: GET `/api/v1/tenants`**
 
@@ -445,7 +446,7 @@ First product slice: **Notes** stored in Node/Postgres (`notes` table). Every ro
 }
 ```
 
-Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
+Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`. Bulk **CSV** export of notes (and audit) for a tenant is via **`GET /api/v1/tenants/:tenantId/export`** (admin-only ZIP); see **Tenants (admin)** above.
 
 **Noterelay (pilot app):** local dev uses Vite **`/api` → `http://127.0.0.1:8080`** so the session cookie stays same-origin; optional **`VITE_PLATFORM_API_URL`** overrides for a direct platform origin. The app ships a **Driftforge cloud (pilot)** panel: login, active tenant, list/create notes via this contract.
 
@@ -494,3 +495,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
 | v0.4.3 | 2026-03-29 | §6: clarify **no `VITE_*` for privileged ops**; document optional bundled **`VITE_GROQ_API_KEY`** / **`VITE_ANTHROPIC_API_KEY`** (optional, not for auth/tenant API). |
 | v0.4.4 | 2026-03-29 | Ops scaffolding (non-API): root `docker-compose.yml` (Postgres), `platform/Dockerfile` + `db:migrate:prod`, `.github/workflows/platform-ci.yml`, expanded `platform/README.md` deploy checklist. |
 | v0.4.5 | 2026-03-30 | **Cloud DB:** platform **`DATABASE_URL`** on **Supabase Pro** (AWS-1 **pooler**); §6 subsection + `platform/.env.example` placeholder; checklist updated. |
+| v0.4.6 | 2026-03-30 | **Data export:** `GET /api/v1/tenants/:tenantId/export` — admin-only ZIP (`notes.csv`, `audit_events.csv`); audit `tenant.export`; `userIsTenantAdmin` + `lib/csv.ts`; dependency `archiver`. |
