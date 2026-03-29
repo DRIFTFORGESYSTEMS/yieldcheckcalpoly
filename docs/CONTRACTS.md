@@ -1,4 +1,4 @@
-# API & platform contracts (v0.2 — draft)
+# API & platform contracts (v0.3 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -99,12 +99,40 @@ All non-2xx JSON responses SHOULD use this envelope (field names stable for clie
 | Status | Typical `code` examples |
 |--------|-------------------------|
 | 400 | `VALIDATION_ERROR`, `BAD_REQUEST` |
-| 401 | `UNAUTHENTICATED` |
-| 403 | `FORBIDDEN`, `TENANT_FORBIDDEN` |
+| 401 | `UNAUTHENTICATED`, `UNAUTHORIZED` |
+| 403 | `FORBIDDEN`, `TENANT_FORBIDDEN`, `TENANT_MISMATCH` |
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL_ERROR` |
+
+### 401 Unauthorized (missing or invalid credentials)
+
+Use when there is no valid session/token or the principal cannot be resolved. HTTP status **401**; JSON `code` **`UNAUTHENTICATED`** (machine-stable). The HTTP reason phrase is “Unauthorized”; do not expose **why** auth failed beyond safe generic text.
+
+```json
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Unauthorized.",
+    "request_id": "01jqxyz..."
+  }
+}
+```
+
+### 403 Forbidden — tenant mismatch
+
+Use when the caller is authenticated but may not access the **tenant/partner** context of the resource (wrong `X-Tenant-Id`, resource bound to another partner, etc.). HTTP status **403**; JSON `code` **`TENANT_MISMATCH`**.
+
+```json
+{
+  "error": {
+    "code": "TENANT_MISMATCH",
+    "message": "You do not have access to this tenant or partner scope.",
+    "request_id": "01jqxyz..."
+  }
+}
+```
 
 Validation detail (optional extension):
 
@@ -168,6 +196,17 @@ Document every new variable here with **server** vs **public** scope. Platform a
 | `VITE_PLATFORM_API_URL` | **public** (bundled) | Absolute origin of the platform API (scheme + host + optional port), **no** trailing slash and **no** `/api` suffix. Empty string means same-origin (local dev: prefer a dev-server **proxy** so `Set-Cookie` stays first-party). |
 
 *Add rows as products need non-secret public config only.*
+
+### Supabase (`platform/supabase/migrations/`)
+
+When using **Supabase Postgres** for partner vault data (see scaffold migration there):
+
+| Rule | Detail |
+|------|--------|
+| **JWT `partner_id`** | End-user JWTs MUST include `partner_id` in `app_metadata` or `user_metadata` for RLS to resolve `current_partner_id()`. |
+| **Data Sovereignty Pledge** | Application code MUST NOT query `public.tenants` or `public.vault_entries` with the **service_role** key; migrations **REVOKE** privileges on those tables from `service_role`. Operational access uses the `postgres` / dashboard superuser or backups — not app-layer service keys. |
+
+The **DRIFTFORGE Company Bible** is maintained outside this repository; align pledge language there with what you actually deploy.
 
 ---
 
@@ -303,3 +342,4 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 | v0.1 | 2026-03-28 | Initial draft; cloud, IdP, and first migrated app TBD. |
 | v0.1.1 | 2026-03-28 | Document `POST /api/v1/auth/active-tenant` for browser session tenant switching. |
 | v0.2 | 2026-03-28 | Boss/planner “start here”: layout, agents, build order, env var rules, ops/legal bar. |
+| v0.3 | 2026-03-28 | Documented 401 (`UNAUTHENTICATED`) and 403 (`TENANT_MISMATCH`) error JSON; Supabase scaffold under `platform/supabase/migrations/`. |
