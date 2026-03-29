@@ -9,8 +9,8 @@ alwaysApply: true
 # Security baseline
 
 - Align with `docs/CONTRACTS.md` (§2 tenancy, §3 errors: **401 `UNAUTHENTICATED`** + generic message, **403 tenant scope `TENANT_MISMATCH`**).
-- Never commit secrets, API keys, tokens, or production credentials. Use env vars and secret managers; `.env` stays local/untracked.
-- Never put privileged third-party API keys in frontend bundles (avoid exposing secrets via `VITE_*` for sensitive operations).
+- Never commit secrets, API keys, tokens, or production credentials. Use env vars and secret managers; **`.env` stays local/untracked** — every app/package should **gitignore `.env`**; examples belong only in **`.env.example`** as placeholders or commented lines (no real keys).
+- **`VITE_*` is public** (bundled to the browser). Use it only for **non-secret** config (e.g. `VITE_PLATFORM_API_URL`). **Do not** use `VITE_*` for passwords, private LLM/API keys, or server tokens in production; prefer **`platform/` server-side env** (see `docs/CONTRACTS.md` §6). If a legacy app still reads `VITE_*` for an LLM key, treat it as **dev-only / accepted leak** and document the risk in that app’s README — plan to move calls behind the platform API.
 - Assume multi-tenant isolation: every data access must be authorized for the current tenant; do not trust tenant identifiers from the client without verification.
 - Validate and limit inputs on server endpoints; add rate limiting for public/auth endpoints when feasible.
 - Prefer HTTPS in production; avoid mixed content.
