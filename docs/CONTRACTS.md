@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.1 — draft)
+# API & platform contracts (v0.4.2 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -77,7 +77,8 @@ Open **one Cursor workspace at the repo root** so `platform/` and `apps/*` stay 
 ### Request shape
 
 - **Session:** browser sends cookies; no `Authorization` header required for same-site UI.
-- **Bearer (automation only):** `Authorization: Bearer <access_token>`.
+- **Bearer (automation only):** `Authorization: Bearer <access_token>` is the **intended** shape for machine clients once implemented.
+- **Node API (current):** only **cookie sessions** are validated (`df_sid`). **`Authorization: Bearer` is not implemented** in this stack yet; automation must use a session until a Bearer/API-key slice is added and documented here.
 
 *Revise this section after cloud + IdP choice.*
 
@@ -169,6 +170,20 @@ Validation detail (optional extension):
 }
 ```
 
+### 429 Too Many Requests — rate limit
+
+Global and per-route rate limits use the same envelope; **`message`** includes a retry hint. Response header **`X-Request-Id`** matches **`error.request_id`**.
+
+```json
+{
+  "error": {
+    "code": "RATE_LIMITED",
+    "message": "Rate limit exceeded, retry in 1 minute",
+    "request_id": "01jqxyz..."
+  }
+}
+```
+
 ---
 
 ## 4. Logging & correlation ID
@@ -204,7 +219,7 @@ Document every new variable here with **server** vs **public** scope. Platform a
 
 | Variable | Scope | Description |
 |----------|-------|-------------|
-| `DATABASE_URL` | **server** | Postgres URL for the platform API (users, sessions data, `audit_events`, app tenants) |
+| `DATABASE_URL` | **server** | Postgres URL for the platform API (users, tenants, memberships, `notes`, `audit_events`; sessions are cookie-backed, not stored in this DB) |
 | `SESSION_SECRET` | **server** | Cookie session signing secret; **min 32 characters** |
 | `NODE_ENV` | **server** | `development` \| `production` \| `test` |
 | `PLATFORM_PORT` | **server** | HTTP listen port (default `8080`) |
@@ -256,6 +271,18 @@ The **DRIFTFORGE Company Bible** is maintained outside this repository; align pl
 }
 ```
 
+**Example: GET `/api/v1/health/ready`** (success)
+
+```json
+{
+  "status": "ok",
+  "service": "platform",
+  "database": "up"
+}
+```
+
+Failure: **503** `SERVICE_UNAVAILABLE` with §3 envelope (e.g. message `"Database unavailable"`).
+
 ### Auth / session (shape TBD with IdP)
 
 | Method | Path | Description |
@@ -292,18 +319,26 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 
 **Example: GET `/api/v1/auth/me`**
 
+`user.id`, tenant `id` values, and `active_tenant_id` are **UUIDs** (Postgres `gen_random_uuid()`), not prefixed opaque strings.
+
 ```json
 {
   "user": {
-    "id": "usr_01h...",
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "user@example.com"
   },
   "tenants": [
-    { "id": "ten_01h...", "name": "Acme Corp", "role": "admin" }
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Acme Corp",
+      "role": "admin"
+    }
   ],
-  "active_tenant_id": "ten_01h..."
+  "active_tenant_id": "550e8400-e29b-41d4-a716-446655440000"
 }
 ```
+
+`active_tenant_id` is **`null`** when the user has **no** tenant memberships (or after session repair when none exist).
 
 ### Tenants (admin)
 
@@ -330,18 +365,20 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 
 **Example: GET `/api/v1/audit/events?page_size=20`**
 
+`id`, `tenant_id`, and `actor_id` are **UUIDs** where applicable (`actor_id` may be `null`).
+
 ```json
 {
   "items": [
     {
-      "id": "aud_01h...",
-      "tenant_id": "ten_01h...",
-      "actor_id": "usr_01h...",
-      "action": "resource.updated",
-      "resource_type": "project",
-      "resource_id": "prj_01h...",
+      "id": "11111111-2222-3333-4444-555555555555",
+      "tenant_id": "550e8400-e29b-41d4-a716-446655440000",
+      "actor_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "action": "note.created",
+      "resource_type": "note",
+      "resource_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
       "metadata": {},
-      "created_at": "2026-03-28T10:00:00Z"
+      "created_at": "2026-03-28T10:00:00.000Z"
     }
   ],
   "next_cursor": null
@@ -350,14 +387,14 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 
 ### Pilot — Notes (Noterelay)
 
-First product slice: **Notes** stored in Node/Postgres (`notes` table). Every row has **`tenant_id`**; all queries are scoped; invalid `X-Tenant-Id` or non-membership → **403** `TENANT_MISMATCH` (§3). Missing tenant context when required → **403** `FORBIDDEN`. Wrong or unknown note id for the resolved tenant → **404** `NOT_FOUND`.
+First product slice: **Notes** stored in Node/Postgres (`notes` table). Every row has **`tenant_id`**; all queries are scoped; invalid `X-Tenant-Id` or non-membership → **403** `TENANT_MISMATCH` (§3). Missing tenant context when required → **403** `FORBIDDEN`. Wrong or unknown note id for the resolved tenant → **404** `NOT_FOUND` (message is typically `"Note not found"`).
 
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/v1/notes?limit=50` | List notes for **active** tenant (newest first; `limit` 1–100, default 50) |
 | POST | `/api/v1/notes` | Create note |
 | GET | `/api/v1/notes/:id` | Get one note |
-| PATCH | `/api/v1/notes/:id` | Update title/body |
+| PATCH | `/api/v1/notes/:id` | Update `title` and/or `body` (JSON object; omitted keys unchanged; **`{}` is a no-op** that returns the current row) |
 | DELETE | `/api/v1/notes/:id` | Delete note |
 
 **Example: POST `/api/v1/notes`**
@@ -431,3 +468,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
 | v0.3.3 | 2026-03-28 | Prime directive block (v0.3): two DB tracks, ownership, build order, spec pass; §3 generic error example neutral; 403 table clarifies `TENANT_MISMATCH` for tenant scope; §8 monitoring path `/api/v1/health/ready`. |
 | v0.4.0 | 2026-03-28 | Pilot lock-in: **noterelay** + **`/api/v1/notes`**; §7 login request/response; shared tenant resolution for tenant-scoped routes; migration `002_notes.sql`. |
 | v0.4.1 | 2026-03-29 | Noterelay: pilot UI + `platformApi` + Vite `/api` proxy; §7 Noterelay dev note; `.env.example` hygiene. |
+| v0.4.2 | 2026-03-29 | Spec pass: §1 Bearer not implemented (cookie only); §3 rate-limit (429) envelope; §6 `DATABASE_URL` wording; §7 health/ready success + UUID examples for `/auth/me` and audit; notes PATCH `{}` no-op; remove unused `TENANT_FORBIDDEN` type in code. |

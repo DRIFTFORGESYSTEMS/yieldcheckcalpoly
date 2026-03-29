@@ -9,7 +9,6 @@ export type ErrorCode =
   | "UNAUTHENTICATED"
   | "UNAUTHORIZED"
   | "FORBIDDEN"
-  | "TENANT_FORBIDDEN"
   | "TENANT_MISMATCH"
   | "NOT_FOUND"
   | "CONFLICT"
