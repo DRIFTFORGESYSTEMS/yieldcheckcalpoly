@@ -1,0 +1,50 @@
+---
+description: Git hygiene — commit and push at meaningful boundaries with good messages
+globs:
+  - "**/*"
+alwaysApply: false
+---
+
+# Git: commit & push
+
+Run Git from the repo root when appropriate.
+
+## When committing is essential (do it before ending a task/session)
+
+- A feature/fix is in a **working** state (build/lint reasonable for the touched area).
+- `docs/CONTRACTS.md` was updated to match API/auth changes.
+- You fixed a bug or security issue (commit separately from unrelated edits when possible).
+- You are about to switch tasks or hand off to another agent/chat.
+
+## When NOT to commit
+
+- The tree is broken on purpose mid-refactor with no stable point.
+- Files contain secrets or unreviewed credentials.
+- The user explicitly asked for no commits.
+
+## Commit message format
+
+Use Conventional Commits when possible:
+
+- `feat: ...` `fix: ...` `docs: ...` `refactor: ...` `chore: ...` `security: ...`
+
+Examples:
+
+- `feat(platform): add tenant-scoped notes API`
+- `fix(noterelay): surface API errors to the user`
+- `docs: update CONTRACTS.md for auth headers`
+
+## Push
+
+- After a meaningful commit, `git push` if the user’s workflow expects it.
+- If push fails (auth/network), stop and report the error; do not force-push unless explicitly requested.
+
+## Commands (adjust if your default branch isn’t main)
+
+Prefer granular staging when the diff is mixed:
+
+- `git add -p` (interactive) when changes are unrelated OR stage specific paths.
+
+If the user wants a single command after a focused change:
+
+- `git add <paths>` then `git commit -m "..."` then `git push`

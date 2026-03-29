@@ -1,0 +1,19 @@
+---
+description: Keep API/auth/tenancy docs in sync with code changes
+globs:
+  - "platform/**"
+  - "apps/**"
+  - "docs/**"
+alwaysApply: false
+---
+
+# Contracts & docs
+
+- The source of truth for cross-team alignment is `docs/CONTRACTS.md` (create if missing).
+- If you change any of the following, update `docs/CONTRACTS.md` in the **same** change:
+  - API routes, request/response JSON shapes, error format
+  - Authentication/session/JWT/cookies or role model
+  - Tenancy rules (`tenant_id` derivation, isolation guarantees)
+  - New environment variables (mark **server-only** vs **public**)
+- If you make an architectural choice worth remembering, add a short entry to `docs/DECISIONS.md` (optional): decision, date, why.
+- Do not invent parallel “unofficial” APIs; extend the contract doc instead.

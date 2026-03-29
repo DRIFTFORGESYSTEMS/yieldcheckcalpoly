@@ -1,0 +1,15 @@
+---
+description: Baseline security expectations for B2B SaaS work
+globs:
+  - "platform/**"
+  - "apps/**"
+alwaysApply: false
+---
+
+# Security baseline
+
+- Never commit secrets, API keys, tokens, or production credentials. Use env vars and secret managers; `.env` stays local/untracked.
+- Never put privileged third-party API keys in frontend bundles (avoid exposing secrets via `VITE_*` for sensitive operations).
+- Assume multi-tenant isolation: every data access must be authorized for the current tenant; do not trust tenant identifiers from the client without verification.
+- Validate and limit inputs on server endpoints; add rate limiting for public/auth endpoints when feasible.
+- Prefer HTTPS in production; avoid mixed content.
