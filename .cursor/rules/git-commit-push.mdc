@@ -21,6 +21,7 @@ Run Git from the repo root when appropriate.
 - The tree is broken on purpose mid-refactor with no stable point.
 - Files contain secrets or unreviewed credentials.
 - The user explicitly asked for no commits.
+- **`platform/.env`** — never stage, commit, or push (contains `DATABASE_URL`, `SESSION_SECRET`, etc.). Use **`git add <specific paths>`** instead of **`git add .`** when `.env` might be present; **`platform/.env`** is gitignored but do not force-add it.
 
 ## Commit message format
 
