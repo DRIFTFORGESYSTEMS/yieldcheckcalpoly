@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.4 — draft)
+# API & platform contracts (v0.4.5 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -220,7 +220,7 @@ Document every new variable here with **server** vs **public** scope. Platform a
 
 | Variable | Scope | Description |
 |----------|-------|-------------|
-| `DATABASE_URL` | **server** | Postgres URL for the platform API (users, tenants, memberships, `notes`, `audit_events`; sessions are cookie-backed, not stored in this DB) |
+| `DATABASE_URL` | **server** | Postgres URL for the platform API (users, tenants, memberships, `notes`, `audit_events`; sessions are cookie-backed, not stored in this DB). **Production / cloud:** Driftforge uses **Supabase Pro** with the **pooler** URI (e.g. **AWS-1** region pooler); see §6 “Supabase Pro — platform database” and `platform/.env.example`. |
 | `SESSION_SECRET` | **server** | Cookie session signing secret; **min 32 characters** |
 | `NODE_ENV` | **server** | `development` \| `production` \| `test` |
 | `PLATFORM_PORT` | **server** | HTTP listen port (default `8080`) |
@@ -230,6 +230,18 @@ Document every new variable here with **server** vs **public** scope. Platform a
 | `PLATFORM_BOOTSTRAP_EMAIL` / `PLATFORM_BOOTSTRAP_PASSWORD` | **server** | Optional; `npm run db:seed` creates/updates that user |
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | **server** | Optional integrations; never expose to clients |
 | `EXAMPLE_VENDOR_API_KEY` | **server** | Placeholder pattern for future vendors (see `thirdPartySecrets()` in code) |
+
+### Supabase Pro — platform database (cloud-connected)
+
+The **Node/Fastify** platform stores all **`platform/src/db/migrations/`** tables in **Supabase Pro** Postgres (users, tenants, memberships, notes, audit, `schema_migrations`, etc.). This is **separate** from the optional **vault** SQL under `platform/supabase/migrations/` (RLS / `partner_id`) — do not apply both **conflicting** tenant models on one database without reconciliation.
+
+| Topic | Detail |
+|-------|--------|
+| **`DATABASE_URL`** | Copy from **Supabase Dashboard → Project Settings → Database → Connection string**, using the **pooler** URI (Driftforge currently uses the **AWS-1** pooler as offered in the dashboard). Prefer the mode Supabase labels for **transaction** / **server** workloads when connecting from a long-running Node process. |
+| **SSL** | Use **`?sslmode=require`** on the URL if not already included. |
+| **Username** | Pooler URIs often use **`postgres.[project-ref]`** as the user — use the **exact** string from the dashboard, not a guess. |
+| **Migrations** | Run **`npm run db:migrate`** (dev) or **`npm run db:migrate:prod`** (built image) with this **`DATABASE_URL`**; never commit **`.env`**. |
+| **Backups** | Rely on **Supabase Pro** backup / PITR features; schedule a **restore drill** before promising B2B RPO. |
 
 ### Browser apps (`apps/<product>/`, e.g. Vite)
 
@@ -481,3 +493,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`.
 | v0.4.2 | 2026-03-29 | Spec pass: §1 Bearer not implemented (cookie only); §3 rate-limit (429) envelope; §6 `DATABASE_URL` wording; §7 health/ready success + UUID examples for `/auth/me` and audit; notes PATCH `{}` no-op; remove unused `TENANT_FORBIDDEN` type in code. |
 | v0.4.3 | 2026-03-29 | §6: clarify **no `VITE_*` for privileged ops**; document optional bundled **`VITE_GROQ_API_KEY`** / **`VITE_ANTHROPIC_API_KEY`** (optional, not for auth/tenant API). |
 | v0.4.4 | 2026-03-29 | Ops scaffolding (non-API): root `docker-compose.yml` (Postgres), `platform/Dockerfile` + `db:migrate:prod`, `.github/workflows/platform-ci.yml`, expanded `platform/README.md` deploy checklist. |
+| v0.4.5 | 2026-03-30 | **Cloud DB:** platform **`DATABASE_URL`** on **Supabase Pro** (AWS-1 **pooler**); §6 subsection + `platform/.env.example` placeholder; checklist updated. |
