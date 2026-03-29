@@ -1,0 +1,29 @@
+import { loadEnv } from "./config.js";
+import { buildApp } from "./app.js";
+import { closePool, getPool } from "./db/pool.js";
+
+async function main(): Promise<void> {
+  const env = loadEnv();
+  const pool = getPool(env);
+  const app = await buildApp(env, pool);
+
+  const close = async (): Promise<void> => {
+    await app.close();
+    await closePool();
+  };
+
+  process.on("SIGINT", () => {
+    void close().then(() => process.exit(0));
+  });
+  process.on("SIGTERM", () => {
+    void close().then(() => process.exit(0));
+  });
+
+  await app.listen({ port: env.PLATFORM_PORT, host: "0.0.0.0" });
+  app.log.info(`Platform listening on ${env.PLATFORM_PORT}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

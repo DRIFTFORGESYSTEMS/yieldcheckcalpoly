@@ -111,6 +111,7 @@ All non-2xx JSON responses SHOULD use this envelope (field names stable for clie
 | 409 | `CONFLICT` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL_ERROR` |
+| 503 | `SERVICE_UNAVAILABLE` |
 
 ### 401 Unauthorized (missing or invalid credentials)
 
@@ -186,14 +187,20 @@ Document every new variable here with **server** vs **public** scope. Platform a
 | **No `VITE_*` for sensitive APIs** | Vite exposes `VITE_*` to the browser. Do not use it for passwords, private API keys, or “server” tokens. |
 | **Tenant context** | Derived from session + validated membership; **do not trust** `tenant_id` in a JSON body alone for authorization (see §2). |
 
-### Platform (`platform/`) — illustrative
+### Platform (`platform/`) — Node API (`npm run dev` in `platform/`)
 
 | Variable | Scope | Description |
 |----------|-------|-------------|
-| `DATABASE_URL` | **server** | Primary DB connection string |
-| Session / JWT signing material | **server** | Key or secret for cookies/tokens |
-| `PLATFORM_PUBLIC_ORIGIN` | **server** | Canonical public URL (cookies, redirects, CORS allowlist) |
-| Integration credentials (e.g. email, storage) | **server** | Name each when wired; rotate via secret store |
+| `DATABASE_URL` | **server** | Postgres URL for the platform API (users, sessions data, `audit_events`, app tenants) |
+| `SESSION_SECRET` | **server** | Cookie session signing secret; **min 32 characters** |
+| `NODE_ENV` | **server** | `development` \| `production` \| `test` |
+| `PLATFORM_PORT` | **server** | HTTP listen port (default `8080`) |
+| `LOG_LEVEL` | **server** | Pino log level (`info`, `debug`, …) |
+| `PLATFORM_PUBLIC_ORIGIN` | **server** | Canonical public origin (e.g. `https://app.example.com`); merged into CORS allowlist when set |
+| `PLATFORM_CORS_ORIGIN` | **server** | Optional comma-separated extra origins for credentialed browser clients |
+| `PLATFORM_BOOTSTRAP_EMAIL` / `PLATFORM_BOOTSTRAP_PASSWORD` | **server** | Optional; `npm run db:seed` creates/updates that user |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | **server** | Optional integrations; never expose to clients |
+| `EXAMPLE_VENDOR_API_KEY` | **server** | Placeholder pattern for future vendors (see `thirdPartySecrets()` in code) |
 
 ### Browser apps (`apps/<product>/`, e.g. Vite)
 
@@ -350,3 +357,4 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 | v0.2 | 2026-03-28 | Boss/planner “start here”: layout, agents, build order, env var rules, ops/legal bar. |
 | v0.3 | 2026-03-28 | Documented 401 (`UNAUTHENTICATED`) and 403 (`TENANT_MISMATCH`) error JSON; Supabase scaffold under `platform/supabase/migrations/`. |
 | v0.3.1 | 2026-03-28 | Planner coordination: CONTRACTS wins; one pilot API slice + one pilot app; spec pass before merge/handoff. |
+| v0.3.2 | 2026-03-28 | Platform Node: env table aligned; tenant context errors use `TENANT_MISMATCH` (§3); readiness DB failure uses `SERVICE_UNAVAILABLE` (503). |
