@@ -1,13 +1,15 @@
 ---
-description: Keep API/auth/tenancy docs in sync with code changes
+description: Contract-first — no parallel API design; CONTRACTS.md before code
 globs:
   - "platform/**"
   - "apps/**"
   - "docs/**"
-alwaysApply: false
+alwaysApply: true
 ---
 
 # Contracts & docs
+
+**No parallel API design — contract first, then code.** Read and update `docs/CONTRACTS.md` **before** implementing or changing routes, payloads, auth, tenancy, or env contracts. Implementation must match the doc in the **same change** (same PR); do not add “temporary” or duplicate endpoints outside the contract.
 
 - The source of truth for cross-team alignment is `docs/CONTRACTS.md` (create if missing).
 - If you change any of the following, update `docs/CONTRACTS.md` in the **same** change:
