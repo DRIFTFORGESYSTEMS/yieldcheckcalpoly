@@ -200,8 +200,16 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const pool = app.pg;
-    const userRes = await pool.query(`SELECT id, email FROM users WHERE id = $1::uuid`, [uid]);
-    const user = userRes.rows[0] as { id: string; email: string } | undefined;
+    const userRes = await pool.query(
+      `SELECT id, email, role, created_at FROM users WHERE id = $1::uuid`,
+      [uid],
+    );
+    const user = userRes.rows[0] as {
+      id: string;
+      email: string;
+      role: string;
+      created_at: Date;
+    } | undefined;
     if (!user) {
       await request.session.destroy();
       sendError(reply, 401, "UNAUTHENTICATED", UNAUTHENTICATED_MESSAGE, rid);
@@ -233,7 +241,12 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     request.platformContext.tenantId = active;
 
     return {
-      user: { id: user.id, email: user.email },
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        created_at: user.created_at.toISOString(),
+      },
       tenants: tenants.map((t) => ({ id: t.id, name: t.name, role: t.role })),
       active_tenant_id: active,
     };
