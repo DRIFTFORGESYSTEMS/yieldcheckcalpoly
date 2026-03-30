@@ -5,6 +5,9 @@ import { sendError } from "../lib/errors.js";
 import { resolveTenantForRequest } from "../lib/tenantRequest.js";
 import * as notesRepo from "../repos/notesRepo.js";
 
+/** Canonical contract path + production alias (some clients call `/api/notes` without `v1`). */
+const NOTE_PATH_BASES = ["/api/v1/notes", "/api/notes"] as const;
+
 const createBody = z.object({
   title: z.string().max(500).default(""),
   body: z.string().max(100_000).default(""),
@@ -30,8 +33,8 @@ function serializeNote(row: notesRepo.NoteRow) {
   };
 }
 
-export async function registerNotesRoutes(app: FastifyInstance): Promise<void> {
-  app.get("/api/v1/notes", async (request, reply) => {
+function registerNotesForBase(app: FastifyInstance, base: string): void {
+  app.get(base, async (request, reply) => {
     const rid = request.platformContext.requestId;
     const tenantId = await resolveTenantForRequest(app, request, reply);
     if (!tenantId) return;
@@ -57,7 +60,7 @@ export async function registerNotesRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post(
-    "/api/v1/notes",
+    base,
     {
       config: {
         rateLimit: { max: 120, timeWindow: "1 minute" },
@@ -100,7 +103,9 @@ export async function registerNotesRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
-  app.get("/api/v1/notes/:id", async (request, reply) => {
+  const itemPath = `${base}/:id`;
+
+  app.get(itemPath, async (request, reply) => {
     const rid = request.platformContext.requestId;
     const tenantId = await resolveTenantForRequest(app, request, reply);
     if (!tenantId) return;
@@ -122,7 +127,7 @@ export async function registerNotesRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.patch(
-    "/api/v1/notes/:id",
+    itemPath,
     {
       config: {
         rateLimit: { max: 120, timeWindow: "1 minute" },
@@ -186,7 +191,7 @@ export async function registerNotesRoutes(app: FastifyInstance): Promise<void> {
   );
 
   app.delete(
-    "/api/v1/notes/:id",
+    itemPath,
     {
       config: {
         rateLimit: { max: 60, timeWindow: "1 minute" },
@@ -225,4 +230,10 @@ export async function registerNotesRoutes(app: FastifyInstance): Promise<void> {
       return;
     },
   );
+}
+
+export async function registerNotesRoutes(app: FastifyInstance): Promise<void> {
+  for (const base of NOTE_PATH_BASES) {
+    registerNotesForBase(app, base);
+  }
 }

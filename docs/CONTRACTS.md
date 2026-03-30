@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.9 — draft)
+# API & platform contracts (v0.4.10 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -445,6 +445,8 @@ First product slice: **Notes** stored in Node/Postgres (`notes` table). Every ro
 | PATCH | `/api/v1/notes/:id` | Update `title` and/or `body` (JSON object; omitted keys unchanged; **`{}` is a no-op** that returns the current row) |
 | DELETE | `/api/v1/notes/:id` | Delete note |
 
+The same methods are registered at **`/api/notes`** (no `v1`) as an **alias** — same auth, tenancy, and behavior (e.g. for hosts that expect `/api/notes`).
+
 **Example: POST `/api/v1/notes`**
 
 ```json
@@ -524,3 +526,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`. Bul
 | v0.4.7 | 2026-03-30 | **Enterprise core:** migration `004_enterprise_core.sql` — `users.role`, `audit_logs`, `organization_settings`; `/auth/me` includes `user.role` + `user.created_at`; `AuditService.logAction`, `isAdmin` preHandler, `promote-user` script. |
 | v0.4.8 | 2026-03-30 | **`Tenant` / `tenantSchema`**, **`users.slug`** & **`tenants.slug`** (migration `005_user_tenant_slug.sql`); `/auth/me` + `/tenants` expose slug + membership role; `isAdmin` uses strict `role === 'admin' \| 'owner'`; `AuditService` documents `organization_id` → `tenants.id`. |
 | v0.4.9 | 2026-03-30 | **Render:** root `render.yaml` (`rootDir: platform`); listen **`PORT` / `PLATFORM_PORT` / 3000**, host **`0.0.0.0`**; **`GET /health`**; optional **`SUPABASE_KEY`** in env + §6; rate-limit bypass for **`/health`**. |
+| v0.4.10 | 2026-03-30 | Notes: alias routes **`/api/notes`** (same as **`/api/v1/notes`**) for production clients / health checks expecting the shorter path. |
