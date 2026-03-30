@@ -1,0 +1,21 @@
+# Render Blueprint — Driftforge platform API (Fastify in /platform).
+# Set DATABASE_URL, SESSION_SECRET, and optional SUPABASE_KEY in the Render dashboard (or link a secret store).
+
+services:
+  - type: web
+    name: driftforge-platform
+    runtime: node
+    plan: free
+    rootDir: platform
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SESSION_SECRET
+        sync: false

@@ -80,7 +80,11 @@ export async function buildApp(env: Env, pool: Pool): Promise<FastifyInstance> {
     timeWindow: "1 minute",
     allowList: (req) => {
       const path = req.url.split("?")[0] ?? "";
-      return path === "/api/v1/health" || path === "/api/v1/health/ready";
+      return (
+        path === "/health" ||
+        path === "/api/v1/health" ||
+        path === "/api/v1/health/ready"
+      );
     },
     addHeadersOnExceeding: { "x-ratelimit-limit": true, "x-ratelimit-remaining": true },
     addHeaders: { "x-ratelimit-limit": true, "x-ratelimit-remaining": true, "retry-after": true },

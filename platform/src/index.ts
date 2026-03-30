@@ -19,8 +19,9 @@ async function main(): Promise<void> {
     void close().then(() => process.exit(0));
   });
 
-  await app.listen({ port: env.PLATFORM_PORT, host: "0.0.0.0" });
-  app.log.info(`Platform listening on ${env.PLATFORM_PORT}`);
+  const port = Number(process.env.PORT) || env.PLATFORM_PORT || 3000;
+  await app.listen({ port, host: "0.0.0.0" });
+  app.log.info(`Platform listening on ${port} (PORT / PLATFORM_PORT)`);
 }
 
 main().catch((err) => {

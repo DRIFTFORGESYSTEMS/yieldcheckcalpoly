@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.8 — draft)
+# API & platform contracts (v0.4.9 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -221,9 +221,11 @@ Document every new variable here with **server** vs **public** scope. Platform a
 | Variable | Scope | Description |
 |----------|-------|-------------|
 | `DATABASE_URL` | **server** | Postgres URL for the platform API (users, tenants, memberships, `notes`, `audit_events`; sessions are cookie-backed, not stored in this DB). **Production / cloud:** Driftforge uses **Supabase Pro** with the **pooler** URI (e.g. **AWS-1** region pooler); see §6 “Supabase Pro — platform database” and `platform/.env.example`. |
+| `SUPABASE_KEY` | **server** | Optional; Supabase API key when this service calls Supabase APIs — **server-only**; set on **Render** (or host) if used. Parsed in `loadEnv()` / `thirdPartySecrets()`. |
 | `SESSION_SECRET` | **server** | Cookie session signing secret; **min 32 characters** |
 | `NODE_ENV` | **server** | `development` \| `production` \| `test` |
-| `PLATFORM_PORT` | **server** | HTTP listen port (default `8080`) |
+| `PORT` | **server** | Optional; **Render** and many PaaS set this. Listen port resolution: **`PORT`** → **`PLATFORM_PORT`** → **`3000`** (`platform/src/index.ts`). |
+| `PLATFORM_PORT` | **server** | HTTP listen port when **`PORT`** is unset (default **`8080`** in env schema; local dev). |
 | `LOG_LEVEL` | **server** | Pino log level (`info`, `debug`, …) |
 | `PLATFORM_PUBLIC_ORIGIN` | **server** | Canonical public origin (e.g. `https://app.example.com`); merged into CORS allowlist when set |
 | `PLATFORM_CORS_ORIGIN` | **server** | Optional comma-separated extra origins for credentialed browser clients |
@@ -281,8 +283,15 @@ The **DRIFTFORGE Company Bible** is maintained outside this repository; align pl
 
 | Method | Path | Description |
 |--------|------|-------------|
+| GET | `/health` | Minimal liveness `{ "status": "ok" }` (no auth); excluded from global rate limit; suitable for **Render** health checks / keep-warm pings |
 | GET | `/api/v1/health` | Liveness (no auth) |
 | GET | `/api/v1/health/ready` | Readiness (DB, deps) |
+
+**Example: GET `/health`**
+
+```json
+{ "status": "ok" }
+```
 
 **Example: GET `/api/v1/health`**
 
@@ -514,3 +523,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`. Bul
 | v0.4.6 | 2026-03-30 | **Data export:** `GET /api/v1/tenants/:tenantId/export` — admin-only ZIP (`notes.csv`, `audit_events.csv`); audit `tenant.export`; `userIsTenantAdmin` + `lib/csv.ts`; dependency `archiver`. |
 | v0.4.7 | 2026-03-30 | **Enterprise core:** migration `004_enterprise_core.sql` — `users.role`, `audit_logs`, `organization_settings`; `/auth/me` includes `user.role` + `user.created_at`; `AuditService.logAction`, `isAdmin` preHandler, `promote-user` script. |
 | v0.4.8 | 2026-03-30 | **`Tenant` / `tenantSchema`**, **`users.slug`** & **`tenants.slug`** (migration `005_user_tenant_slug.sql`); `/auth/me` + `/tenants` expose slug + membership role; `isAdmin` uses strict `role === 'admin' \| 'owner'`; `AuditService` documents `organization_id` → `tenants.id`. |
+| v0.4.9 | 2026-03-30 | **Render:** root `render.yaml` (`rootDir: platform`); listen **`PORT` / `PLATFORM_PORT` / 3000**, host **`0.0.0.0`**; **`GET /health`**; optional **`SUPABASE_KEY`** in env + §6; rate-limit bypass for **`/health`**. |

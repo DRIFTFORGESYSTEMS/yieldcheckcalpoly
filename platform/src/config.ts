@@ -7,6 +7,8 @@ const envSchema = z.object({
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  /** Supabase API key (e.g. service_role or anon) when calling Supabase from this service — server-only; set in Render dashboard. */
+  SUPABASE_KEY: z.string().optional(),
   SESSION_SECRET: z
     .string()
     .min(32, "SESSION_SECRET must be at least 32 characters"),
@@ -42,5 +44,6 @@ export function thirdPartySecrets(): Record<string, string | undefined> {
     // Add named keys as integrations land; read only from process.env here.
     exampleVendorApiKey: process.env.EXAMPLE_VENDOR_API_KEY,
     anthropicApiKey: process.env.ANTHROPIC_API_KEY,
+    supabaseKey: process.env.SUPABASE_KEY,
   };
 }

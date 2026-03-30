@@ -1,16 +1,22 @@
 import type { Pool } from "pg";
+import type { UUID } from "../types/supabase.manual.js";
 
 export type LogActionParams = {
-  /** Same UUID as `tenants.id` — stored in the `audit_logs.organization_id` column. */
-  organizationId: string;
-  userId: string | null;
+  /**
+   * `audit_logs.organization_id` — must be the UUID of a row in **`tenants`**
+   * (same id as your Supabase organization / tenant).
+   */
+  organizationId: UUID;
+  userId: UUID | null;
   action: string;
   metadata?: Record<string, unknown>;
 };
 
 /**
- * Writes to `audit_logs` using the **`organization_id`** column (FK → **`tenants.id`**).
- * Distinct from `audit_events` / `writeAuditEvent` used for product audit today.
+ * Inserts into **`audit_logs`** using columns **`organization_id`**, **`user_id`**, **`action`**, **`metadata`**.
+ * `organization_id` references **`tenants.id`** in the database.
+ *
+ * Distinct from `audit_events` / `writeAuditEvent` (product audit).
  */
 export async function logAction(pool: Pool, params: LogActionParams): Promise<void> {
   await pool.query(

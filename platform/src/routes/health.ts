@@ -3,6 +3,12 @@ import type { Pool } from "pg";
 import { sendError } from "../lib/errors.js";
 
 export async function registerHealthRoutes(app: FastifyInstance, pool: Pool): Promise<void> {
+  /** Minimal liveness for external pings (e.g. Render free tier keep-warm). */
+  app.get("/health", async (_request, reply) => {
+    reply.header("Cache-Control", "no-store");
+    return { status: "ok" };
+  });
+
   app.get("/api/v1/health", async (_request, reply) => {
     reply.header("Cache-Control", "no-store");
     return { status: "ok", service: "platform" };
