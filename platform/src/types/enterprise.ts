@@ -5,18 +5,30 @@ export interface User {
   id: string;
   email: string;
   role: PlatformUserRole;
+  /** URL-safe handle; unique when non-null (`users.slug`). */
+  slug: string | null;
   created_at: string;
 }
 
-export interface Organization {
+/**
+ * Tenant row (`tenants` table). The database still uses `organization_id` on `audit_logs` and
+ * `organization_settings` as the FK column name pointing at `tenants.id`.
+ */
+export interface Tenant {
   id: string;
   name: string;
+  slug: string | null;
   created_at: string;
-  /** From `organization_settings` when loaded (same id as organization / tenant). */
-  settings?: OrganizationSettings | null;
+  /**
+   * When returned in a membership context (e.g. `/auth/me`), the caller’s role in this tenant
+   * (`tenant_memberships.role`).
+   */
+  role?: string;
+  settings?: TenantSettings | null;
 }
 
-export interface OrganizationSettings {
+/** Row in `organization_settings`; `organization_id` is `tenants.id` in the database. */
+export interface TenantSettings {
   organization_id: string;
   backup_email: string | null;
   backup_frequency: "off" | "daily" | "weekly" | "monthly";
@@ -31,3 +43,9 @@ export interface AuditLog {
   metadata: Record<string, unknown>;
   created_at: string;
 }
+
+/** @deprecated Use `Tenant`. */
+export type Organization = Tenant;
+
+/** @deprecated Use `TenantSettings`. */
+export type OrganizationSettings = TenantSettings;

@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 
 export type LogActionParams = {
+  /** Same UUID as `tenants.id` — stored in the `audit_logs.organization_id` column. */
   organizationId: string;
   userId: string | null;
   action: string;
@@ -8,7 +9,7 @@ export type LogActionParams = {
 };
 
 /**
- * Writes to `audit_logs` (enterprise org-scoped stream).
+ * Writes to `audit_logs` using the **`organization_id`** column (FK → **`tenants.id`**).
  * Distinct from `audit_events` / `writeAuditEvent` used for product audit today.
  */
 export async function logAction(pool: Pool, params: LogActionParams): Promise<void> {

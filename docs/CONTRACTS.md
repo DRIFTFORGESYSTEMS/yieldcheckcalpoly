@@ -1,4 +1,4 @@
-# API & platform contracts (v0.4.7 — draft)
+# API & platform contracts (v0.4.8 — draft)
 
 *Skeleton (all sections required; fill TBDs as you decide): §1 Auth · §2 Tenancy · §3 API errors · §4 Logging / correlation ID · §5 Versioning & base URL · §6 Env vars (server vs public) · §7 v1 endpoints + example JSON · §8 B2B risks & ops · §9 Changelog.*
 
@@ -344,6 +344,7 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 `user.id`, tenant `id` values, and `active_tenant_id` are **UUIDs** (Postgres `gen_random_uuid()`), not prefixed opaque strings.
 
 - **`user.role`** is the **platform** role on `users.role`: `user` \| `admin` \| `owner` (default `user`). Distinct from each **`tenants[].role`**, which is **tenant membership** (`admin` \| `member`, etc.) on `tenant_memberships.role`.
+- **`user.slug`** and **`tenants[].slug`** are optional URL handles on `users.slug` / `tenants.slug` (unique when set, lowercase hyphenated pattern for new tenant slugs).
 
 ```json
 {
@@ -351,13 +352,16 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "user@example.com",
     "role": "user",
+    "slug": "acme-jane",
     "created_at": "2026-03-28T10:00:00.000Z"
   },
   "tenants": [
     {
       "id": "550e8400-e29b-41d4-a716-446655440000",
       "name": "Acme Corp",
-      "role": "admin"
+      "slug": "acme-corp",
+      "role": "admin",
+      "created_at": "2026-03-01T12:00:00.000Z"
     }
   ],
   "active_tenant_id": "550e8400-e29b-41d4-a716-446655440000"
@@ -366,14 +370,14 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 
 `active_tenant_id` is **`null`** when the user has **no** tenant memberships (or after session repair when none exist).
 
-**Enterprise data model (migration `004_enterprise_core.sql`):** `audit_logs` is keyed by **`organization_id`** → **`tenants.id`** (organizations and tenants are the same row). **`organization_settings`** holds optional `backup_email` and `backup_frequency` (`off` \| `daily` \| `weekly` \| `monthly`). Platform routes that require **`users.role`** `admin` or `owner` should use the **`isAdmin`** preHandler (`platform/src/middleware/isAdmin.ts`). **`npm run promote-user -- <email>`** sets **`users.role`** to **`owner`** (ops script).
+**Enterprise data model:** Migration **`004_enterprise_core.sql`** — `audit_logs` uses **`organization_id`** → **`tenants.id`** (the parameter name in code is still “organization” only where it matches that **column**; TypeScript models use **`Tenant`** / **`tenantSchema`** for the `tenants` table). Migration **`005_user_tenant_slug.sql`** — **`users.slug`**, **`tenants.slug`**. **`organization_settings`** holds optional `backup_email` and `backup_frequency` (`off` \| `daily` \| `weekly` \| `monthly`). **`isAdmin`** requires **`users.role === 'admin'`** or **`'owner'`**. **`npm run promote-user -- <email>`** sets **`users.role`** to **`owner`**.
 
 ### Tenants (admin)
 
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/v1/tenants` | List tenants for principal |
-| POST | `/api/v1/tenants` | Create tenant (policy TBD) |
+| POST | `/api/v1/tenants` | Create tenant; body `name` (required), **`slug`** optional (lowercase `a-z0-9` segments separated by `-`) |
 | GET | `/api/v1/tenants/:tenantId/export` | **Tenant admins only:** download **ZIP** (`application/zip`) containing `notes.csv` and `audit_events.csv` for that tenant. Emits audit `tenant.export`. **403** `TENANT_MISMATCH` if not a member; **403** `FORBIDDEN` if member but not `role: admin`. Stricter rate limit than global default. |
 
 **Example: GET `/api/v1/tenants`**
@@ -381,7 +385,13 @@ Response: **204 No Content** on success. Sets the session active tenant for subs
 ```json
 {
   "items": [
-    { "id": "ten_01h...", "name": "Acme Corp", "created_at": "2026-03-01T12:00:00Z" }
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Acme Corp",
+      "slug": "acme-corp",
+      "role": "admin",
+      "created_at": "2026-03-01T12:00:00.000Z"
+    }
   ]
 }
 ```
@@ -503,3 +513,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`. Bul
 | v0.4.5 | 2026-03-30 | **Cloud DB:** platform **`DATABASE_URL`** on **Supabase Pro** (AWS-1 **pooler**); §6 subsection + `platform/.env.example` placeholder; checklist updated. |
 | v0.4.6 | 2026-03-30 | **Data export:** `GET /api/v1/tenants/:tenantId/export` — admin-only ZIP (`notes.csv`, `audit_events.csv`); audit `tenant.export`; `userIsTenantAdmin` + `lib/csv.ts`; dependency `archiver`. |
 | v0.4.7 | 2026-03-30 | **Enterprise core:** migration `004_enterprise_core.sql` — `users.role`, `audit_logs`, `organization_settings`; `/auth/me` includes `user.role` + `user.created_at`; `AuditService.logAction`, `isAdmin` preHandler, `promote-user` script. |
+| v0.4.8 | 2026-03-30 | **`Tenant` / `tenantSchema`**, **`users.slug`** & **`tenants.slug`** (migration `005_user_tenant_slug.sql`); `/auth/me` + `/tenants` expose slug + membership role; `isAdmin` uses strict `role === 'admin' \| 'owner'`; `AuditService` documents `organization_id` → `tenants.id`. |

@@ -3,8 +3,16 @@ import { z } from "zod";
 import { writeAuditEvent } from "../lib/audit.js";
 import { sendError, UNAUTHENTICATED_MESSAGE } from "../lib/errors.js";
 
+const tenantSlug = z
+  .string()
+  .trim()
+  .min(1)
+  .max(128)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
 const createTenantBody = z.object({
   name: z.string().trim().min(1).max(200),
+  slug: tenantSlug.optional(),
 });
 
 export async function registerTenantRoutes(app: FastifyInstance): Promise<void> {
@@ -20,7 +28,7 @@ export async function registerTenantRoutes(app: FastifyInstance): Promise<void> 
 
     const pool = app.pg;
     const r = await pool.query(
-      `SELECT t.id, t.name, t.created_at
+      `SELECT t.id, t.name, t.slug, t.created_at, tm.role
        FROM tenant_memberships tm
        JOIN tenants t ON t.id = tm.tenant_id
        WHERE tm.user_id = $1::uuid
@@ -28,11 +36,19 @@ export async function registerTenantRoutes(app: FastifyInstance): Promise<void> 
       [uid],
     );
 
-    const items = r.rows as Array<{ id: string; name: string; created_at: Date }>;
+    const items = r.rows as Array<{
+      id: string;
+      name: string;
+      slug: string | null;
+      created_at: Date;
+      role: string;
+    }>;
     return {
       items: items.map((t) => ({
         id: t.id,
         name: t.name,
+        slug: t.slug,
+        role: t.role,
         created_at: t.created_at.toISOString(),
       })),
     };
@@ -68,10 +84,15 @@ export async function registerTenantRoutes(app: FastifyInstance): Promise<void> 
     try {
       await client.query("BEGIN");
       const t = await client.query(
-        `INSERT INTO tenants (name) VALUES ($1) RETURNING id, name, created_at`,
-        [parsed.data.name],
+        `INSERT INTO tenants (name, slug) VALUES ($1, $2) RETURNING id, name, slug, created_at`,
+        [parsed.data.name, parsed.data.slug ?? null],
       );
-      const row = t.rows[0] as { id: string; name: string; created_at: Date };
+      const row = t.rows[0] as {
+        id: string;
+        name: string;
+        slug: string | null;
+        created_at: Date;
+      };
       tenantId = row.id;
       await client.query(
         `INSERT INTO tenant_memberships (tenant_id, user_id, role) VALUES ($1::uuid, $2::uuid, 'admin')`,
@@ -89,13 +110,14 @@ export async function registerTenantRoutes(app: FastifyInstance): Promise<void> 
         action: "tenant.created",
         resourceType: "tenant",
         resourceId: tenantId,
-        metadata: { name: row.name },
+        metadata: { name: row.name, slug: row.slug },
       });
 
       reply.code(201);
       return {
         id: row.id,
         name: row.name,
+        slug: row.slug,
         created_at: row.created_at.toISOString(),
       };
     } catch (e) {

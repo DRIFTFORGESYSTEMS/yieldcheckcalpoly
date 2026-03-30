@@ -201,13 +201,14 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
 
     const pool = app.pg;
     const userRes = await pool.query(
-      `SELECT id, email, role, created_at FROM users WHERE id = $1::uuid`,
+      `SELECT id, email, role, slug, created_at FROM users WHERE id = $1::uuid`,
       [uid],
     );
     const user = userRes.rows[0] as {
       id: string;
       email: string;
       role: string;
+      slug: string | null;
       created_at: Date;
     } | undefined;
     if (!user) {
@@ -217,7 +218,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const tenantsRes = await pool.query(
-      `SELECT t.id, t.name, tm.role
+      `SELECT t.id, t.name, t.slug, t.created_at, tm.role
        FROM tenant_memberships tm
        JOIN tenants t ON t.id = tm.tenant_id
        WHERE tm.user_id = $1::uuid
@@ -225,7 +226,13 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       [uid],
     );
 
-    const tenants = tenantsRes.rows as Array<{ id: string; name: string; role: string }>;
+    const tenants = tenantsRes.rows as Array<{
+      id: string;
+      name: string;
+      slug: string | null;
+      created_at: Date;
+      role: string;
+    }>;
 
     let active = request.session.activeTenantId ?? null;
     if (active && !tenants.some((t) => t.id === active)) {
@@ -245,9 +252,16 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
         id: user.id,
         email: user.email,
         role: user.role,
+        slug: user.slug,
         created_at: user.created_at.toISOString(),
       },
-      tenants: tenants.map((t) => ({ id: t.id, name: t.name, role: t.role })),
+      tenants: tenants.map((t) => ({
+        id: t.id,
+        name: t.name,
+        slug: t.slug,
+        role: t.role,
+        created_at: t.created_at.toISOString(),
+      })),
       active_tenant_id: active,
     };
   });
