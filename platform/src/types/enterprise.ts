@@ -7,6 +7,8 @@ export interface User {
   role: PlatformUserRole;
   /** URL-safe handle; unique when non-null (`users.slug`). */
   slug: string | null;
+  /** Primary org (`users.organization_id` → `tenants.id`). */
+  organization_id: string | null;
   created_at: string;
 }
 

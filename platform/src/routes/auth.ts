@@ -201,7 +201,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
 
     const pool = app.pg;
     const userRes = await pool.query(
-      `SELECT id, email, role, slug, created_at FROM users WHERE id = $1::uuid`,
+      `SELECT id, email, role, slug, organization_id, created_at FROM users WHERE id = $1::uuid`,
       [uid],
     );
     const user = userRes.rows[0] as {
@@ -209,6 +209,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       email: string;
       role: string;
       slug: string | null;
+      organization_id: string | null;
       created_at: Date;
     } | undefined;
     if (!user) {
@@ -253,6 +254,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
         email: user.email,
         role: user.role,
         slug: user.slug,
+        organization_id: user.organization_id,
         created_at: user.created_at.toISOString(),
       },
       tenants: tenants.map((t) => ({

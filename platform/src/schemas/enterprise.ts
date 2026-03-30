@@ -27,6 +27,7 @@ export const userSchema = z.object({
   email: z.string().email(),
   role: platformUserRoleSchema,
   slug: z.string().nullable(),
+  organization_id: z.string().uuid().nullable(),
   created_at: z.string(),
 });
 
