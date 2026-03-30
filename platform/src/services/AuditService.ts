@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import type { UUID } from "../types/supabase.manual.js";
+import type { UUID } from "../types/supabase.js";
 
 export type LogActionParams = {
   /**

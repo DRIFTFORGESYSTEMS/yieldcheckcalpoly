@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { sendError, UNAUTHENTICATED_MESSAGE } from "../lib/errors.js";
-import { isPlatformAdminRole } from "../types/supabase.manual.js";
+import { isPlatformAdminRole, type PlatformAdminGateRow } from "../types/supabase.js";
 
 /**
  * Route `preHandler`: session required; **`users.role`** must be **`admin`** or **`owner`**
@@ -21,7 +21,7 @@ export async function isAdmin(request: FastifyRequest, reply: FastifyReply): Pro
     `SELECT role, organization_id FROM users WHERE id = $1::uuid`,
     [uid],
   );
-  const row = r.rows[0] as { role: string; organization_id: string | null } | undefined;
+  const row = r.rows[0] as PlatformAdminGateRow | undefined;
 
   if (!row || !isPlatformAdminRole(row.role)) {
     sendError(reply, 403, "FORBIDDEN", "Platform admin or owner role required.", rid);

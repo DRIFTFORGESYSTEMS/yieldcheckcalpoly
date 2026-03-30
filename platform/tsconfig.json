@@ -12,6 +12,5 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["src/types/supabase.ts"]
+  "include": ["src/**/*.ts", "src/**/*.d.ts"]
 }
