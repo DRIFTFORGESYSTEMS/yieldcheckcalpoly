@@ -346,6 +346,22 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 .demo-cover-wrap:not(.locked) .demo-overlay{display:none}
 .btn-demo-unlock{display:inline-flex;padding:12px 22px;background:linear-gradient(135deg,var(--teal),#00B89A);color:#000;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:800;letter-spacing:0.08em;cursor:pointer;text-transform:uppercase}
 .home-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.home-cap-scale-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.25rem;
+  align-items:stretch;
+}
+@media(max-width:960px){.home-cap-scale-row{grid-template-columns:1fr}}
+.home-capacity-panel .traffic-wrap{margin-top:4px}
+.home-capacity-panel .capacity-legend{font-size:0.78rem;color:var(--text3);line-height:1.55;margin-top:10px}
+.support-ticket-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.support-ticket-form .form-group{margin-bottom:0;flex:1;min-width:140px}
+.ticket-status-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.06em;text-transform:uppercase}
+.ticket-status-pill.open{background:rgba(56,189,248,0.15);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35)}
+.ticket-status-pill.waiting{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.35)}
+.ticket-status-pill.resolved{background:rgba(0,212,180,0.12);color:var(--teal);border:1px solid rgba(0,212,180,0.3)}
+.client-book-note{font-size:0.72rem;color:var(--text3);margin-top:8px}
 .home-tool{
   display:flex;
   flex-direction:column;
@@ -725,10 +741,10 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   overflow:hidden;
   border:1px solid rgba(255,255,255,0.1);
   background:linear-gradient(155deg,rgba(255,255,255,0.06) 0%,rgba(8,10,18,0.88) 55%);
-  box-shadow:0 12px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);
+  box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06);
 }
-.tier-showcase-scale{border-color:rgba(245,158,11,0.35)}
-.tier-showcase-enterprise{border-color:rgba(168,85,247,0.4)}
+.tier-showcase-scale{border-color:rgba(245,158,11,0.28)}
+.tier-showcase-enterprise{border-color:rgba(168,85,247,0.32)}
 .tier-showcase-eyebrow{
   font-family:'JetBrains Mono',monospace;
   font-size:0.62rem;
@@ -742,21 +758,17 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 .tier-mega-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.35rem 1rem;margin-bottom:14px}
 .tier-mega-num{
   font-family:'Outfit',sans-serif;
-  font-size:clamp(2.75rem,6vw,3.35rem);
-  font-weight:800;
-  line-height:0.95;
-  letter-spacing:-0.03em;
-  background:linear-gradient(135deg,#fff 10%,var(--amber) 55%,#ea580c 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-  -webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 4px 20px rgba(245,158,11,0.25));
+  font-size:clamp(1.85rem,3.5vw,2.35rem);
+  font-weight:650;
+  line-height:1.1;
+  letter-spacing:-0.02em;
+  color:var(--white);
 }
-.tier-showcase-enterprise .tier-mega-num{background:linear-gradient(135deg,#faf5ff 5%,#c4b5fd 45%,#a855f7 90%);filter:drop-shadow(0 4px 24px rgba(168,85,247,0.3))}
-.tier-mega-ent{font-size:clamp(2.35rem,5vw,2.95rem)}
-.tier-mega-sm{font-size:clamp(1.85rem,4vw,2.35rem)}
-.tier-mega-highlight{background:linear-gradient(90deg,#4ade80,#00FF41);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tier-showcase-enterprise .tier-mega-num{color:#ddd6fe}
+.tier-mega-ent{font-size:clamp(1.65rem,3vw,2.05rem)}
+.tier-mega-sm{font-size:clamp(1.35rem,2.5vw,1.75rem)}
+.tier-mega-highlight{color:var(--teal);font-weight:700}
+.tier-mega-num.tier-mega-highlight{color:var(--teal)}
 .tier-mega-suffix{font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:500;color:var(--text2);margin-left:2px}
 .tier-mega-divider{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:300;color:var(--text3);opacity:0.5}
 .tier-stat-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
@@ -769,15 +781,15 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   background:rgba(245,158,11,0.12);
   border:1px solid rgba(245,158,11,0.35);
 }
-.tier-pill-num{font-family:'Outfit',sans-serif;font-size:1.65rem;font-weight:800;color:var(--amber);line-height:1}
+.tier-pill-num{font-family:'Outfit',sans-serif;font-size:1.35rem;font-weight:650;color:var(--amber);line-height:1}
 .tier-pill-lbl{font-size:0.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px}
 .tier-pill-meta{font-size:0.78rem;color:var(--text3)}
 .tier-example-box{
   margin-top:6px;
   padding:12px 14px;
   border-radius:var(--radius-md);
-  background:rgba(0,255,65,0.06);
-  border:1px solid rgba(0,255,65,0.22);
+  background:rgba(0,212,180,0.06);
+  border:1px solid rgba(0,212,180,0.18);
   font-size:0.88rem;
   color:var(--text2);
   line-height:1.55;
@@ -787,9 +799,10 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   font-family:'JetBrains Mono',monospace;
   font-size:0.58rem;
   letter-spacing:0.12em;
-  color:rgba(0,255,65,0.85);
+  color:var(--text2);
   text-transform:uppercase;
   margin-bottom:6px;
+  opacity:0.9;
 }
 .tier-showcase-foot{font-size:0.82rem;color:var(--text2);line-height:1.55;margin:0;opacity:0.92}
 
@@ -805,14 +818,10 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 }
 .setup-phase-card .phase-pct{
   font-family:'Outfit',sans-serif;
-  font-size:2rem;
-  font-weight:800;
+  font-size:1.65rem;
+  font-weight:650;
   line-height:1;
-  background:linear-gradient(180deg,var(--text),var(--text3));
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-  -webkit-text-fill-color:transparent;
+  color:var(--text2);
 }
 .setup-phase-card .phase-name{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-top:8px}
 .setup-phase-card .phase-range{font-size:0.72rem;color:var(--text2);margin-top:4px}
@@ -823,10 +832,12 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   transform:translateY(-2px);
 }
 .setup-phase-card.is-active .phase-pct{
-  background:linear-gradient(135deg,#fde68a,var(--amber),#ea580c);
-  -webkit-background-clip:text;
-  background-clip:text;
-  filter:drop-shadow(0 2px 12px rgba(245,158,11,0.35));
+  background:none;
+  -webkit-background-clip:unset;
+  background-clip:unset;
+  -webkit-text-fill-color:var(--amber);
+  color:var(--amber);
+  filter:none;
 }
 
 .intake-strategic-h2{
@@ -1027,7 +1038,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
         <p class="tier-showcase-foot" style="margin-bottom:10px">List SKUs cap at Commercial. Enterprise billing starts at <strong>$1,500/mo</strong> with a signed Deal Memo <strong>before</strong> the client sees pricing.</p>
         <div class="tier-example-box">
           <span class="tier-example-label">Founding math example</span>
-          <strong>$1,800</strong>/mo billed → <span class="tier-mega-num tier-mega-sm tier-mega-highlight" style="font-size:1.75rem">$465</span><span class="tier-mega-suffix">/mo</span> partner share <span style="opacity:0.85">($360 + $105 over-threshold)</span>
+          <strong>$1,800</strong>/mo billed → <span class="tier-mega-num tier-mega-sm tier-mega-highlight">$465</span><span class="tier-mega-suffix">/mo</span> partner share <span style="opacity:0.85">($360 + $105 over-threshold)</span>
         </div>
         <p class="tier-showcase-foot" style="margin-top:12px">Progressive setup % on base + <strong>35%</strong> partner share on setup <strong>above the $1,500</strong> commercial setup floor.</p>
       </article>
@@ -1074,21 +1085,45 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
       </button>
     </div>
   </div>
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Scaling multiplier (setup fee share)</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Your book size determines setup revenue share: <strong>20%</strong> (1–5 active) → <strong>30%</strong> (6–15) → <strong>35%</strong> (16+). Founding partners keep <strong>20% MRR</strong> regardless (standard path scales MRR by phase).</p>
-    <div class="form-group" style="max-width:280px;margin-bottom:8px">
-      <label class="form-label">Simulated active clients</label>
-      <input type="number" id="scale-clients" class="form-input" min="0" value="8" oninput="runScaleTracker()">
+  <div class="home-cap-scale-row">
+    <div class="card home-capacity-panel">
+      <div class="card-head"><h2 class="card-title">Fulfillment capacity</h2></div>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px;line-height:1.55">Set the signal before you quote timelines (syncs with the header control).</p>
+      <div class="traffic-wrap" title="Updated Mondays — set before quoting go-live dates">
+        <span class="traffic-label">Fulfillment</span>
+        <div class="traffic-lights" role="group" aria-label="Fulfillment traffic light (home)">
+          <button type="button" class="traffic-dot green active" data-cap="green" aria-pressed="true">G</button>
+          <button type="button" class="traffic-dot yellow" data-cap="yellow" aria-pressed="false">Y</button>
+          <button type="button" class="traffic-dot red" data-cap="red" aria-pressed="false">R</button>
+        </div>
+        <span class="traffic-caption" id="traffic-caption-home">3 business days — under 50% weekly capacity</span>
+      </div>
+      <p class="capacity-legend"><strong style="color:var(--teal)">G</strong> 3 bd · <strong style="color:var(--amber)">Y</strong> up to 5 bd · <strong style="color:var(--red)">R</strong> confirmed date only.</p>
+      <div class="table-wrap" style="margin-top:12px"><table class="data-table">
+        <thead><tr><th>Signal</th><th>Load</th><th>SLA</th></tr></thead>
+        <tbody>
+          <tr><td><strong style="color:var(--teal)">GREEN</strong></td><td>&lt;50% capacity</td><td>3 business days</td></tr>
+          <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>50–80%</td><td>5 business days</td></tr>
+          <tr><td><strong style="color:var(--red)">RED</strong></td><td>&gt;80% queue</td><td>Named date</td></tr>
+        </tbody>
+      </table></div>
     </div>
-    <div class="setup-phase-visual" aria-hidden="true">
-      <div class="setup-phase-card" id="phase-card-prov"><span class="phase-pct">20%</span><div class="phase-name">Provisional</div><div class="phase-range">1–5 actives</div></div>
-      <div class="setup-phase-card" id="phase-card-fran"><span class="phase-pct">30%</span><div class="phase-name">Franchise</div><div class="phase-range">6–15 actives</div></div>
-      <div class="setup-phase-card" id="phase-card-elite"><span class="phase-pct">35%</span><div class="phase-name">Elite</div><div class="phase-range">16+ actives</div></div>
+    <div class="card home-scale-panel">
+      <div class="card-head"><h2 class="card-title">Scaling multiplier (setup fee share)</h2></div>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Your book size determines setup revenue share: <strong>20%</strong> (1–5 active) → <strong>30%</strong> (6–15) → <strong>35%</strong> (16+). Founding partners keep <strong>20% MRR</strong> regardless (standard path scales MRR by phase).</p>
+      <div class="form-group" style="max-width:280px;margin-bottom:8px">
+        <label class="form-label">Simulated active clients</label>
+        <input type="number" id="scale-clients" class="form-input" min="0" value="8" oninput="runScaleTracker()">
+      </div>
+      <div class="setup-phase-visual" aria-hidden="true">
+        <div class="setup-phase-card" id="phase-card-prov"><span class="phase-pct">20%</span><div class="phase-name">Provisional</div><div class="phase-range">1–5 actives</div></div>
+        <div class="setup-phase-card" id="phase-card-fran"><span class="phase-pct">30%</span><div class="phase-name">Franchise</div><div class="phase-range">6–15 actives</div></div>
+        <div class="setup-phase-card" id="phase-card-elite"><span class="phase-pct">35%</span><div class="phase-name">Elite</div><div class="phase-range">16+ actives</div></div>
+      </div>
+      <div class="scale-track"><div class="scale-fill" id="scale-fill" style="width:33%"></div></div>
+      <div class="scale-markers"><span>20% · Prov.</span><span>30% · Fran.</span><span>35% · Elite</span></div>
+      <p id="scale-status" style="font-size:0.88rem;color:var(--teal);margin-top:10px">Franchise phase — next tier at 16+ actives.</p>
     </div>
-    <div class="scale-track"><div class="scale-fill" id="scale-fill" style="width:33%"></div></div>
-    <div class="scale-markers"><span>20% · Prov.</span><span>30% · Fran.</span><span>35% · Elite</span></div>
-    <p id="scale-status" style="font-size:0.88rem;color:var(--teal);margin-top:10px">Franchise phase — next tier at 16+ actives.</p>
   </div>
 
   <div class="card card-gold">
@@ -1103,18 +1138,6 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 
   <div class="callout">
     <div><strong>SLA:</strong> Three business days from deal submission to client go-live. You receive a <strong>confirmed go-live date within four business hours</strong> of submission. Never promise dates until you check capacity.</div>
-  </div>
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Capacity indicator (updated Mondays)</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px">Before you quote a timeline, align with the current signal.</p>
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Signal</th><th>Load</th><th>SLA</th><th>Script</th></tr></thead>
-      <tbody>
-        <tr><td><strong style="color:var(--teal)">GREEN</strong></td><td>Under 50% weekly capacity</td><td>3 business days</td><td>"You'll be live within three business days."</td></tr>
-        <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>50–80%</td><td>5 business days</td><td>"High demand this week — confirmed live within five business days."</td></tr>
-        <tr><td><strong style="color:var(--red)">RED</strong></td><td>Above 80% — queue active</td><td>Confirmed date</td><td>"We're at capacity — your confirmed go-live date is [date]."</td></tr>
-      </tbody>
-    </table></div>
   </div>
 </section>
 
@@ -1626,6 +1649,46 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   </div>
 
   <div class="card">
+    <div class="card-head"><h2 class="card-title">Client support tickets (local tracker)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Log tickets your <strong>clients</strong> opened through you so you can follow up without becoming tier-1 support. Stored in this browser only — not sent to DRIFTFORGE.</p>
+    <div class="support-ticket-form">
+      <div class="form-group">
+        <label class="form-label" for="ticket-client">Client / account</label>
+        <input type="text" id="ticket-client" class="form-input" placeholder="e.g. Acme HVAC">
+      </div>
+      <div class="form-group" style="flex:2;min-width:200px">
+        <label class="form-label" for="ticket-title">Issue summary</label>
+        <input type="text" id="ticket-title" class="form-input" placeholder="Short description">
+      </div>
+      <div class="form-group" style="flex:0;min-width:120px">
+        <label class="form-label" for="ticket-status-new">Status</label>
+        <select id="ticket-status-new" class="form-input">
+          <option value="open">Open</option>
+          <option value="waiting">Waiting on DF</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+      <button type="button" class="btn-primary" style="padding:12px 18px" onclick="supportAddTicket()">Add ticket</button>
+    </div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Issue</th><th>Status</th><th>Opened</th><th></th></tr></thead>
+      <tbody id="support-tickets-body"></tbody>
+    </table></div>
+    <p class="client-book-note">Tip: When you redirect to <strong>support@driftforge.com</strong>, paste the email thread or ticket ID into the issue line for your own records.</p>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Your book — client overview (mock)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Illustrative view of <strong>payment plan</strong>, tier, and your estimated share. Demo data for positioning; ledger under <strong>Ledger</strong> drives payout math separately.</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Tier</th><th>Plan</th><th>Client MRR</th><th>Setup paid</th><th>Your est. share/mo</th><th>Go-live</th></tr></thead>
+      <tbody id="client-book-body"></tbody>
+    </table></div>
+    <button type="button" class="res-link" onclick="supportResetClientBook()">Reset demo clients</button>
+    <p class="client-book-note">Figures assume founding Scale tier illustration; not a billing system of record.</p>
+  </div>
+
+  <div class="card">
     <div class="card-head"><h2 class="card-title">Language (Bible)</h2></div>
     <div class="table-wrap"><table class="data-table">
       <thead><tr><th>Say</th><th>Never say</th></tr></thead>
@@ -1685,6 +1748,8 @@ const LS_LOGIN_UNTIL = 'pp_login_until';
 const LS_LEDGER = 'pp_ledger_v1';
 const LS_FCLOCK = 'pp_fclock_target';
 const LS_BRIEF = 'pp_logic_briefs';
+const LS_SUPPORT_TICKETS = 'pp_support_tickets_v1';
+const LS_CLIENT_BOOK = 'pp_client_book_mock';
 
 /** Fulfillment preview lines for intake — maps to Competitor Friction Index themes. */
 const INTAKE_FRICTION_INDEX = {
@@ -2163,30 +2228,188 @@ function go(sec) {
   }
   if (sec === 'tools') buildQuote();
   if (sec === 'ledger') tickFclock();
+  if (sec === 'support') {
+    renderSupportTickets();
+    renderClientBook();
+  }
 }
 
 document.querySelectorAll('.header-nav a').forEach(a => {
   a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.section); });
 });
 
+function setTrafficCaptions(cap) {
+  const text = TRAFFIC_CAPTIONS[cap] || TRAFFIC_CAPTIONS.green;
+  const capEl = document.getElementById('traffic-caption');
+  const capHome = document.getElementById('traffic-caption-home');
+  if (capEl) capEl.textContent = text;
+  if (capHome) capHome.textContent = text;
+}
+
 function initTrafficLights() {
   const cap = localStorage.getItem(LS_CAP) || 'green';
-  const capEl = document.getElementById('traffic-caption');
   document.querySelectorAll('.traffic-dot').forEach(btn => {
     const on = btn.dataset.cap === cap;
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-pressed', on);
     btn.addEventListener('click', () => {
-      localStorage.setItem(LS_CAP, btn.dataset.cap);
+      const c = btn.dataset.cap;
+      localStorage.setItem(LS_CAP, c);
       document.querySelectorAll('.traffic-dot').forEach(b => {
-        const active = b.dataset.cap === btn.dataset.cap;
+        const active = b.dataset.cap === c;
         b.classList.toggle('active', active);
         b.setAttribute('aria-pressed', active);
       });
-      if (capEl) capEl.textContent = TRAFFIC_CAPTIONS[btn.dataset.cap] || TRAFFIC_CAPTIONS.green;
+      setTrafficCaptions(c);
     });
   });
-  if (capEl) capEl.textContent = TRAFFIC_CAPTIONS[cap] || TRAFFIC_CAPTIONS.green;
+  setTrafficCaptions(cap);
+}
+
+function _escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function defaultClientBookRows() {
+  return [
+    { name: 'Acme HVAC', tier: 'Scale', plan: 'Monthly + setup', clientMrr: '$697', setup: '$1,000', share: '$139.40', goLive: '2026-01-14' },
+    { name: 'Harbor Plumbing', tier: 'Scale', plan: 'Monthly + setup', clientMrr: '$697', setup: '$1,000', share: '$139.40', goLive: '2026-02-03' },
+    { name: 'Summit Roofing Co.', tier: 'Growth', plan: 'Monthly', clientMrr: '$397', setup: '$500', share: '$79.40', goLive: '2026-02-20' },
+    { name: 'Metro Fleet Service (pilot)', tier: 'Commercial', plan: 'Monthly + memo path', clientMrr: '$997', setup: '$1,500', share: '$199.40', goLive: '2026-03-01' }
+  ];
+}
+
+function loadClientBook() {
+  try {
+    const raw = localStorage.getItem(LS_CLIENT_BOOK);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  const d = defaultClientBookRows();
+  localStorage.setItem(LS_CLIENT_BOOK, JSON.stringify(d));
+  return d;
+}
+
+function renderClientBook() {
+  const body = document.getElementById('client-book-body');
+  if (!body) return;
+  const rows = loadClientBook();
+  body.innerHTML = rows
+    .map(
+      (r) =>
+        '<tr><td>' +
+        _escHtml(r.name) +
+        '</td><td>' +
+        _escHtml(r.tier) +
+        '</td><td>' +
+        _escHtml(r.plan) +
+        '</td><td>' +
+        _escHtml(r.clientMrr) +
+        '</td><td>' +
+        _escHtml(r.setup) +
+        '</td><td>' +
+        _escHtml(r.share) +
+        '</td><td>' +
+        _escHtml(r.goLive) +
+        '</td></tr>'
+    )
+    .join('');
+}
+
+function supportResetClientBook() {
+  localStorage.removeItem(LS_CLIENT_BOOK);
+  renderClientBook();
+  showToast('Demo client list reset', true);
+}
+
+function loadSupportTickets() {
+  try {
+    return JSON.parse(localStorage.getItem(LS_SUPPORT_TICKETS) || '[]');
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveSupportTickets(rows) {
+  localStorage.setItem(LS_SUPPORT_TICKETS, JSON.stringify(rows));
+}
+
+function renderSupportTickets() {
+  const body = document.getElementById('support-tickets-body');
+  if (!body) return;
+  const rows = loadSupportTickets();
+  if (!rows.length) {
+    body.innerHTML =
+      '<tr><td colspan="5" style="color:var(--text3)">No tickets yet — add one when a client reaches out.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows
+    .map((r) => {
+      const sel =
+        '<select class="form-input" style="padding:8px 10px;font-size:0.8rem;min-width:130px" data-ticket-id="' +
+        _escHtml(r.id) +
+        '" onchange="supportSetTicketStatus(this.dataset.ticketId, this.value)">' +
+        '<option value="open"' +
+        (r.status === 'open' ? ' selected' : '') +
+        '>Open</option>' +
+        '<option value="waiting"' +
+        (r.status === 'waiting' ? ' selected' : '') +
+        '>Waiting on DF</option>' +
+        '<option value="resolved"' +
+        (r.status === 'resolved' ? ' selected' : '') +
+        '>Resolved</option></select>';
+      return (
+        '<tr><td>' +
+        _escHtml(r.client) +
+        '</td><td>' +
+        _escHtml(r.title) +
+        '</td><td>' +
+        sel +
+        '</td><td style="font-family:\'JetBrains Mono\',monospace;font-size:0.78rem">' +
+        _escHtml(r.openedAt) +
+        '</td><td><button type="button" class="res-link" onclick="supportDeleteTicket(\'' +
+        r.id.replace(/'/g, '') +
+        '\')" style="margin:0">Remove</button></td></tr>'
+      );
+    })
+    .join('');
+}
+
+function supportAddTicket() {
+  const client = document.getElementById('ticket-client')?.value.trim();
+  const title = document.getElementById('ticket-title')?.value.trim();
+  const status = document.getElementById('ticket-status-new')?.value || 'open';
+  if (!client || !title) {
+    showToast('Client and issue summary required');
+    return;
+  }
+  const rows = loadSupportTickets();
+  rows.unshift({
+    id: 'T-' + Date.now(),
+    client,
+    title,
+    status,
+    openedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+  });
+  saveSupportTickets(rows);
+  document.getElementById('ticket-client').value = '';
+  document.getElementById('ticket-title').value = '';
+  renderSupportTickets();
+  showToast('Ticket logged locally', true);
+}
+
+function supportSetTicketStatus(id, status) {
+  const rows = loadSupportTickets();
+  const t = rows.find((x) => x.id === id);
+  if (t) t.status = status;
+  saveSupportTickets(rows);
+}
+
+function supportDeleteTicket(id) {
+  saveSupportTickets(loadSupportTickets().filter((x) => x.id !== id));
+  renderSupportTickets();
+  showToast('Ticket removed', true);
 }
 
 function editName() {
@@ -2429,6 +2652,8 @@ document.addEventListener('DOMContentLoaded', () => {
   updateIntakeFrictionHint();
   onIntakeVerticalChange();
   runScaleTracker();
+  renderSupportTickets();
+  renderClientBook();
   runRetirement();
   runLegacy();
   tickFclock();
