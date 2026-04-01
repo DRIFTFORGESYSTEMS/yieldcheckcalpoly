@@ -151,7 +151,7 @@ header{
 .traffic-dot.active.red{box-shadow:0 0 0 2px var(--red),0 0 16px rgba(255,45,107,0.35);color:#fff;background:rgba(255,45,107,0.3)}
 .traffic-caption{font-size:0.68rem;color:var(--text2);max-width:min(180px,28vw);line-height:1.3;font-weight:500;display:none}
 @media(min-width:960px){.traffic-caption{display:inline}}
-.header-nav{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:2px;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0}
+.header-nav{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0}
 .header-nav::-webkit-scrollbar{display:none}
 .header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;justify-self:end}
 .logo-mark{
@@ -187,44 +187,34 @@ header{
 }
 .header-nav a{
   font-family:'Rajdhani',sans-serif;
-  font-size:0.76rem;
-  font-weight:700;
-  letter-spacing:0.06em;
+  font-size:0.72rem;
+  font-weight:800;
+  letter-spacing:0.07em;
   text-transform:uppercase;
-  color:var(--text2);
-  padding:10px 10px 8px;
   text-decoration:none;
-  border-bottom:2px solid transparent;
-  margin-bottom:0;
   cursor:pointer;
-  transition:color 0.2s var(--ease-out),border-color 0.2s, text-shadow 0.2s;
   white-space:nowrap;
   flex-shrink:0;
-  border-radius:8px 8px 0 0;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid rgba(245,158,11,0.22);
+  background:rgba(245,158,11,0.06);
+  color:rgba(251,191,36,0.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);
+  transition:color 0.2s var(--ease-out),background 0.2s,border-color 0.2s,box-shadow 0.2s,transform 0.15s;
 }
-.header-nav a:hover{color:var(--white);text-shadow:0 0 20px rgba(245,158,11,0.25);}
-.header-nav a.active:not(.vault-link){
-  color:var(--amber);
-  border-bottom-color:var(--amber);
-  text-shadow:0 0 24px rgba(245,158,11,0.35);
+.header-nav a:hover{
+  color:rgba(255,237,200,0.88);
+  background:rgba(245,158,11,0.12);
+  border-color:rgba(245,158,11,0.38);
 }
-.header-nav a.vault-link{
-  color:#e9d5ff;
-  padding:8px 12px;
-  border-radius:8px;
-  border:1px solid rgba(168,85,247,0.4);
-  background:rgba(88,28,135,0.25);
-  margin:0 2px;
+.header-nav a.active{
+  color:#1a0f00;
+  background:linear-gradient(145deg,#fbbf24 0%,var(--amber) 45%,#d97706 100%);
+  border-color:rgba(253,230,138,0.65);
+  box-shadow:0 0 24px rgba(245,158,11,0.35),0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,0.35);
 }
-.header-nav a.vault-link:hover{color:#fff;background:rgba(107,33,168,0.45);border-color:rgba(192,132,252,0.55)}
-.header-nav a.vault-link.active{
-  color:#fff;
-  border-color:rgba(192,132,252,0.75);
-  border-bottom:3px solid var(--purple);
-  padding-bottom:5px;
-  background:linear-gradient(180deg,rgba(126,34,206,0.5),rgba(45,20,70,0.55));
-  box-shadow:0 0 20px rgba(168,85,247,0.2);
-}
+.header-nav a.active:hover{color:#1a0f00}
 .partner-pill{
   display:flex;
   align-items:center;
@@ -239,7 +229,7 @@ header{
 }
 .partner-pill:hover{transform:scale(1.02);box-shadow:0 0 28px rgba(245,158,11,0.22);}
 .partner-name{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;color:var(--amber);text-transform:uppercase}
-main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 1.35rem 5rem}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 1.35rem 5rem}
 .section{display:none}
 .section.active{display:block;animation:fadeUp 0.45s var(--ease-out) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
@@ -415,8 +405,8 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   align-items:start;
 }
 @media(max-width:900px){.calc-results-split{grid-template-columns:1fr}}
-.calc-projection-compact .data-table th,
-.calc-projection-compact .data-table td{padding:8px 10px;font-size:0.78rem;line-height:1.35}
+.whale-compare-table.data-table th,
+.whale-compare-table.data-table td{padding:10px 12px;font-size:0.8rem;line-height:1.4}
 .ret-row-4{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -424,8 +414,6 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 }
 @media(max-width:900px){.ret-row-4{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.ret-row-4{grid-template-columns:1fr}}
-.support-ticket-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
-.support-ticket-form .form-group{margin-bottom:0;flex:1;min-width:140px}
 .ticket-status-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.06em;text-transform:uppercase}
 .ticket-status-pill.open{background:rgba(56,189,248,0.15);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35)}
 .ticket-status-pill.waiting{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.35)}
@@ -990,10 +978,94 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 .hold-pill.in-hold{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.35)}
 .hold-pill.released{background:rgba(0,212,180,0.12);color:var(--teal);border:1px solid rgba(0,212,180,0.35)}
 
-.benefits-list{list-style:none;margin:0;padding:0}
-.benefits-list li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:0.9rem;color:var(--text2);line-height:1.5}
-.benefits-list li:last-child{border-bottom:none}
-.benefits-list strong{color:var(--white);display:block;margin-bottom:4px}
+.benefits-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.benefits-list li{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  padding:1.1rem 1.15rem;
+  margin-bottom:10px;
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:var(--radius-md);
+  background:linear-gradient(145deg,rgba(255,255,255,0.035),rgba(8,10,18,0.5));
+  font-size:0.9rem;
+  color:var(--text2);
+  line-height:1.55;
+}
+.benefits-list li:last-child{margin-bottom:0}
+.benefits-list .benefit-num{
+  flex-shrink:0;
+  width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;font-weight:700;
+  color:#1a0f00;
+  background:linear-gradient(145deg,#fcd34d,var(--amber));
+  border-radius:8px;
+}
+.benefits-list .benefit-body{min-width:0;flex:1}
+.benefits-list .benefit-body strong{
+  display:block;
+  color:var(--white);
+  font-size:0.92rem;
+  font-weight:800;
+  letter-spacing:0.02em;
+  margin:0 0 0.4rem 0;
+  line-height:1.3;
+}
+.benefits-list .benefit-body p{margin:0;font-weight:600;color:var(--text2);line-height:1.6}
+.benefits-list .benefit-body code{font-family:'JetBrains Mono',monospace;font-size:0.82em;color:var(--teal);background:rgba(0,212,180,0.08);padding:2px 6px;border-radius:6px}
+
+#sec-wealth.wealth-section{padding-top:0.5rem}
+.wealth-hero{
+  position:relative;
+  padding:1.35rem 1.5rem 1.5rem;
+  margin-bottom:1.35rem;
+  border-radius:calc(var(--radius-lg) + 4px);
+  border:1px solid rgba(245,158,11,0.28);
+  background:
+    radial-gradient(ellipse 80% 120% at 10% -20%,rgba(245,158,11,0.16),transparent 50%),
+    radial-gradient(ellipse 60% 80% at 100% 0%,rgba(0,212,180,0.08),transparent 45%),
+    linear-gradient(165deg,rgba(18,14,10,0.85),rgba(8,10,18,0.92));
+  box-shadow:0 16px 48px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.wealth-hero::after{
+  content:'';
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+.wealth-hero .pg-eyebrow{margin-bottom:8px}
+.wealth-hero .pg-title{margin-bottom:10px;text-shadow:0 2px 28px rgba(245,158,11,0.12)}
+.wealth-hero .pg-sub{margin-bottom:0;max-width:720px;color:rgba(203,213,245,0.88)}
+#sec-wealth .pricing-shell{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 16px 48px rgba(0,0,0,.35),0 0 40px rgba(245,158,11,0.06);
+}
+#sec-wealth .card.card-gold{
+  border-color:rgba(245,158,11,0.32);
+  box-shadow:0 12px 40px rgba(0,0,0,.28),0 0 32px rgba(245,158,11,0.06);
+}
+.whale-compare-wrap{
+  border-radius:var(--radius-md);
+  border:1px solid rgba(245,158,11,0.2);
+  background:linear-gradient(180deg,rgba(245,158,11,0.06),rgba(8,10,18,0.55));
+  padding:1rem 1.1rem 1.15rem;
+  margin-top:4px;
+}
+.whale-compare-intro{font-size:0.82rem;color:var(--text3);line-height:1.55;margin:0 0 12px;max-width:52rem}
+.whale-compare-table th{font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:rgba(251,191,36,0.85)}
+.whale-compare-table td{vertical-align:top;font-size:0.84rem}
+.whale-compare-table tr.row-whale td{background:rgba(168,85,247,0.06)}
+.whale-delta-line{margin-top:12px;font-size:0.82rem;color:var(--teal);line-height:1.5}
+.vault-privacy-hint{
+  margin-top:14px;
+  padding:12px 14px;
+  font-size:0.82rem;
+  line-height:1.55;
+  color:var(--text3);
+  border-radius:10px;
+  border:1px dashed rgba(168,85,247,0.35);
+  background:rgba(168,85,247,0.06);
+}
+.vault-scratch-card .form-group{margin-bottom:12px}
 
 .brief-queue{margin-top:12px;max-height:240px;overflow-y:auto;padding-right:6px}
 .brief-item{padding:14px;background:linear-gradient(145deg,rgba(168,85,247,0.08),rgba(12,14,24,0.75));border:1px solid rgba(168,85,247,0.32);border-radius:var(--radius-md);margin-bottom:10px;font-size:0.85rem;box-shadow:0 4px 16px rgba(0,0,0,.2)}
@@ -1059,7 +1131,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
       <a href="#" class="active" data-section="home">Home</a>
       <a href="#" data-section="wealth">Wealth / Pricing</a>
       <a href="#" data-section="intake">Intake</a>
-      <a href="#" class="vault-link" data-section="vault" title="Ledger, deal memo stubs, Rolodex & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
+      <a href="#" data-section="vault" title="Ledger, deal memo stubs, Rolodex & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
       <a href="#" data-section="support">Support</a>
     </nav>
     <div class="header-actions">
@@ -1195,11 +1267,11 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Client-facing benefits (use in proposals)</h2></div>
     <ul class="benefits-list">
-      <li><div><strong>Three-layer data security</strong>Technical, organizational, and access controls designed for field documentation and client comms — your client’s story stays structured and auditable.</div></li>
-      <li><div><strong>Audit log &amp; operations dashboard</strong>Clients get an <strong>audit trail</strong> of what happened in the field and a <strong>dashboard for the operations side</strong> of their business — metrics and activity in one place so owners see performance, not just paperwork.</div></li>
-      <li><div><strong>Always-on reference</strong>Truth lives on our website and inside the product — no “lost PDF” version drift when you need to align on scope.</div></li>
-      <li><div><strong>In the app + inbox</strong>Clients get continuity in <strong>DRIFTFORGE apps</strong> and can receive <strong>weekly email</strong> digests so nothing slips between trades — pair with your fulfillment go-live plan.</div></li>
-      <li><div><strong>Branded entry on their site</strong>We can provide a <strong>custom URL</strong> on the client’s own domain (e.g. <code style="color:var(--teal);font-size:0.85em">www.tools.theircompany.com</code>) so tools feel native to their brand — use only per fulfillment / scope guidance.</div></li>
+      <li><span class="benefit-num" aria-hidden="true">01</span><div class="benefit-body"><strong>Three-layer data security</strong><p>Technical, organizational, and access controls built for field documentation and client comms — your client’s story stays structured and auditable.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">02</span><div class="benefit-body"><strong>Audit log &amp; operations dashboard</strong><p>Clients get a clear audit trail of field activity plus a dashboard tuned to <em>operations</em> — metrics and workload in one place so owners see how the business is running, not just static paperwork.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">03</span><div class="benefit-body"><strong>Always-on reference</strong><p>Truth lives on our site and inside the product — no “lost PDF” drift when you align on scope.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">04</span><div class="benefit-body"><strong>In the app + inbox</strong><p>Continuity in DRIFTFORGE apps, with optional weekly email digests so nothing slips between trades — pair with your fulfillment go-live plan.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">05</span><div class="benefit-body"><strong>Branded entry on their site</strong><p>We can provide a custom URL on the client’s domain (e.g. <code>www.tools.theircompany.com</code>) so tools feel native to their brand — only per fulfillment / scope guidance.</p></div></li>
     </ul>
   </div>
 
@@ -1208,10 +1280,12 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   </div>
 </section>
 
-<section id="sec-wealth" class="section">
-  <div class="pg-eyebrow">Bible-aligned economics</div>
-  <h1 class="pg-title">Wealth &amp; published pricing</h1>
-  <p class="pg-sub">Published list SKUs, calculator, and commission rules in one place. Setup share 20% → 30% → 35% by book phase; MRR rules below. Enterprise = memo path (Bible v1.5 / V11.3).</p>
+<section id="sec-wealth" class="section wealth-section">
+  <div class="wealth-hero">
+    <div class="pg-eyebrow">Bible-aligned economics</div>
+    <h1 class="pg-title">Wealth &amp; published pricing</h1>
+    <p class="pg-sub">Published tiers, <strong>Enterprise MRR Enhancement</strong> (net billed above $1,500/mo), and setup ladders in one view. Model revenue on <strong>net billed MRR per billing entity</strong> — not headcount for its own sake. Enterprise = Deal Memo path (Bible v1.5 / V11.3).</p>
+  </div>
 
   <div class="card" style="padding:0;overflow:hidden;border:none;background:transparent">
     <div id="pricing-lock" class="pricing-lock">
@@ -1236,39 +1310,36 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   </div>
 
   <div class="card card-gold">
-    <div class="card-head"><h2 class="card-title">Inputs</h2></div>
+    <div class="card-head"><h2 class="card-title">Calculator · net billed MRR &amp; Enterprise enhancement</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Use <strong>billing entities</strong> only to set your <strong>book phase</strong> (Provisional / Franchise / Elite) for setup % and standard MRR tiers. Compare “many list accounts” vs one <strong>memo-qualified whale</strong> using the same phase.</p>
     <div class="form-grid">
       <div class="form-group">
         <label class="form-label">Partner type</label>
         <select id="calc-founding" class="form-input" onchange="runCalc()">
-          <option value="founding" selected>Founding — 20% MRR permanent</option>
-          <option value="standard">Standard — progressive MRR</option>
+          <option value="founding" selected>Founding — 20% MRR (≤$1.5k path) + Enhancement</option>
+          <option value="standard">Standard — progressive MRR + Enhancement</option>
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Active clients (book size)</label>
-        <input type="number" id="calc-clients" class="form-input" min="0" value="12" oninput="runCalc()">
+        <label class="form-label">Book phase — total billing entities</label>
+        <input type="number" id="calc-phase-entities" class="form-input" min="1" value="12" oninput="runCalc()" title="Total accounts on your book; drives setup % and standard MRR tier only">
       </div>
       <div class="form-group">
-        <label class="form-label">Assume all clients on tier</label>
+        <label class="form-label">List tier (net billed per entity, $/mo)</label>
         <select id="calc-tier" class="form-input" onchange="runCalc()">
-          <option value="197|250" data-full="Starter — $197/mo · $250 setup">Starter tier</option>
-          <option value="397|500" data-full="Growth — $397/mo · $500 setup">Growth tier</option>
-          <option value="697|1000" selected data-full="Scale — $697/mo · $1,000 setup">Scale tier</option>
-          <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial tier</option>
+          <option value="197|250" data-full="Starter — $197/mo · $250 setup">Starter — $197/mo / entity</option>
+          <option value="397|500" data-full="Growth — $397/mo · $500 setup">Growth — $397/mo / entity</option>
+          <option value="697|1000" selected data-full="Scale — $697/mo · $1,000 setup">Scale — $697/mo / entity</option>
+          <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial — $997/mo / entity</option>
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">New clients per month (projection)</label>
-        <input type="number" id="calc-newpm" class="form-input" min="0" value="5" step="1" oninput="runCalc()">
+        <label class="form-label">Standard scenario — billing entities at that tier</label>
+        <input type="number" id="calc-std-entities" class="form-input" min="1" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
       </div>
       <div class="form-group">
-        <label class="form-label">Project months ahead</label>
-        <input type="number" id="calc-months" class="form-input" min="1" value="12" oninput="runCalc()">
-      </div>
-      <div class="form-group">
-        <label class="form-label" id="calc-ent-label">Optional: Enterprise scenario (monthly)</label>
-        <input type="number" id="calc-ent" class="form-input" min="0" placeholder="Unlock DEMO to model custom monthly" oninput="runCalc()">
+        <label class="form-label" id="calc-whale-label">Enterprise whale — net billed MRR ($/mo)</label>
+        <input type="number" id="calc-whale-billed" class="form-input" min="0" value="2000" step="1" oninput="runCalc()" placeholder="e.g. 2000" title="One memo-qualified account; MRR Enhancement applies above $1,500/mo">
       </div>
     </div>
     <button type="button" class="btn-primary" onclick="runCalc()" style="margin-top:1rem">Recalculate</button>
@@ -1284,13 +1355,16 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
             <div class="sec-head">Monthly snapshot (current book)</div>
             <div class="stats-grid" id="calc-stats"></div>
           </div>
-          <div class="calc-results-right calc-projection-compact">
-            <div class="sec-head">Projection (compound book)</div>
-            <div class="table-wrap"><table class="data-table" id="calc-table">
-              <thead><tr><th>Mo</th><th>Clients</th><th>Est. MRR share</th></tr></thead>
-              <tbody id="calc-tbody"></tbody>
-            </table></div>
-            <p id="calc-footnote" style="font-size:0.75rem;color:var(--text3);margin-top:8px;line-height:1.45">Same tier, no churn, linear adds. 60 × Growth founding ≈ <strong>$4,764/mo</strong>. 60 × Scale ≈ <strong>$8,364/mo</strong>.</p>
+          <div class="calc-results-right">
+            <div class="sec-head">Whale comparison</div>
+            <div class="whale-compare-wrap">
+              <p class="whale-compare-intro">Side-by-side: the same total <strong>net billed</strong> discipline, but route A spreads list MRR across many entities; route B is one <strong>hardened Enterprise</strong> bill above the $1,500/mo floor (memo-qualified). Enhancement: <strong>35% partner share on MRR above $1,500/mo</strong> (plus base rate on the portion at or below the floor when founding/standard rules apply).</p>
+              <div class="table-wrap"><table class="data-table whale-compare-table">
+                <thead><tr><th>Strategy</th><th>Billing entities</th><th>Net billed (client MRR)</th><th>Est. your MRR share</th><th>Logic (summary)</th></tr></thead>
+                <tbody id="whale-compare-body"></tbody>
+              </table></div>
+              <p class="whale-delta-line" id="whale-delta-line"></p>
+            </div>
           </div>
         </div>
       </div>
@@ -1520,16 +1594,6 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 
   <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
 
-  <div class="fclock-card">
-    <div class="card-head"><h2 class="card-title" style="margin:0">Fulfillment clock</h2></div>
-    <p style="color:var(--text3);font-size:0.85rem;margin:8px 0 12px">Business days from today to your next quoted go-live (weekends excluded).</p>
-    <div class="form-grid" style="max-width:440px">
-      <div class="form-group"><label class="form-label">Target go-live date</label><input type="date" id="fclock-date" class="form-input"></div>
-    </div>
-    <div class="fclock-big" id="fclock-out">—</div>
-    <button type="button" class="res-link" onclick="saveFclock()">Save date on this device</button>
-  </div>
-
   <div class="card">
     <div class="card-head"><h2 class="card-title">Commission ledger (demo)</h2></div>
     <p style="color:var(--text3);font-size:0.85rem;margin:0 0 12px;line-height:1.55">Illustrative active book, MRR, and <strong>31-day setup hold</strong> from each client’s <strong>Go-Live</strong> (Agreement V11.3 — confirmation date, not submission). Data stays on this device.</p>
@@ -1576,35 +1640,6 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   </div>
 
   <div class="card card-purple">
-    <div class="card-head"><h2 class="card-title purple">Client support tickets (local)</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Track tickets your clients opened through you. This device only — not sent to DRIFTFORGE.</p>
-    <div class="support-ticket-form">
-      <div class="form-group">
-        <label class="form-label" for="ticket-client">Client / account</label>
-        <input type="text" id="ticket-client" class="form-input" placeholder="e.g. Acme HVAC">
-      </div>
-      <div class="form-group" style="flex:2;min-width:200px">
-        <label class="form-label" for="ticket-title">Issue summary</label>
-        <input type="text" id="ticket-title" class="form-input" placeholder="Short description">
-      </div>
-      <div class="form-group" style="flex:0;min-width:120px">
-        <label class="form-label" for="ticket-status-new">Status</label>
-        <select id="ticket-status-new" class="form-input">
-          <option value="open">Open</option>
-          <option value="waiting">Waiting on DF</option>
-          <option value="resolved">Resolved</option>
-        </select>
-      </div>
-      <button type="button" class="btn-primary" style="padding:12px 18px" onclick="supportAddTicket()">Add ticket</button>
-    </div>
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Client</th><th>Issue</th><th>Status</th><th>Opened</th><th></th></tr></thead>
-      <tbody id="support-tickets-body"></tbody>
-    </table></div>
-    <p class="client-book-note">After you redirect to <strong>support@driftforge.com</strong>, log the thread here for your records.</p>
-  </div>
-
-  <div class="card card-purple">
     <div class="card-head"><h2 class="card-title purple">Rolodex</h2></div>
     <div class="rolo-row">
       <div class="form-group"><label class="form-label">Name</label><input type="text" id="ro-name" class="form-input" placeholder="Contact name"></div>
@@ -1615,6 +1650,17 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
     </div>
     <div class="form-group"><label class="form-label">Notes</label><input type="text" id="ro-no" class="form-input" placeholder="Relationship notes, warm intro angle…"></div>
     <div class="rolo-list" id="rolo-list"></div>
+    <p class="vault-privacy-hint">Everything in this vault stays on <strong>your device</strong> — DRIFTFORGE does not see it. These tools are <strong>optional</strong>; use them only if they make your workflow easier.</p>
+    <div class="vault-scratch-card" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(168,85,247,0.22)">
+      <div class="form-group">
+        <label class="form-label">Meeting prep (private scratch)</label>
+        <textarea id="vault-meet" class="form-input form-textarea" placeholder="Agenda, names, objections to watch — stays on this device." oninput="saveVaultMeet()" style="min-height:100px"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Follow-up checklist (local)</label>
+        <textarea id="vault-follow" class="form-input form-textarea" placeholder="Day 0 → Day 7+ — your own tick list." oninput="saveVaultFollow()" style="min-height:72px"></textarea>
+      </div>
+    </div>
   </div>
 
   <div class="card card-purple">
@@ -1644,28 +1690,6 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
     <div class="card-head"><h2 class="card-title">Logic brief — review queue</h2></div>
     <div id="brief-queue" class="brief-queue"></div>
     <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">Export or email a bundle to your partner success contact when ready — nothing syncs automatically here.</p>
-  </div>
-
-  <div class="card card-purple">
-    <div class="card-head"><h2 class="card-title purple">Vault toolkit</h2></div>
-    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:4px;line-height:1.5">One-tap copies. Local scratch. Scripts have no list prices.</p>
-    <div class="vault-tools-grid">
-      <button type="button" class="vault-tool" onclick="copyVaultScript('support')"><kbd>Copy</kbd> Support redirect (verbatim)</button>
-      <button type="button" class="vault-tool" onclick="copyVaultScript('position')"><kbd>Copy</kbd> Competitive positioning line</button>
-      <button type="button" class="vault-tool" onclick="copyVaultScript('gap')"><kbd>Copy</kbd> Gap Matrix opener</button>
-      <button type="button" class="vault-tool" onclick="copyVaultScript('fulfill')"><kbd>Copy</kbd> Fulfillment handoff line</button>
-      <button type="button" class="vault-tool" onclick="copyVaultScript('objection')"><kbd>Copy</kbd> Objection — “already have software”</button>
-      <button type="button" class="vault-tool" onclick="copyVaultScript('memo')"><kbd>Copy</kbd> Deal Memo reminder</button>
-      <button type="button" class="vault-tool" onclick="go('wealth')"><kbd>Open</kbd> Wealth / pricing &amp; calculator</button>
-    </div>
-    <div class="form-group" style="margin-top:1rem">
-      <label class="form-label">Meeting prep (private scratch)</label>
-      <textarea id="vault-meet" class="form-input form-textarea" placeholder="Agenda, names, objections to watch — stays on this device." oninput="saveVaultMeet()" style="min-height:100px"></textarea>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Follow-up checklist (local)</label>
-      <textarea id="vault-follow" class="form-input form-textarea" placeholder="Day 0 → Day 7+ — your own tick list." oninput="saveVaultFollow()" style="min-height:72px"></textarea>
-    </div>
   </div>
 
   <div class="callout purple">
@@ -1752,21 +1776,11 @@ const LS_STRAT = 'pp_vault_strat';
 const LS_MEET = 'pp_vault_meet';
 const LS_FOLLOW = 'pp_vault_follow';
 
-const VAULT_SCRIPTS = {
-  support: `For anything technical, the fastest path is through support@driftforge.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done.`,
-  position: `[Their platform] handles your business operations. DRIFTFORGE handles your field documentation and client communication. Together your operation is completely covered. We don't replace anything — we fill what they left open.`,
-  gap: `Your dispatch tool runs the day. It doesn't finish the job story for the homeowner or the invoice. We map that gap on paper first — want to walk one ticket together?`,
-  fulfill: `I don't submit a lead — we do a fulfillment handoff. When capacity is green, go-live stays within three business days from intake.`,
-  objection: `We're not replacing Jobber, ServiceTitan, or Housecall Pro. We complement them — closeout docs and client-facing comms so you get fewer disputes and cleaner books.`,
-  memo: `Deals at or above $1,500/mo need a signed Enterprise Deal Memo before the client sees pricing (V11.3). I’ll align with fulfillment on tier and timing before we quote.`
-};
 const LS_NAME = 'pp_partner_name';
 const LS_CAP = 'pp_capacity_signal';
 const LS_LOGIN_UNTIL = 'pp_login_until';
 const LS_LEDGER = 'pp_ledger_v1';
-const LS_FCLOCK = 'pp_fclock_target';
 const LS_BRIEF = 'pp_logic_briefs';
-const LS_SUPPORT_TICKETS = 'pp_support_tickets_v1';
 const LS_CLIENT_BOOK = 'pp_client_book_mock';
 const LS_LEAK_FRICTION = 'pp_leak_friction_v1';
 
@@ -1928,46 +1942,6 @@ function submitIntake(ev) {
     localStorage.setItem('pp_intake_log', JSON.stringify([payload]));
   }
   showToast('Handoff queued (staging — use Supabase-backed intake for production)', true);
-}
-
-function bizDaysBetween(start, end) {
-  let d = new Date(start.getTime());
-  let n = 0;
-  d.setHours(12, 0, 0, 0);
-  const endT = end.getTime();
-  while (d.getTime() < endT) {
-    d.setDate(d.getDate() + 1);
-    const wd = d.getDay();
-    if (wd !== 0 && wd !== 6) n++;
-  }
-  return n;
-}
-
-function saveFclock() {
-  const v = document.getElementById('fclock-date')?.value;
-  if (v) localStorage.setItem(LS_FCLOCK, v);
-  tickFclock();
-  showToast('Go-live date saved', true);
-}
-function tickFclock() {
-  const inp = document.getElementById('fclock-date');
-  const out = document.getElementById('fclock-out');
-  if (!inp || !out) return;
-  const saved = localStorage.getItem(LS_FCLOCK);
-  if (saved) inp.value = saved;
-  if (!inp.value) {
-    out.textContent = 'Pick a date';
-    return;
-  }
-  const target = new Date(inp.value + 'T12:00:00');
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
-  if (target.getTime() <= today.getTime()) {
-    out.innerHTML = 'Target passed or today — confirm with fulfillment.';
-    return;
-  }
-  const bd = bizDaysBetween(today, target);
-  out.textContent = bd + ' business days to go-live target';
 }
 
 let ledgerRows = [];
@@ -2327,10 +2301,6 @@ function go(sec) {
     runRetirement();
     runLegacy();
   }
-  if (sec === 'vault') {
-    renderSupportTickets();
-    tickFclock();
-  }
   if (sec === 'support') renderClientBook();
 }
 
@@ -2423,95 +2393,6 @@ function supportResetClientBook() {
   showToast('Demo client list reset', true);
 }
 
-function loadSupportTickets() {
-  try {
-    return JSON.parse(localStorage.getItem(LS_SUPPORT_TICKETS) || '[]');
-  } catch (_) {
-    return [];
-  }
-}
-
-function saveSupportTickets(rows) {
-  localStorage.setItem(LS_SUPPORT_TICKETS, JSON.stringify(rows));
-}
-
-function renderSupportTickets() {
-  const body = document.getElementById('support-tickets-body');
-  if (!body) return;
-  const rows = loadSupportTickets();
-  if (!rows.length) {
-    body.innerHTML =
-      '<tr><td colspan="5" style="color:var(--text3)">No tickets yet — add one when a client reaches out.</td></tr>';
-    return;
-  }
-  body.innerHTML = rows
-    .map((r) => {
-      const sel =
-        '<select class="form-input" style="padding:8px 10px;font-size:0.8rem;min-width:130px" data-ticket-id="' +
-        _escHtml(r.id) +
-        '" onchange="supportSetTicketStatus(this.dataset.ticketId, this.value)">' +
-        '<option value="open"' +
-        (r.status === 'open' ? ' selected' : '') +
-        '>Open</option>' +
-        '<option value="waiting"' +
-        (r.status === 'waiting' ? ' selected' : '') +
-        '>Waiting on DF</option>' +
-        '<option value="resolved"' +
-        (r.status === 'resolved' ? ' selected' : '') +
-        '>Resolved</option></select>';
-      return (
-        '<tr><td>' +
-        _escHtml(r.client) +
-        '</td><td>' +
-        _escHtml(r.title) +
-        '</td><td>' +
-        sel +
-        '</td><td style="font-family:\'JetBrains Mono\',monospace;font-size:0.78rem">' +
-        _escHtml(r.openedAt) +
-        '</td><td><button type="button" class="res-link" onclick="supportDeleteTicket(\'' +
-        r.id.replace(/'/g, '') +
-        '\')" style="margin:0">Remove</button></td></tr>'
-      );
-    })
-    .join('');
-}
-
-function supportAddTicket() {
-  const client = document.getElementById('ticket-client')?.value.trim();
-  const title = document.getElementById('ticket-title')?.value.trim();
-  const status = document.getElementById('ticket-status-new')?.value || 'open';
-  if (!client || !title) {
-    showToast('Client and issue summary required');
-    return;
-  }
-  const rows = loadSupportTickets();
-  rows.unshift({
-    id: 'T-' + Date.now(),
-    client,
-    title,
-    status,
-    openedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-  });
-  saveSupportTickets(rows);
-  document.getElementById('ticket-client').value = '';
-  document.getElementById('ticket-title').value = '';
-  renderSupportTickets();
-  showToast('Ticket logged locally', true);
-}
-
-function supportSetTicketStatus(id, status) {
-  const rows = loadSupportTickets();
-  const t = rows.find((x) => x.id === id);
-  if (t) t.status = status;
-  saveSupportTickets(rows);
-}
-
-function supportDeleteTicket(id) {
-  saveSupportTickets(loadSupportTickets().filter((x) => x.id !== id));
-  renderSupportTickets();
-  showToast('Ticket removed', true);
-}
-
 function editName() {
   const cur = localStorage.getItem(LS_NAME) || 'PARTNER';
   const n = prompt('Display name:', cur);
@@ -2547,42 +2428,116 @@ function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
 
 function runCalc() {
   const founding = document.getElementById('calc-founding').value === 'founding';
-  const clients = Math.max(0, parseInt(document.getElementById('calc-clients').value, 10) || 0);
-  const newPm = Math.max(0, parseInt(document.getElementById('calc-newpm').value, 10) || 0);
-  const months = Math.max(1, parseInt(document.getElementById('calc-months').value, 10) || 12);
-  const [cp, su] = document.getElementById('calc-tier').value.split('|').map(Number);
-  const ent = parseFloat(document.getElementById('calc-ent').value) || 0;
+  const phaseN = Math.max(1, parseInt(document.getElementById('calc-phase-entities').value, 10) || 1);
+  const stdN = Math.max(1, parseInt(document.getElementById('calc-std-entities').value, 10) || 1);
+  const tierSel = document.getElementById('calc-tier');
+  const [cp, su] = tierSel.value.split('|').map(Number);
+  const whaleRaw = document.getElementById('calc-whale-billed').value.trim();
+  const whaleBilled = whaleRaw === '' ? 2000 : Math.max(0, parseFloat(whaleRaw) || 0);
 
-  const cur = mrrSharePerClient(cp, su, clients, founding);
-  const monthlyBook = clients * cur.mrr;
-  let entLine = '';
-  if (ent >= 1500) {
-    const e = mrrSharePerClient(ent, Math.max(su, 1500), clients, founding);
-    entLine = `<br><br><span class="calc-big">+ One memo-qualified enterprise @ $${ent}/mo (illustrative)</span><br>Est. monthly share from that client: <strong>$${e.mrr.toFixed(2)}</strong> (20% + 35% over $1,500/mo when founding)`;
+  const phaseName = phaseN <= 5 ? 'Provisional (1–5)' : phaseN <= 15 ? 'Franchise (6–15)' : 'Elite (16+)';
+  const perStdEntity = mrrSharePerClient(cp, su, phaseN, founding);
+  const netStd = stdN * cp;
+  const shareStd = stdN * perStdEntity.mrr;
+  const whaleSetup = Math.max(su, 1500);
+  const perWhale = mrrSharePerClient(whaleBilled, whaleSetup, phaseN, founding);
+  const shareWhale = perWhale.mrr;
+
+  const tierOpt = tierSel.options[tierSel.selectedIndex];
+  const tierRaw = (tierOpt && tierOpt.textContent) || 'List tier';
+  const tierShort = tierRaw.split('—')[0].trim();
+  const strategyStd = 'Standard — ' + tierShort;
+  const esc = _escHtml;
+
+  let logicStd;
+  if (founding) {
+    logicStd = '20% of $' + netStd.toLocaleString() + '/mo combined net billed (founding; entities on list MRR below Enterprise threshold).';
+  } else {
+    logicStd =
+      (perStdEntity.mrrPct * 100).toFixed(0) +
+      '% × $' +
+      cp +
+      '/mo × ' +
+      stdN +
+      ' entities (standard tier MRR on net billed; phase from book size).';
+  }
+
+  const aboveFloor = Math.max(0, whaleBilled - 1500);
+  let logicWhale;
+  if (whaleBilled <= 1500) {
+    logicWhale =
+      (founding ? '20%' : (perWhale.mrrPct * 100).toFixed(0) + '%') +
+      ' of $' +
+      whaleBilled.toLocaleString() +
+      '/mo net billed — no MRR Enhancement slice until billed MRR exceeds $1,500/mo (memo path).';
+  } else {
+    logicWhale =
+      '$1,500/mo at base MRR rate + 35% partner share on $' +
+      aboveFloor.toLocaleString() +
+      '/mo above the floor (Enterprise MRR Enhancement; memo-qualified). Billed example: $' +
+      whaleBilled.toLocaleString() +
+      '/mo.';
   }
 
   document.getElementById('calc-results').innerHTML =
-    `<strong>Phase:</strong> ${clients <= 5 ? 'Provisional (1–5)' : clients <= 15 ? 'Franchise (6–15)' : 'Elite (16+)'}<br>` +
-    `<strong>Setup % / MRR %:</strong> ${(cur.setupPct * 100).toFixed(0)}% setup · ${(cur.mrrPct * 100).toFixed(0)}% MRR${founding ? ' (founding: 20% of billed MRR ≤$1,500/mo; Enterprise MRR Enhancement +35% on excess above $1,500/mo with memo)' : ' (standard tier % on billed MRR ≤$1,500/mo; same +35% on excess above threshold when memo-qualified)'}<br>` +
-    `<strong>Per client (this tier):</strong> ~$${cur.mrr.toFixed(2)}/mo MRR share · $${cur.setup.toFixed(2)} setup (one-time, after hold)<br>` +
-    `<strong>Whole book (same tier):</strong> ~$${monthlyBook.toFixed(2)}/mo recurring` + entLine;
+    `<strong>Focus: net billed MRR per billing entity</strong> — phase (Provisional / Franchise / Elite) comes from <strong>total entities on your book</strong>, not from whether you show one whale or many list accounts in the comparison.<br><br>` +
+    `<strong>Book phase:</strong> ${phaseName} · <strong>${phaseN}</strong> billing entities on file<br>` +
+    `<strong>Setup % (phase):</strong> ${(perStdEntity.setupPct * 100).toFixed(0)}% on qualifying setup (after 31-day hold)<br>` +
+    `<strong>Enterprise MRR Enhancement:</strong> On memo-qualified accounts, partner share on MRR <strong>above $1,500/mo</strong> billed includes an extra <strong>35%</strong> on that excess (stacked with the base MRR rate on the portion at or below $1,500/mo per V11.3 / Bible).<br><br>` +
+    `<strong>Standard spread:</strong> ${stdN} entities × $${cp}/mo = <strong>$${netStd.toLocaleString()}/mo</strong> net billed → ~<strong>$${shareStd.toFixed(2)}/mo</strong> your MRR share.<br>` +
+    `<strong>Enterprise whale:</strong> 1 entity @ $${whaleBilled.toLocaleString()}/mo net billed → ~<strong>$${shareWhale.toFixed(2)}/mo</strong> your MRR share.`;
 
   document.getElementById('calc-stats').innerHTML =
-    `<div class="stat-box"><div class="stat-val">${clients}</div><div class="stat-lbl">Active clients</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${monthlyBook.toFixed(0)}</div><div class="stat-lbl">Est. MRR share / mo</div></div>` +
-    `<div class="stat-box"><div class="stat-val">${(cur.setupPct * 100).toFixed(0)}%</div><div class="stat-lbl">Setup rate</div></div>` +
-    `<div class="stat-box"><div class="stat-val">${(cur.mrrPct * 100).toFixed(0)}%</div><div class="stat-lbl">MRR rate (std.)</div></div>`;
+    `<div class="stat-box"><div class="stat-val">${phaseN}</div><div class="stat-lbl">Phase · book entities</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${netStd.toLocaleString()}</div><div class="stat-lbl">Standard net billed / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${shareStd.toFixed(0)}</div><div class="stat-lbl">Standard share / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${shareWhale.toFixed(0)}</div><div class="stat-lbl">Whale share / mo</div></div>`;
 
-  const tbody = document.getElementById('calc-tbody');
-  tbody.innerHTML = '';
-  let book = clients;
-  for (let m = 0; m <= Math.min(months, 36); m++) {
-    if (m > 0) book += newPm;
-    const r = mrrSharePerClient(cp, su, Math.max(1, book), founding);
-    const total = book * r.mrr;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${m}</td><td>${book}</td><td>$${total.toFixed(2)}</td>`;
-    tbody.appendChild(tr);
+  const whaleBody = document.getElementById('whale-compare-body');
+  if (whaleBody) {
+    whaleBody.innerHTML =
+      '<tr><td>' +
+      esc(strategyStd) +
+      '</td><td>' +
+      stdN +
+      '</td><td>$' +
+      netStd.toLocaleString() +
+      '/mo</td><td><strong>$' +
+      shareStd.toFixed(2) +
+      '/mo</strong></td><td>' +
+      esc(logicStd) +
+      '</td></tr>' +
+      '<tr class="row-whale"><td>' +
+      esc('Enterprise hybrid (1 whale)') +
+      '</td><td>1</td><td>$' +
+      whaleBilled.toLocaleString() +
+      '/mo</td><td><strong>$' +
+      shareWhale.toFixed(2) +
+      '/mo</strong></td><td>' +
+      esc(logicWhale) +
+      '</td></tr>';
+  }
+
+  const deltaEl = document.getElementById('whale-delta-line');
+  if (deltaEl) {
+    const delta = shareWhale - shareStd;
+    if (delta > 0.005) {
+      deltaEl.textContent =
+        'Delta: the single Enterprise whale yields about $' +
+        delta.toFixed(2) +
+        '/mo more estimated MRR share than this spread list-tier scenario ($' +
+        shareWhale.toFixed(2) +
+        ' vs $' +
+        shareStd.toFixed(2) +
+        ').';
+    } else if (delta < -0.005) {
+      deltaEl.textContent =
+        'Delta: the spread standard scenario yields about $' +
+        Math.abs(delta).toFixed(2) +
+        '/mo more estimated share than the whale — adjust net billed MRR or entity count to match your pipeline.';
+    } else {
+      deltaEl.textContent = 'Roughly the same estimated MRR share on these inputs — change billed MRR or the standard entity count to see separation.';
+    }
   }
 }
 
@@ -2605,26 +2560,13 @@ function maskTierSelects() {
 }
 
 function applyEntFieldMask() {
-  const lab = document.getElementById('calc-ent-label');
-  const inp = document.getElementById('calc-ent');
-  if (lab) lab.textContent = 'Optional: Enterprise billed MRR ($/mo, memo path)';
-  if (inp) {
-    inp.placeholder = 'e.g. 1800';
-    inp.disabled = false;
-  }
+  const lab = document.getElementById('calc-whale-label');
+  if (lab) lab.textContent = 'Enterprise whale — net billed MRR ($/mo, memo path)';
 }
 
 function copyEl(id) {
   const t = document.getElementById(id).textContent;
   navigator.clipboard.writeText(t).then(() => showToast('Copied', true));
-}
-function copyText(t) {
-  navigator.clipboard.writeText(t.trim()).then(() => showToast('Copied', true));
-}
-
-function copyVaultScript(key) {
-  const t = VAULT_SCRIPTS[key];
-  if (t) copyText(t);
 }
 
 function saveVaultMeet() {
@@ -2725,13 +2667,9 @@ document.addEventListener('DOMContentLoaded', () => {
   onIntakeVerticalChange();
   runScaleTracker();
   renderLeakFrictionGrid();
-  renderSupportTickets();
   renderClientBook();
   runRetirement();
   runLegacy();
-  tickFclock();
-  document.getElementById('fclock-date')?.addEventListener('change', tickFclock);
-  setInterval(tickFclock, 60000);
   maskTierSelects();
   dfMaskAllPricingNumbers();
   applyEntFieldMask();
