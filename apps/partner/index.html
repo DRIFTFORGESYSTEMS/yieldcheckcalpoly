@@ -44,9 +44,6 @@ header{position:sticky;top:0;z-index:200;background:rgba(8,10,15,0.98);backdrop-
 .header-nav{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:2px;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0}
 .header-nav::-webkit-scrollbar{display:none}
 .header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;justify-self:end}
-.btn-emergency{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 2px 12px rgba(220,38,38,0.35);transition:transform 0.15s,box-shadow 0.15s;white-space:nowrap}
-.btn-emergency:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(220,38,38,0.45);color:#fff}
-.btn-emergency::before{content:'🚨';font-size:0.9rem}
 .logo-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--amber),#FF6B1A);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:0.85rem;font-weight:700;color:#000;flex-shrink:0}
 .logo-text{font-family:'Rajdhani',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:0.06em;color:var(--white);text-transform:uppercase;white-space:nowrap}
 .logo-text span{color:var(--amber)}
@@ -212,16 +209,6 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
 .login-ack-ts{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--amber);margin-top:8px;display:none}
 .login-ack-ts.show{display:block}
 .login-note{font-size:0.72rem;color:var(--text3);margin-top:1rem;text-align:center}
-.emergency-fab{position:fixed;bottom:1.25rem;right:1.25rem;z-index:8500;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.emergency-fab a.btn-emergency{box-shadow:0 8px 28px rgba(220,38,38,0.45)}
-
-.demo-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
-.demo-tab{padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg1);color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer}
-.demo-tab.active{background:var(--amber3);border-color:rgba(245,158,11,0.4);color:var(--amber)}
-.demo-panel{display:none;padding:1rem;background:var(--bg1);border:1px solid var(--border);border-radius:12px;margin-bottom:12px}
-.demo-panel.active{display:block}
-.demo-sim-out{min-height:72px;padding:12px;background:var(--bg0);border:1px solid var(--border2);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--teal);white-space:pre-wrap;margin-top:10px}
-
 .scale-track{height:14px;border-radius:999px;background:var(--bg1);border:1px solid var(--border);overflow:hidden;margin:8px 0}
 .scale-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width 0.35s ease}
 .scale-markers{display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:4px;text-transform:uppercase}
@@ -298,18 +285,15 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
     </div>
     <nav class="header-nav">
       <a href="#" class="active" data-section="home">Home</a>
-      <a href="#" data-section="demos">Demos</a>
       <a href="#" data-section="calc">Wealth</a>
       <a href="#" data-section="pricing">Pricing</a>
       <a href="#" data-section="intake">Intake</a>
       <a href="#" data-section="ledger">Ledger</a>
-      <a href="#" data-section="brief">Logic brief</a>
       <a href="#" data-section="tools">Tools</a>
-      <a href="#" class="vault-link" data-section="vault" title="Private Rolodex & notes — stored only on this device. DRIFTFORGE cannot see this data.">Vault</a>
+      <a href="#" class="vault-link" data-section="vault" title="Private Rolodex, logic briefs & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
       <a href="#" data-section="support">Support</a>
     </nav>
     <div class="header-actions">
-      <a class="btn-emergency" href="mailto:support@driftforge.com?subject=PARTNER%20EMERGENCY">Emergency</a>
       <div class="partner-pill" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
     </div>
   </div>
@@ -332,6 +316,27 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Wealth snapshot — Scale vs Enterprise</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Illustrative <strong>founding</strong> economics on published list math (Bible v1.5 / Agreement V11.3). Full tier grid: <strong>Pricing</strong> (DEMO unlock).</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
+      <div class="calc-out" style="margin:0">
+        <div class="sec-head" style="margin-top:0">Scale tier</div>
+        <strong>$697/mo</strong> list · <strong>$1,000</strong> setup.<br>
+        ~<strong>$139.40/mo</strong> MRR share per active client @ 20% founding.<br>
+        Setup share: <strong>20% / 30% / 35%</strong> of the $1,000 setup by Provisional → Franchise → Elite book phase (after 31-day hold from Go-Live).
+      </div>
+      <div class="calc-out" style="margin:0">
+        <div class="sec-head" style="margin-top:0">Enterprise (starts $1,500/mo)</div>
+        List SKUs top out at Commercial; <strong>Enterprise billing begins at $1,500/mo</strong> with a signed Deal Memo before pricing is shown.<br>
+        Founding: <strong>20%</strong> of billed MRR + <strong>35%</strong> of every dollar of MRR <strong>above $1,500/mo</strong>.<br>
+        Example <strong>$1,800/mo</strong> → <strong>$465/mo</strong> partner share ($360 + $105).<br>
+        Setup: progressive share on the base + <strong>35% partner share on setup fees above the $1,500</strong> commercial setup floor.
+      </div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text2);margin-top:14px;line-height:1.6;padding:12px;background:var(--bg1);border-radius:10px;border:1px solid rgba(245,158,11,0.2)"><strong>Above-threshold margin:</strong> For memo-qualified enterprise deals, anything <strong>over</strong> the Enterprise MRR threshold and the Commercial setup floor does not dilute your base rate — it triggers the published <strong>35% partner split on MRR overage</strong> and <strong>35% on setup overage</strong>, layered on top of your standard MRR commission on billed amounts up to the threshold and your progressive setup percentage on the base.</p>
   </div>
 
   <div class="card card-gold">
@@ -359,12 +364,12 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
       <button type="button" class="home-tool" onclick="go('vault')">
         <span class="home-tool-icon">🔒</span>
         <h3>Private vault</h3>
-        <p>Rolodex, goals, strategy notes — local only.</p>
+        <p>Rolodex, logic briefs, goals — local only.</p>
       </button>
       <button type="button" class="home-tool" onclick="go('support')">
         <span class="home-tool-icon">🛟</span>
         <h3>Support & scripts</h3>
-        <p>Redirect script, onboarding email, emergency path.</p>
+        <p>Redirect script, onboarding email, contacts.</p>
       </button>
       <button type="button" class="home-tool" onclick="go('pricing')">
         <span class="home-tool-icon">💰</span>
@@ -391,6 +396,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
       <li><div><strong>Three-layer data security</strong>Technical, organizational, and access controls designed for field documentation and client comms — your client’s story stays structured and auditable.</div></li>
       <li><div><strong>Always-on reference</strong>Truth lives on our website and inside the product — no “lost PDF” version drift when you need to align on scope.</div></li>
       <li><div><strong>In the app + inbox</strong>Clients get continuity in <strong>DRIFTFORGE apps</strong> and can receive <strong>weekly email</strong> digests so nothing slips between trades — pair with your fulfillment go-live plan.</div></li>
+      <li><div><strong>Branded entry on their site</strong>We can provide a <strong>custom URL</strong> on the client’s own domain (e.g. <code style="color:var(--teal);font-size:0.85em">www.tools.theircompany.com</code>) so tools feel native to their brand — use only per fulfillment / scope guidance.</div></li>
     </ul>
   </div>
 
@@ -434,8 +440,8 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
         <label class="form-label">Assume all clients on tier</label>
         <select id="calc-tier" class="form-input" onchange="runCalc()">
           <option value="197|250" data-full="Starter — $197/mo · $250 setup">Starter tier</option>
-          <option value="397|500" selected data-full="Growth — $397/mo · $500 setup">Growth tier</option>
-          <option value="697|1000" data-full="Scale — $697/mo · $1,000 setup">Scale tier</option>
+          <option value="397|500" data-full="Growth — $397/mo · $500 setup">Growth tier</option>
+          <option value="697|1000" selected data-full="Scale — $697/mo · $1,000 setup">Scale tier</option>
           <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial tier</option>
         </select>
       </div>
@@ -467,7 +473,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
           <thead><tr><th>Month</th><th>Est. active clients</th><th>Est. monthly revenue share (MRR)</th></tr></thead>
           <tbody id="calc-tbody"></tbody>
         </table></div>
-        <p id="calc-footnote" style="font-size:0.8rem;color:var(--text3);margin-top:10px">Projection assumes same tier for all clients, no churn, linear adds. Bible v1.5 reference: 60 active Growth @ founding ≈ <strong>$4,764/mo</strong> MRR share without closing another deal.</p>
+        <p id="calc-footnote" style="font-size:0.8rem;color:var(--text3);margin-top:10px">Projection assumes same tier for all clients, no churn, linear adds. Bible v1.5 reference: 60 active Growth @ founding ≈ <strong>$4,764/mo</strong> MRR share without closing another deal. At Scale default: 60 × $139.40 ≈ <strong>$8,364/mo</strong> illustrative.</p>
       </div>
       <div class="demo-overlay">
         <h3>DEMO</h3>
@@ -508,6 +514,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
       <li>4. Payout (V11.3): calculated on the <strong>1st</strong> for active clients as of that date; disbursement on the <strong>15th</strong> (outside date &amp; late-amount rules per Agreement).</li>
       <li>5. Enterprise deals at or above <strong>$1,500/mo</strong> billed subscription — signed <strong>Enterprise Deal Memo</strong> before the client sees pricing (Agreement V11.3 / Bible v1.5).</li>
       <li>6. Reversed/charged-back payments may be offset against future payouts.</li>
+      <li>7. <strong>Enterprise overage:</strong> MRR billed <strong>above $1,500/mo</strong> (memo-qualified) earns an extra <strong>35% partner share on that excess</strong>; setup <strong>above the $1,500</strong> commercial setup floor earns <strong>35% of the setup delta</strong>, in addition to base rates.</li>
     </ul>
   </div>
   <div class="callout">
@@ -533,10 +540,10 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
             <tr><td><strong>Growth</strong></td><td>$397/mo</td><td>$500</td><td>$100 → $150 → $175</td><td>$79.40/mo</td><td>$59.55 → $71.46 → $79.40</td></tr>
             <tr><td><strong>Scale</strong></td><td>$697/mo</td><td>$1,000</td><td>$200 → $300 → $350</td><td>$139.40/mo</td><td>$104.55 → $125.46 → $139.40</td></tr>
             <tr><td><strong>Commercial</strong></td><td>$997/mo</td><td>$1,500</td><td>$300 → $450 → $525</td><td>$199.40/mo</td><td>$149.55 → $179.46 → $199.40</td></tr>
-            <tr><td><strong>Enterprise</strong></td><td>$2,000+</td><td>$2,000+</td><td>$400+ → $600+ → $700+</td><td>20% billed + 35% &gt;$1.5k †</td><td>Tiered % + 35% &gt;$1.5k †</td></tr>
+            <tr><td><strong>Enterprise</strong></td><td><strong>from $1,500/mo</strong></td><td><strong>from $1,500+</strong></td><td>Prov→Elite % on base + <strong>35% setup delta</strong> †</td><td>20% billed + 35% &gt;$1.5k †</td><td>Tiered % + 35% &gt;$1.5k †</td></tr>
           </tbody>
         </table></div>
-        <div class="pricing-notes"><strong>Standard MRR</strong> scales with your book: 15% (1–5) → 18% (6–15) → 20% (16+). <strong>Enterprise (Agreement V11.3):</strong> <strong>Enterprise MRR threshold = $1,500/mo</strong> — memo required before pricing at/above that level. <strong>Founding Enterprise MRR Enhancement:</strong> 20% of billed MRR + 35% of MRR in excess of $1,500/mo (e.g. $1,800/mo → $360 + $105 = <strong>$465/mo</strong>). <strong>Enterprise setup overage:</strong> 35% of setup fee delta above the <strong>$1,500</strong> commercial setup floor. Order-of-precedence: Agreement controls if partner policy conflicts; commercial-tier list MRR ($997/mo) remains the published tier cap for non‑enterprise SKUs.</div>
+        <div class="pricing-notes"><strong>Published list SKUs</strong> run Starter → Commercial (<strong>$997/mo</strong> cap on list). <strong>Enterprise offers start at $1,500/mo</strong> billed subscription (Deal Memo before pricing). <strong>Standard MRR</strong> scales with your book: 15% (1–5) → 18% (6–15) → 20% (16+). <strong>Founding Enterprise MRR Enhancement:</strong> 20% of billed MRR + 35% of MRR <strong>in excess of $1,500/mo</strong> (e.g. $1,800/mo → <strong>$465/mo</strong>). <strong>Setup overage:</strong> 35% of setup <strong>above the $1,500</strong> commercial setup floor, plus your progressive setup % on the base. <strong>Anything above those Enterprise thresholds</strong> continues to follow the same <strong>35% partner split on MRR and setup overage</strong> — there is no hidden dilution on incremental dollars once memo-qualified.</div>
         </div>
       </div>
       <div class="pricing-overlay">
@@ -544,50 +551,6 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
         <p style="color:var(--text);font-size:0.95rem;max-width:320px">Pricing and partner splits are confidential. Unlock DEMO on this device to view.</p>
         <button type="button" class="btn-unlock" onclick="unlockDemo()">Unlock DEMO</button>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="sec-demos" class="section">
-  <div class="pg-eyebrow">Live positioning</div>
-  <h1 class="pg-title">Software demos</h1>
-  <p class="pg-sub">Walk clients through these stories — each tab runs fully in your browser (sandbox simulation). No data leaves this page unless you copy or email it.</p>
-
-  <div class="card card-gold">
-    <div class="demo-tabs" role="tablist">
-      <button type="button" class="demo-tab active" data-demo="nr" role="tab" aria-selected="true">NoteRelay</button>
-      <button type="button" class="demo-tab" data-demo="cd" role="tab" aria-selected="false">CloseDoc</button>
-      <button type="button" class="demo-tab" data-demo="gm" role="tab" aria-selected="false">Gap matrix</button>
-    </div>
-    <div class="demo-panel active" id="demo-nr" role="tabpanel">
-      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Tech note → client-ready wording in one pass.</p>
-      <label class="form-label">Raw field note</label>
-      <textarea id="nr-in" class="form-input form-textarea" style="min-height:88px" placeholder="e.g. Replaced TXV, pressures good, homeowner signed, recommend filter in 90d"></textarea>
-      <button type="button" class="btn-primary" style="margin-top:10px" onclick="runNoteRelayDemo()">Format for client</button>
-      <div id="nr-out" class="demo-sim-out">Output appears here.</div>
-    </div>
-    <div class="demo-panel" id="demo-cd" role="tabpanel">
-      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">CloseDoc-style job packet — add line items as you would on site.</p>
-      <div class="form-grid" style="margin-bottom:10px">
-        <div class="form-group"><label class="form-label">Job / site</label><input type="text" id="cd-job" class="form-input" placeholder="123 Oak — Roof repair"></div>
-        <div class="form-group"><label class="form-label">Photo / doc count</label><input type="number" id="cd-n" class="form-input" min="0" value="6"></div>
-      </div>
-      <button type="button" class="btn-primary" onclick="runCloseDocDemo()">Generate closeout summary</button>
-      <div id="cd-out" class="demo-sim-out"></div>
-    </div>
-    <div class="demo-panel" id="demo-gm" role="tabpanel">
-      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Pick their stack — see the gap DRIFTFORGE covers.</p>
-      <div class="form-group"><label class="form-label">Their platform</label>
-        <select id="gm-stack" class="form-input">
-          <option value="jobber">Jobber / similar FSM</option>
-          <option value="st">ServiceTitan class</option>
-          <option value="sheets">Sheets / paper</option>
-          <option value="muni">Municipal / compliance-heavy</option>
-          <option value="gc">Construction / GC</option>
-        </select>
-      </div>
-      <button type="button" class="btn-primary" onclick="runGapDemoTab()">Show gap story</button>
-      <div id="gm-out" class="demo-sim-out"></div>
     </div>
   </div>
 </section>
@@ -605,7 +568,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
       <div class="form-group"><label class="form-label">Email</label><input type="email" id="intake-em" class="form-input" placeholder="contact@"></div>
       <div class="form-group"><label class="form-label">Target tier (estimate)</label>
         <select id="intake-tier" class="form-input">
-          <option>Starter</option><option>Growth</option><option>Scale</option><option>Commercial</option><option>Enterprise (memo path)</option>
+          <option>Starter</option><option>Growth</option><option>Scale</option><option>Commercial</option><option>Enterprise from $1,500/mo (memo)</option>
         </select>
       </div>
       <div class="form-group" style="grid-column:1/-1"><label class="form-label">Context (no client pricing promises)</label><textarea id="intake-notes" class="form-input form-textarea" placeholder="Discovery notes — fulfillment confirms numbers."></textarea></div>
@@ -647,38 +610,10 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
     <p style="font-size:0.8rem;color:var(--text3);margin-top:10px">“Released” = day 31 passed since go-live; amounts are illustrative until wired to payouts.</p>
     <div class="form-grid" style="margin-top:14px">
       <div class="form-group"><label class="form-label">Add client label</label><input type="text" id="led-name" class="form-input" placeholder="Acme HVAC"></div>
-      <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="397"></div>
+      <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="697"></div>
       <div class="form-group"><label class="form-label">Go-live date</label><input type="date" id="led-live" class="form-input"></div>
     </div>
     <button type="button" class="btn-primary" onclick="ledgerAddRow()">Add to ledger</button>
-  </div>
-</section>
-
-<section id="sec-brief" class="section">
-  <div class="pg-eyebrow">Collaboration</div>
-  <h1 class="pg-title">Logic brief workspace</h1>
-  <p class="pg-sub">Document <strong>logic leaks</strong> in your vertical (e.g. municipal procurement quirks, GC lien workflows). Saved <strong>only in this browser</strong> — assemble what you want reviewed; DRIFTFORGE does not read this workspace from the server in this prototype.</p>
-
-  <div class="card card-purple">
-    <div class="card-head"><h2 class="card-title purple">New brief</h2></div>
-    <div class="form-group"><label class="form-label">Vertical</label>
-      <select id="brief-vert" class="form-input">
-        <option>Municipal / public sector</option>
-        <option>Construction / GC</option>
-        <option>HVAC</option>
-        <option>Plumbing</option>
-        <option>Electrical</option>
-        <option>Property management</option>
-        <option>Other</option>
-      </select>
-    </div>
-    <div class="form-group"><label class="form-label">Logic leak / pattern</label><textarea id="brief-body" class="form-input form-textarea" style="min-height:120px" placeholder="What breaks today? What would DRIFTFORGE change in positioning or product language?"></textarea></div>
-    <button type="button" class="btn-primary btn-purple" onclick="briefAdd()">Add to queue (local)</button>
-  </div>
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Your review queue</h2></div>
-    <div id="brief-queue" class="brief-queue"></div>
-    <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">For production: export or email a bundle to your partner success contact — nothing syncs automatically here.</p>
   </div>
 </section>
 
@@ -697,8 +632,8 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
         <div class="form-group" style="margin-bottom:12px"><label class="form-label">Tier (list pricing hidden until DEMO)</label>
         <select id="qb-tier" class="form-input" onchange="buildQuote()">
           <option value="197|250|Starter" data-full="Starter">Starter tier</option>
-          <option value="397|500|Growth" selected data-full="Growth">Growth tier</option>
-          <option value="697|1000|Scale" data-full="Scale">Scale tier</option>
+          <option value="397|500|Growth" data-full="Growth">Growth tier</option>
+          <option value="697|1000|Scale" selected data-full="Scale">Scale tier</option>
           <option value="997|1500|Commercial" data-full="Commercial">Commercial tier</option>
         </select>
         </div>
@@ -804,7 +739,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
 <section id="sec-vault" class="section">
   <div class="pg-eyebrow">Private zone</div>
   <h1 class="pg-title">My Vault</h1>
-  <p class="pg-sub">Relationship intel stays in your browser. <strong>DRIFTFORGE does not receive, store, access, or review</strong> this vault — it is a 100% private workspace for your notes and strategy data. Clearing site data will delete it — export CSV periodically if you need a backup.</p>
+  <p class="pg-sub">Relationship intel, <strong>logic briefs</strong> (vertical “logic leaks” for your review queue), and strategy notes stay in your browser. <strong>DRIFTFORGE does not receive, store, access, or review</strong> this vault — 100% local. Clearing site data will delete it — export CSV periodically if you need a backup.</p>
 
   <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
 
@@ -825,6 +760,29 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
     <div class="card-head"><h2 class="card-title purple">Income goal & strategy</h2></div>
     <div class="form-group"><label class="form-label">Monthly revenue share target ($)</label><input type="text" id="vault-goal" class="form-input" placeholder="e.g. 5000" oninput="saveVaultGoals()"></div>
     <div class="form-group"><label class="form-label">Strategy notes (draft pitches, vertical focus)</label><textarea id="vault-strat" class="form-input form-textarea" placeholder="Private notes — not sent anywhere." oninput="saveVaultGoals()"></textarea></div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Logic brief workspace</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px;line-height:1.55">Capture <strong>logic leaks</strong> by vertical (municipal, GC, etc.) for your own review or to bundle for partner success — stored only in this browser.</p>
+    <div class="form-group"><label class="form-label">Vertical</label>
+      <select id="brief-vert" class="form-input">
+        <option>Municipal / public sector</option>
+        <option>Construction / GC</option>
+        <option>HVAC</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Property management</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Logic leak / pattern</label><textarea id="brief-body" class="form-input form-textarea" style="min-height:120px" placeholder="What breaks today? What would DRIFTFORGE change in positioning or product language?"></textarea></div>
+    <button type="button" class="btn-primary btn-purple" onclick="briefAdd()">Add to queue (local)</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Logic brief — review queue</h2></div>
+    <div id="brief-queue" class="brief-queue"></div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">Export or email a bundle to your partner success contact when ready — nothing syncs automatically here.</p>
   </div>
 
   <div class="card card-purple">
@@ -860,10 +818,9 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
   <div class="pg-eyebrow">Help</div>
   <h1 class="pg-title">Support</h1>
   <p class="pg-sub">Technical issues go to support — partners redirect clients; you don't become tier-1 IT.</p>
-  <div class="card" style="background:linear-gradient(145deg,rgba(220,38,38,0.12),rgba(15,10,15,0.5));border-color:rgba(220,38,38,0.35);text-align:center;padding:1.75rem">
-    <h2 class="card-title" style="color:#fecaca;margin-bottom:10px">Partner emergency</h2>
-    <p style="color:var(--text2);font-size:0.92rem;margin-bottom:1rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.55">Production down, billing failure, or client-facing outage — open a ticket with <strong>PARTNER EMERGENCY</strong> in the subject line.</p>
-    <a class="btn-emergency" style="font-size:0.95rem;padding:12px 28px" href="mailto:support@driftforge.com?subject=PARTNER%20EMERGENCY">Open emergency email</a>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Urgent / production issues</h2></div>
+    <p style="color:var(--text2);font-size:0.9rem;line-height:1.6">For production-down, billing, or client-facing outages, email <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a> with a clear subject line. Do not commit to resolution timelines beyond Agreement and Bible language.</p>
   </div>
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Contacts</h2></div>
@@ -911,9 +868,6 @@ Two contacts:
 </section>
 
 </main>
-<div class="emergency-fab" aria-hidden="false">
-  <a class="btn-emergency" href="mailto:support@driftforge.com?subject=PARTNER%20EMERGENCY">Emergency</a>
-</div>
 <div id="toast"></div>
 
 <script>
@@ -971,69 +925,6 @@ function initLoginGate() {
     gate.hidden = true;
     showToast('Partner session active (24h)', true);
   });
-}
-
-function initDemoTabs() {
-  document.querySelectorAll('.demo-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.demo-tab').forEach(t => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      const key = tab.dataset.demo;
-      document.querySelectorAll('#sec-demos .demo-panel').forEach(p => p.classList.toggle('active', p.id === 'demo-' + key));
-    });
-  });
-}
-
-function runNoteRelayDemo() {
-  const raw = document.getElementById('nr-in')?.value.trim() || '';
-  const out = document.getElementById('nr-out');
-  if (!out) return;
-  if (!raw) {
-    out.textContent = 'Enter a note to format.';
-    return;
-  }
-  const cleaned = raw.replace(/\s+/g, ' ').trim();
-  out.textContent =
-`CLIENT SUMMARY (demo)
-────────────────
-Scope: ${cleaned}
-Tone: Neutral, factual
-Next step: Confirm satisfaction + document any warranty items
-
-— Generated locally (NoteRelay-style simulation)`;
-}
-
-function runCloseDocDemo() {
-  const job = document.getElementById('cd-job')?.value.trim() || 'Job site';
-  const n = Math.max(0, parseInt(document.getElementById('cd-n')?.value || '0', 10));
-  const out = document.getElementById('cd-out');
-  if (!out) return;
-  const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
-  out.textContent =
-`CLOSEDOC PACKET (demo)
-Job: ${job}
-Media indexed: ${n} items
-Chain of custody: simulated OK
-Signed export ready: YES (demo)
-Stamp: ${stamp} UTC`;
-}
-
-function runGapDemoTab() {
-  const stack = document.getElementById('gm-stack')?.value || 'jobber';
-  const out = document.getElementById('gm-out');
-  if (!out) return;
-  const map = {
-    jobber: 'Gap: Jobber runs ops — not homeowner-readable closeout or dispute-ready narrative.\nLead with: CloseDoc + NoteRelay for the “last mile” story.',
-    st: 'Gap: Heavy ops stack — field proof often trapped in tech view.\nLead with: Branded client artifacts without ripping out their FSM.',
-    sheets: 'Gap: No durable audit trail — version chaos.\nLead with: Structured closeouts + weekly continuity.',
-    muni: 'Gap: Procurement + timestamped documentation burden.\nLead with: Municipal logic brief + defensible record trail.',
-    gc: 'Gap: Lien / progress / photo documentation across subs.\nLead with: GC packet discipline without slowing crews.'
-  };
-  out.textContent = map[stack] || map.jobber;
 }
 
 function submitIntake() {
@@ -1114,8 +1005,8 @@ function loadLedger() {
     const raw = localStorage.getItem(LS_LEDGER);
     if (raw === null) {
       ledgerRows = [
-        { name: 'Demo — Acme HVAC', mrr: 397, share: 79.4, live: daysAgoIso(45) },
-        { name: 'Demo — Harbor Plumbing', mrr: 397, share: 79.4, live: daysAgoIso(10) }
+        { name: 'Demo — Acme HVAC', mrr: 697, share: 139.4, live: daysAgoIso(45) },
+        { name: 'Demo — Harbor Plumbing', mrr: 697, share: 139.4, live: daysAgoIso(10) }
       ];
     } else {
       ledgerRows = JSON.parse(raw);
@@ -1664,7 +1555,6 @@ function exportVaultCsv() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initLoginGate();
-  initDemoTabs();
   document.getElementById('partner-name').textContent = localStorage.getItem(LS_NAME) || 'PARTNER';
   initTrafficLights();
   dfInitPulseBadge();
