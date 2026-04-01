@@ -2294,6 +2294,14 @@ async function loadPartnerPortalTheme() {
     if (typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
       document.documentElement.style.setProperty('--capacity-green', hex);
       document.documentElement.style.setProperty('--teal', hex);
+      const cap = localStorage.getItem(LS_CAP) || 'green';
+      if (cap === 'green') {
+        const badge = document.getElementById('df-pulse-badge');
+        const dot = document.getElementById('df-pulse-dot');
+        if (badge) badge.style.borderColor = hexToRgba(hex, 0.45);
+        if (dot) dot.style.background = `radial-gradient(circle at 30% 30%, #fff, ${hex})`;
+        if (badge) badge.style.color = hex;
+      }
     }
   } catch (_) {}
 }
