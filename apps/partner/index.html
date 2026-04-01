@@ -215,6 +215,23 @@ header{
   box-shadow:0 0 24px rgba(245,158,11,0.35),0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,0.35);
 }
 .header-nav a.active:hover{color:#1a0f00}
+.header-nav a.vault-link{
+  border-color:rgba(168,85,247,0.38);
+  background:rgba(88,28,135,0.2);
+  color:rgba(216,180,254,0.55);
+}
+.header-nav a.vault-link:hover{
+  color:#f5f3ff;
+  background:rgba(107,33,168,0.38);
+  border-color:rgba(192,132,252,0.5);
+}
+.header-nav a.vault-link.active{
+  color:#fff;
+  background:linear-gradient(145deg,#c4b5fd 0%,#8b5cf6 42%,#6d28d9 100%);
+  border-color:rgba(221,214,254,0.75);
+  box-shadow:0 0 26px rgba(139,92,246,0.4),0 4px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.header-nav a.vault-link.active:hover{color:#fff}
 .partner-pill{
   display:flex;
   align-items:center;
@@ -540,7 +557,7 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
   box-shadow:inset 0 1px 0 rgba(255,200,100,.06);
 }
 .calc-out strong{color:var(--white);font-weight:600}
-.calc-big{font-size:1.45rem;font-weight:800;background:linear-gradient(90deg,var(--amber),#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.calc-big{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;background:linear-gradient(90deg,var(--amber),#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .vault-badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--purple);background:var(--purple2);border:1px solid var(--purple3);padding:6px 12px;border-radius:6px;margin-bottom:12px}
 .vault-shield{font-size:1.2rem}
 .rolo-row{display:grid;grid-template-columns:1fr 1fr 100px 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
@@ -612,7 +629,55 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
   transition:transform 0.2s var(--ease-out);
 }
 .stat-box:hover{transform:translateY(-2px);}
-.stat-val{font-family:'Outfit','Rajdhani',sans-serif;font-size:1.5rem;font-weight:800;color:var(--amber);text-shadow:0 0 24px rgba(245,158,11,0.25)}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:700;color:var(--amber);text-shadow:0 0 20px rgba(245,158,11,0.22);font-variant-numeric:tabular-nums;letter-spacing:-0.03em}
+.df-num,.num-font{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+main .data-table tbody td,
+main .data-table thead th,
+.whale-compare-table td,
+.whale-compare-table th{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-size:0.82rem}
+.tier-mega-num,.tier-mega-divider,.phase-pct,.setup-phase-card .phase-range{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-0.02em}
+main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.calc-out .df-num{color:var(--teal)}
+.yearly-snapshot-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:12px;
+  margin-top:10px;
+}
+.yearly-snapshot-item{
+  padding:14px 16px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(0,212,180,0.22);
+  background:linear-gradient(145deg,rgba(0,212,180,0.08),rgba(8,10,18,0.65));
+}
+.yearly-snapshot-item .ys-lbl{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.yearly-snapshot-item .ys-val{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+.marketplace-card{
+  border:1px solid rgba(56,189,248,0.28);
+  background:linear-gradient(155deg,rgba(56,189,248,0.1) 0%,rgba(245,158,11,0.06) 50%,rgba(8,12,22,0.75) 100%);
+  box-shadow:0 12px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.intake-native-slot{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.intake-tap-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(268px,1fr));
+  gap:10px;
+  margin-top:8px;
+}
+.intake-tap-btn.leak-tile{
+  width:100%;
+  flex-direction:row;
+  align-items:flex-start;
+  gap:14px;
+  text-align:left;
+  font:inherit;
+}
+.intake-tap-btn.leak-tile .leak-name{flex:0 0 34%;max-width:42%;margin-bottom:0}
+.intake-tap-btn.leak-tile .leak-desc{flex:1;font-size:0.82rem}
+.intake-stack-other-wrap{display:none;margin-top:12px}
+.intake-stack-other-wrap.show{display:block}
 .stat-lbl{font-size:0.72rem;color:var(--text3);margin-top:4px}
 #toast{
   position:fixed;
@@ -908,31 +973,6 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
   grid-column:1/-1;
 }
 .intake-strategic-h2:first-child{margin-top:0}
-.intake-check-grid{display:grid;gap:10px;margin-top:6px}
-.intake-check-grid label{
-  display:flex;
-  gap:14px;
-  align-items:flex-start;
-  cursor:pointer;
-  font-size:0.82rem;
-  color:var(--text2);
-  line-height:1.45;
-  padding:14px 16px;
-  border-radius:var(--radius-md);
-  border:1px solid rgba(255,255,255,0.1);
-  background:rgba(8,10,18,0.55);
-  transition:border-color 0.2s,background 0.2s;
-}
-.intake-check-grid label:hover{border-color:rgba(245,158,11,0.25)}
-.intake-check-grid input[type=checkbox],.intake-check-grid input[type=radio]{width:18px;height:18px;margin-top:4px;flex-shrink:0;accent-color:var(--amber)}
-.intake-check-grid .intake-line-title{
-  flex:0 0 34%;
-  max-width:42%;
-  font-weight:800;
-  color:var(--white);
-  line-height:1.35;
-}
-.intake-check-grid .intake-line-desc{flex:1;color:var(--text2);font-weight:600;font-size:0.82rem;line-height:1.45}
 .intake-friction-hint{
   font-size:0.82rem;
   line-height:1.55;
@@ -1131,7 +1171,7 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
       <a href="#" class="active" data-section="home">Home</a>
       <a href="#" data-section="wealth">Wealth / Pricing</a>
       <a href="#" data-section="intake">Intake</a>
-      <a href="#" data-section="vault" title="Ledger, deal memo stubs, Rolodex & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
+      <a href="#" class="vault-link" data-section="vault" title="Ledger, deal memo stubs, Rolodex & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
       <a href="#" data-section="support">Support</a>
     </nav>
     <div class="header-actions">
@@ -1354,6 +1394,8 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
             <div id="calc-results" class="calc-out"></div>
             <div class="sec-head">Monthly snapshot (current book)</div>
             <div class="stats-grid" id="calc-stats"></div>
+            <div class="sec-head" style="margin-top:1.25rem">Annualized illustration (MRR × 12)</div>
+            <div id="yearly-snapshot" class="yearly-snapshot-grid"></div>
           </div>
           <div class="calc-results-right">
             <div class="sec-head">Whale comparison</div>
@@ -1393,6 +1435,12 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
     <div id="leg-out" class="calc-out" style="margin-top:12px"></div>
   </div>
 
+  <div class="card marketplace-card">
+    <div class="card-head"><h2 class="card-title">Client marketplace (in development)</h2></div>
+    <p style="color:var(--text2);font-size:0.9rem;line-height:1.65">We are building a <strong>client-facing marketplace</strong> inside the product so new tools and features can be <strong>surfaced and upsold automatically</strong> to your accounts — deeper adoption without you running a manual resale loop for every add-on. When this is live, qualifying marketplace items are expected to follow published partner economics (MRR share, holds, and churn rules per Agreement / Bible). Use this in conversations as a <strong>roadmap signal</strong>: clients get a structured upgrade path; your book can compound as they turn capabilities on.</p>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:12px;line-height:1.5">Do not promise a live date or specific SKUs until fulfillment publishes them — keep language directional unless a feature is already in the client contract.</p>
+  </div>
+
   <div class="card">
     <div class="card-head"><h2 class="card-title">Commission rules — non-negotiable</h2></div>
     <ul style="list-style:none;color:var(--text2);line-height:1.95;font-size:0.88rem">
@@ -1418,7 +1466,27 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
   <div class="card" style="border-color:rgba(245,158,11,0.35)">
     <div class="card-head"><h2 class="card-title">Lead submission · strategic gates</h2></div>
     <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Qualified vertical. Modular labels. Edge cases → optional notes only.</p>
-    <form id="intake-handoff-form" action="javascript:void(0)">
+    <form id="intake-handoff-form" action="javascript:void(0)" style="position:relative">
+    <div class="intake-native-slot" aria-hidden="true">
+      <input type="checkbox" id="intake-gap-noterelay" value="noterelay">
+      <input type="checkbox" id="intake-gap-closedoc" value="closedoc">
+      <input type="checkbox" id="intake-gap-photosig" value="photosig">
+      <input type="checkbox" id="intake-fin-hv">
+      <input type="checkbox" id="intake-fin-lv">
+      <input type="checkbox" id="intake-fin-proj">
+      <input type="checkbox" id="intake-fin-rec">
+      <input type="checkbox" id="intake-guard-code">
+      <input type="checkbox" id="intake-guard-hw">
+      <input type="checkbox" id="intake-guard-migrate">
+      <input type="checkbox" id="intake-guard-terms">
+      <input type="radio" name="intake-crm" value="none" required>
+      <input type="radio" name="intake-crm" value="legacy">
+      <input type="radio" name="intake-crm" value="modern">
+      <input type="radio" name="intake-literacy" value="high" required>
+      <input type="radio" name="intake-literacy" value="low">
+      <input type="radio" name="intake-internet" value="always" required>
+      <input type="radio" name="intake-internet" value="intermittent">
+    </div>
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Prospect company</label><input type="text" id="intake-co" class="form-input" required placeholder="Legal entity name"></div>
       <div class="form-group"><label class="form-label">Primary contact</label><input type="text" id="intake-name" class="form-input" placeholder="Name + title"></div>
@@ -1459,11 +1527,11 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
 
       <h3 class="intake-strategic-h2">2 · Operational diagnostic (gap matrix)</h3>
       <div class="form-group" style="grid-column:1/-1">
-        <span class="form-label">Documented friction points identified</span>
-        <div class="intake-check-grid">
-          <label><input type="checkbox" id="intake-gap-noterelay" value="noterelay"><span class="intake-line-title">Post-visit summaries</span><span class="intake-line-desc">Missing client-facing summaries after visits (NoteRelay-style gap).</span></label>
-          <label><input type="checkbox" id="intake-gap-closedoc" value="closedoc"><span class="intake-line-title">Branded closeouts</span><span class="intake-line-desc">No standardized branded closeout PDFs (CloseDoc-style gap).</span></label>
-          <label><input type="checkbox" id="intake-gap-photosig" value="photosig"><span class="intake-line-title">Photo / sign-off</span><span class="intake-line-desc">Photo, signature capture, or liability documentation gaps.</span></label>
+        <span class="form-label">Documented friction points identified <span style="font-weight:600;color:var(--text3)">· tap to flag</span></span>
+        <div class="intake-tap-grid" role="group" aria-label="Gap matrix friction">
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-noterelay" aria-pressed="false"><span class="leak-name">Post-visit summaries</span><span class="leak-desc">Missing client-facing summaries after visits (NoteRelay-style gap).</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-closedoc" aria-pressed="false"><span class="leak-name">Branded closeouts</span><span class="leak-desc">No standardized branded closeout PDFs (CloseDoc-style gap).</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-photosig" aria-pressed="false"><span class="leak-name">Photo / sign-off</span><span class="leak-desc">Photo, signature capture, or liability documentation gaps.</span></button>
         </div>
       </div>
 
@@ -1489,11 +1557,11 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
 
       <h3 class="intake-strategic-h2">3.5 · Financial friction (revenue profiling)</h3>
       <div class="form-group" style="grid-column:1/-1">
-        <div class="intake-check-grid">
-          <label><input type="checkbox" id="intake-fin-hv"><span class="intake-line-title">High volume / low margin</span><span class="intake-line-desc">Automation-first profile; tight throughput and margin pressure.</span></label>
-          <label><input type="checkbox" id="intake-fin-lv"><span class="intake-line-title">Low volume / high ticket</span><span class="intake-line-desc">White-glove branding and narrative matter first.</span></label>
-          <label><input type="checkbox" id="intake-fin-proj"><span class="intake-line-title">Project-based</span><span class="intake-line-desc">Strict timeline gates and milestone documentation.</span></label>
-          <label><input type="checkbox" id="intake-fin-rec"><span class="intake-line-title">Recurring / retainer</span><span class="intake-line-desc">Subscription continuity and churn-aware workflows.</span></label>
+        <div class="intake-tap-grid" role="group" aria-label="Financial profile">
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-fin-hv" aria-pressed="false"><span class="leak-name">High volume / low margin</span><span class="leak-desc">Automation-first profile; tight throughput and margin pressure.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-fin-lv" aria-pressed="false"><span class="leak-name">Low volume / high ticket</span><span class="leak-desc">White-glove branding and narrative matter first.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-fin-proj" aria-pressed="false"><span class="leak-name">Project-based</span><span class="leak-desc">Strict timeline gates and milestone documentation.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-fin-rec" aria-pressed="false"><span class="leak-name">Recurring / retainer</span><span class="leak-desc">Subscription continuity and churn-aware workflows.</span></button>
         </div>
       </div>
 
@@ -1502,9 +1570,17 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
         <label class="form-label" for="intake-tech-count">Tech count (field)</label>
         <select id="intake-tech-count" class="form-input" required>
           <option value="">Select range…</option>
-          <option value="1-5">1–5 technicians</option>
-          <option value="6-10">6–10 technicians</option>
-          <option value="11+">11+ technicians</option>
+          <option value="1">1 technician</option>
+          <option value="2-3">2–3 technicians</option>
+          <option value="4-5">4–5 technicians</option>
+          <option value="6-8">6–8 technicians</option>
+          <option value="9-12">9–12 technicians</option>
+          <option value="13-20">13–20 technicians</option>
+          <option value="21-35">21–35 technicians</option>
+          <option value="36-60">36–60 technicians</option>
+          <option value="61-100">61–100 technicians</option>
+          <option value="101+">101+ technicians</option>
+          <option value="unknown">Unknown / varies by season</option>
         </select>
       </div>
       <div class="form-group">
@@ -1522,47 +1598,41 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
           <option value="other-stack">Other / mixed stack</option>
         </select>
         <p id="intake-friction-hint" class="intake-friction-hint" aria-live="polite">Pick a platform for friction preview.</p>
-      </div>
-      <div class="form-group" style="grid-column:1/-1">
-        <span class="form-label">Current CRM / ERP connectivity</span>
-        <div class="intake-check-grid">
-          <label><input type="radio" name="intake-crm" value="none" required><span class="intake-line-title">No system</span><span class="intake-line-desc">Paper / Excel / fragmented files.</span></label>
-          <label><input type="radio" name="intake-crm" value="legacy"><span class="intake-line-title">Legacy desktop</span><span class="intake-line-desc">Local install; limited integrations.</span></label>
-          <label><input type="radio" name="intake-crm" value="modern"><span class="intake-line-title">Modern cloud SaaS</span><span class="intake-line-desc">API-capable stack.</span></label>
+        <div id="intake-stack-other-wrap" class="intake-stack-other-wrap">
+          <label class="form-label" for="intake-stack-other">List platforms or stack (other / mixed)</label>
+          <textarea id="intake-stack-other" class="form-input form-textarea" style="min-height:72px" placeholder="e.g. QuickBooks + custom internal tool + Slack for dispatch"></textarea>
         </div>
       </div>
       <div class="form-group" style="grid-column:1/-1">
-        <span class="form-label">Field staff technical literacy</span>
-        <div class="intake-check-grid">
-          <label><input type="radio" name="intake-literacy" value="high" required><span class="intake-line-title">High literacy</span><span class="intake-line-desc">Digital-native field staff.</span></label>
-          <label><input type="radio" name="intake-literacy" value="low"><span class="intake-line-title">Low literacy</span><span class="intake-line-desc">Needs one-button, guided UI.</span></label>
+        <span class="form-label">Current CRM / ERP connectivity <span style="font-weight:600;color:var(--text3)">· tap one</span></span>
+        <div class="intake-tap-grid" role="radiogroup" aria-label="CRM connectivity">
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-crm" data-intake-radio-value="none" aria-pressed="false"><span class="leak-name">No system</span><span class="leak-desc">Paper / Excel / fragmented files.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-crm" data-intake-radio-value="legacy" aria-pressed="false"><span class="leak-name">Legacy desktop</span><span class="leak-desc">Local install; limited integrations.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-crm" data-intake-radio-value="modern" aria-pressed="false"><span class="leak-name">Modern cloud SaaS</span><span class="leak-desc">API-capable stack.</span></button>
         </div>
       </div>
       <div class="form-group" style="grid-column:1/-1">
-        <span class="form-label">Internet at site</span>
-        <div class="intake-check-grid">
-          <label><input type="radio" name="intake-internet" value="always" required><span class="intake-line-title">Always on</span><span class="intake-line-desc">Reliable LTE / 5G at site.</span></label>
-          <label><input type="radio" name="intake-internet" value="intermittent"><span class="intake-line-title">Intermittent</span><span class="intake-line-desc">Offline-capable workflows required.</span></label>
+        <span class="form-label">Field staff technical literacy <span style="font-weight:600;color:var(--text3)">· tap one</span></span>
+        <div class="intake-tap-grid" role="radiogroup" aria-label="Field literacy">
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-literacy" data-intake-radio-value="high" aria-pressed="false"><span class="leak-name">High literacy</span><span class="leak-desc">Digital-native field staff.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-literacy" data-intake-radio-value="low" aria-pressed="false"><span class="leak-name">Low literacy</span><span class="leak-desc">Needs one-button, guided UI.</span></button>
+        </div>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <span class="form-label">Internet at site <span style="font-weight:600;color:var(--text3)">· tap one</span></span>
+        <div class="intake-tap-grid" role="radiogroup" aria-label="Site internet">
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-internet" data-intake-radio-value="always" aria-pressed="false"><span class="leak-name">Always on</span><span class="leak-desc">Reliable LTE / 5G at site.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-internet" data-intake-radio-value="intermittent" aria-pressed="false"><span class="leak-name">Intermittent</span><span class="leak-desc">Offline-capable workflows required.</span></button>
         </div>
       </div>
 
       <h3 class="intake-strategic-h2">5 · Fulfillment guardrails (sovereign attestation)</h3>
       <div class="form-group" style="grid-column:1/-1">
-        <div class="intake-check-grid">
-          <label><input type="checkbox" id="intake-guard-code"><span class="intake-line-title">No custom code promised</span><span class="intake-line-desc">No bespoke features sold outside published scope.</span></label>
-          <label><input type="checkbox" id="intake-guard-hw"><span class="intake-line-title">Hardware ready</span><span class="intake-line-desc">Third-party devices (e.g. iPads) in place.</span></label>
-          <label><input type="checkbox" id="intake-guard-migrate"><span class="intake-line-title">Migration waived</span><span class="intake-line-desc">Fresh start vs messy historical export.</span></label>
-          <label><input type="checkbox" id="intake-guard-terms"><span class="intake-line-title">Standard terms</span><span class="intake-line-desc">V11.3 Agreement in place with client.</span></label>
-        </div>
-      </div>
-
-      <h3 class="intake-strategic-h2">6 · Implementation velocity (triage)</h3>
-      <div class="form-group" style="grid-column:1/-1">
-        <span class="form-label">Pick one</span>
-        <div class="intake-check-grid">
-          <label><input type="radio" name="intake-velocity" value="green" required><span class="intake-line-title">Green light</span><span class="intake-line-desc">Ready to deploy now.</span></label>
-          <label><input type="radio" name="intake-velocity" value="amber"><span class="intake-line-title">Amber light</span><span class="intake-line-desc">Internal stakeholder alignment still required.</span></label>
-          <label><input type="radio" name="intake-velocity" value="red"><span class="intake-line-title">Red light</span><span class="intake-line-desc">Contract or legal pending on client side.</span></label>
+        <div class="intake-tap-grid" role="group" aria-label="Fulfillment guardrails">
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-guard-code" aria-pressed="false"><span class="leak-name">No custom code promised</span><span class="leak-desc">No bespoke features sold outside published scope.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-guard-hw" aria-pressed="false"><span class="leak-name">Hardware ready</span><span class="leak-desc">Third-party devices (e.g. iPads) in place.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-guard-migrate" aria-pressed="false"><span class="leak-name">Migration waived</span><span class="leak-desc">Fresh start vs messy historical export.</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-guard-terms" aria-pressed="false"><span class="leak-name">Standard terms</span><span class="leak-desc">V11.3 Agreement in place with client.</span></button>
         </div>
       </div>
 
@@ -1783,6 +1853,21 @@ const LS_LEDGER = 'pp_ledger_v1';
 const LS_BRIEF = 'pp_logic_briefs';
 const LS_CLIENT_BOOK = 'pp_client_book_mock';
 const LS_LEAK_FRICTION = 'pp_leak_friction_v1';
+const LS_INTAKE_DRAFT = 'pp_intake_draft_v2';
+const INTAKE_CB_IDS = [
+  'intake-gap-noterelay',
+  'intake-gap-closedoc',
+  'intake-gap-photosig',
+  'intake-fin-hv',
+  'intake-fin-lv',
+  'intake-fin-proj',
+  'intake-fin-rec',
+  'intake-guard-code',
+  'intake-guard-hw',
+  'intake-guard-migrate',
+  'intake-guard-terms'
+];
+const INTAKE_RADIO_NAMES = ['intake-crm', 'intake-literacy', 'intake-internet'];
 
 const LEAK_ITEMS = [
   { key: 'leadDecay', name: 'Lead Decay', desc: 'Incoming inquiries are not responded to within 15 minutes.' },
@@ -1827,6 +1912,131 @@ function updateIntakeFrictionHint() {
   out.textContent = v
     ? INTAKE_FRICTION_INDEX[v] || 'Fulfillment scores friction on first call from your selection.'
     : 'Pick a platform to preview fulfillment friction themes for handoff.';
+  updateIntakeStackOtherWrap();
+}
+
+function updateIntakeStackOtherWrap() {
+  document.getElementById('intake-stack-other-wrap')?.classList.toggle('show', document.getElementById('intake-stack')?.value === 'other-stack');
+}
+
+function intakeRefreshTapVisuals() {
+  document.querySelectorAll('[data-intake-toggle]').forEach((btn) => {
+    const el = document.getElementById(btn.dataset.intakeToggle);
+    const on = !!(el && el.checked);
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-intake-radio]').forEach((btn) => {
+    const name = btn.dataset.intakeRadio;
+    const val = btn.dataset.intakeRadioValue;
+    const r = document.querySelector(`input[name="${name}"][value="${val}"]`);
+    const on = !!(r && r.checked);
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function saveIntakeDraft() {
+  try {
+    const d = {
+      co: document.getElementById('intake-co')?.value ?? '',
+      name: document.getElementById('intake-name')?.value ?? '',
+      em: document.getElementById('intake-em')?.value ?? '',
+      tierIdx: document.getElementById('intake-tier')?.selectedIndex ?? 0,
+      vertical: document.getElementById('intake-vertical')?.value ?? '',
+      role: document.getElementById('intake-role')?.value ?? '',
+      docTitle: document.getElementById('intake-doc-title')?.value ?? '',
+      techCount: document.getElementById('intake-tech-count')?.value ?? '',
+      stack: document.getElementById('intake-stack')?.value ?? '',
+      stackOther: document.getElementById('intake-stack-other')?.value ?? '',
+      notes: document.getElementById('intake-notes')?.value ?? '',
+      leak: loadLeakState(),
+      checkboxes: {},
+      radios: {}
+    };
+    INTAKE_CB_IDS.forEach((id) => {
+      d.checkboxes[id] = !!document.getElementById(id)?.checked;
+    });
+    INTAKE_RADIO_NAMES.forEach((n) => {
+      d.radios[n] = document.querySelector(`input[name="${n}"]:checked`)?.value ?? '';
+    });
+    localStorage.setItem(LS_INTAKE_DRAFT, JSON.stringify(d));
+  } catch (_) {}
+}
+
+function loadIntakeDraft() {
+  try {
+    const raw = localStorage.getItem(LS_INTAKE_DRAFT);
+    if (!raw) {
+      intakeRefreshTapVisuals();
+      return;
+    }
+    const d = JSON.parse(raw);
+    if (d.leak && typeof d.leak === 'object') saveLeakState(d.leak);
+    const setv = (id, v) => {
+      const el = document.getElementById(id);
+      if (el && v !== undefined && v !== null) el.value = String(v);
+    };
+    if (d.co !== undefined) setv('intake-co', d.co);
+    if (d.name !== undefined) setv('intake-name', d.name);
+    if (d.em !== undefined) setv('intake-em', d.em);
+    const tier = document.getElementById('intake-tier');
+    if (tier && typeof d.tierIdx === 'number' && tier.options.length) {
+      tier.selectedIndex = Math.min(Math.max(0, d.tierIdx), tier.options.length - 1);
+    }
+    if (d.vertical !== undefined) setv('intake-vertical', d.vertical);
+    if (d.role !== undefined) setv('intake-role', d.role);
+    if (d.docTitle !== undefined) setv('intake-doc-title', d.docTitle);
+    if (d.techCount !== undefined) setv('intake-tech-count', d.techCount);
+    if (d.stack !== undefined) setv('intake-stack', d.stack);
+    if (d.stackOther !== undefined) setv('intake-stack-other', d.stackOther);
+    if (d.notes !== undefined) setv('intake-notes', d.notes);
+    if (d.checkboxes) {
+      INTAKE_CB_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && d.checkboxes[id] != null) el.checked = d.checkboxes[id];
+      });
+    }
+    if (d.radios) {
+      INTAKE_RADIO_NAMES.forEach((n) => {
+        const v = d.radios[n];
+        if (v) {
+          const r = document.querySelector(`input[name="${n}"][value="${v}"]`);
+          if (r) r.checked = true;
+        }
+      });
+    }
+    intakeRefreshTapVisuals();
+    updateIntakeStackOtherWrap();
+    onIntakeVerticalChange();
+  } catch (_) {
+    intakeRefreshTapVisuals();
+  }
+}
+
+function initIntakeTapHandlers() {
+  document.querySelectorAll('[data-intake-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.intakeToggle;
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.checked = !el.checked;
+      intakeRefreshTapVisuals();
+      saveIntakeDraft();
+    });
+  });
+  document.querySelectorAll('[data-intake-radio]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.intakeRadio;
+      const val = btn.dataset.intakeRadioValue;
+      const r = document.querySelector(`input[name="${name}"][value="${val}"]`);
+      if (r) {
+        r.checked = true;
+        intakeRefreshTapVisuals();
+        saveIntakeDraft();
+      }
+    });
+  });
 }
 
 function onIntakeVerticalChange() {
@@ -1921,15 +2131,16 @@ function submitIntake(ev) {
         competitorFrictionIndexNote: stackKey ? INTAKE_FRICTION_INDEX[stackKey] || '' : '',
         crmConnectivity: document.querySelector('input[name=intake-crm]:checked')?.value,
         fieldLiteracy: document.querySelector('input[name=intake-literacy]:checked')?.value,
-        internetAccessibility: document.querySelector('input[name=intake-internet]:checked')?.value
+        internetAccessibility: document.querySelector('input[name=intake-internet]:checked')?.value,
+        otherStackNote:
+          stackKey === 'other-stack' ? document.getElementById('intake-stack-other')?.value.trim() || '' : ''
       },
       fulfillmentGuardrails: {
         noCustomCodePromised: !!document.getElementById('intake-guard-code')?.checked,
         thirdPartyHardwareReady: !!document.getElementById('intake-guard-hw')?.checked,
         dataMigrationWaived: !!document.getElementById('intake-guard-migrate')?.checked,
         standardTermsSigned: !!document.getElementById('intake-guard-terms')?.checked
-      },
-      implementationVelocity: document.querySelector('input[name=intake-velocity]:checked')?.value
+      }
     },
     stagingStorage: 'local',
     attestedAt: iso
@@ -2222,6 +2433,7 @@ function toggleLeak(key) {
   o[key] = !o[key];
   saveLeakState(o);
   renderLeakFrictionGrid();
+  saveIntakeDraft();
 }
 
 function renderLeakFrictionGrid() {
@@ -2539,6 +2751,29 @@ function runCalc() {
       deltaEl.textContent = 'Roughly the same estimated MRR share on these inputs — change billed MRR or the standard entity count to see separation.';
     }
   }
+
+  const yNet = netStd * 12;
+  const yShareStd = shareStd * 12;
+  const yShareWhale = shareWhale * 12;
+  const yDelta = yShareWhale - yShareStd;
+  const ySnap = document.getElementById('yearly-snapshot');
+  if (ySnap) {
+    ySnap.innerHTML =
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · client net billed / yr</div><div class="ys-val">$' +
+      Math.round(yNet).toLocaleString() +
+      '</div></div>' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · your MRR share / yr</div><div class="ys-val">$' +
+      Math.round(yShareStd).toLocaleString() +
+      '</div></div>' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">Whale · your MRR share / yr</div><div class="ys-val">$' +
+      Math.round(yShareWhale).toLocaleString() +
+      '</div></div>' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">Share delta (whale − std) / yr</div><div class="ys-val">' +
+      (yDelta >= 0 ? '+' : '') +
+      '$' +
+      Math.round(yDelta).toLocaleString() +
+      '</div></div>';
+  }
 }
 
 function unlockDemo() {
@@ -2661,8 +2896,15 @@ document.addEventListener('DOMContentLoaded', () => {
   dfInitPulseBadge();
   loadLedger();
   loadBrief();
+  initIntakeTapHandlers();
   document.getElementById('intake-handoff-form')?.addEventListener('submit', submitIntake);
-  document.getElementById('intake-stack')?.addEventListener('change', updateIntakeFrictionHint);
+  document.getElementById('intake-handoff-form')?.addEventListener('input', saveIntakeDraft);
+  document.getElementById('intake-handoff-form')?.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'intake-stack') updateIntakeFrictionHint();
+    else updateIntakeStackOtherWrap();
+    saveIntakeDraft();
+  });
+  loadIntakeDraft();
   updateIntakeFrictionHint();
   onIntakeVerticalChange();
   runScaleTracker();
