@@ -229,6 +229,7 @@ Document every new variable here with **server** vs **public** scope. Platform a
 | `LOG_LEVEL` | **server** | Pino log level (`info`, `debug`, …) |
 | `PLATFORM_PUBLIC_ORIGIN` | **server** | Canonical public origin (e.g. `https://app.example.com`); merged into CORS allowlist when set |
 | `PLATFORM_CORS_ORIGIN` | **server** | Optional comma-separated extra origins for credentialed browser clients |
+| `PLATFORM_PREPEND_API_PREFIX` | **server** | Optional; set to **`1`** or **`true`** when the reverse proxy forwards requests **without** the `/api` path segment (Fastify rewrites the URL to add `/api` before routing). See `platform/.env.example`. |
 | `PLATFORM_BOOTSTRAP_EMAIL` / `PLATFORM_BOOTSTRAP_PASSWORD` | **server** | Optional; `npm run db:seed` creates/updates that user |
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | **server** | Optional integrations; never expose to clients |
 | `EXAMPLE_VENDOR_API_KEY` | **server** | Placeholder pattern for future vendors (see `thirdPartySecrets()` in code) |
@@ -249,7 +250,7 @@ The **Node/Fastify** platform stores all **`platform/src/db/migrations/`** table
 
 | Variable | Scope | Description |
 |----------|-------|-------------|
-| `VITE_PLATFORM_API_URL` | **public** (bundled) | Absolute origin of the platform API (scheme + host + optional port), **no** trailing slash and **no** `/api` suffix. Empty string means same-origin (local dev: prefer a dev-server **proxy** so `Set-Cookie` stays first-party). |
+| `VITE_PLATFORM_API_URL` | **public** (bundled) | Absolute origin of the platform **Node** host (scheme + host + optional port), **no** trailing slash and **no** `/api` suffix (paths are built as `/api/v1/...` on that host). Omit for **production** on DigitalOcean when the static site and API share one app origin — NoteRelay then uses `window.location.origin + "/api"`. Local dev: leave unset and use the Vite **`/api` proxy** (`apps/noterelay/vite.config.js`). |
 
 *Add rows as products need non-secret public config only.*
 
@@ -527,3 +528,4 @@ Mutations emit audit events: `note.created`, `note.updated`, `note.deleted`. Bul
 | v0.4.8 | 2026-03-30 | **`Tenant` / `tenantSchema`**, **`users.slug`** & **`tenants.slug`** (migration `005_user_tenant_slug.sql`); `/auth/me` + `/tenants` expose slug + membership role; `isAdmin` uses strict `role === 'admin' \| 'owner'`; `AuditService` documents `organization_id` → `tenants.id`. |
 | v0.4.9 | 2026-03-30 | **Render:** root `render.yaml` (`rootDir: platform`); listen **`PORT` / `PLATFORM_PORT` / 3000**, host **`0.0.0.0`**; **`GET /health`**; optional **`SUPABASE_KEY`** in env + §6; rate-limit bypass for **`/health`**. |
 | v0.4.10 | 2026-03-30 | Notes: alias routes **`/api/notes`** (same as **`/api/v1/notes`**) for production clients / health checks expecting the shorter path. |
+| v0.4.11 | 2026-03-28 | **DigitalOcean App Platform:** §6 **`PLATFORM_PREPEND_API_PREFIX`** (Fastify URL rewrite when ingress strips **`/api`**); §6 **`VITE_PLATFORM_API_URL`** / same-origin NoteRelay behavior; **`platform/.env.example`** CORS sample for **`*.ondigitalocean.app`**. |

@@ -16,6 +16,11 @@ const envSchema = z.object({
   PLATFORM_CORS_ORIGIN: z.string().optional(),
   /** Canonical public origin; if set, appended to the CORS allowlist (see §6 CONTRACTS). */
   PLATFORM_PUBLIC_ORIGIN: z.string().optional(),
+  /**
+   * When `1` or `true`: rewrite incoming URLs to prefix `/api` when the path does not already start with `/api`.
+   * Use on DigitalOcean (or similar) when the ingress forwards to the container **without** the public `/api` segment.
+   */
+  PLATFORM_PREPEND_API_PREFIX: z.string().optional(),
   PLATFORM_BOOTSTRAP_EMAIL: z.string().email().optional(),
   PLATFORM_BOOTSTRAP_PASSWORD: z.string().min(8).optional(),
   /** Server-only; used by FrameLogic Pro bid analysis proxy. */

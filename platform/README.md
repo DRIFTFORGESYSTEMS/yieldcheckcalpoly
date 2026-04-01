@@ -22,6 +22,7 @@ Shared API, auth, database, multi-tenant rules live here.
 4. **Env:** `NODE_ENV=production`, strong `SESSION_SECRET` from a secret manager, real `DATABASE_URL`
 5. **Browser apps:** set `PLATFORM_CORS_ORIGIN` and/or `PLATFORM_PUBLIC_ORIGIN` to exact `https://` origins (comma-separated). See `docs/CONTRACTS.md` §6.
 6. **TLS:** terminate HTTPS at your load balancer or reverse proxy; cookies use `secure` in production.
+7. **DigitalOcean App Platform (path prefix):** if the Web Service receives URLs **without** the public `/api` segment (ingress strips it), set **`PLATFORM_PREPEND_API_PREFIX=1`** on the service. If the full path `/api/v1/...` reaches the process, leave it unset.
 
 ### Container
 
@@ -38,6 +39,6 @@ Run with env vars injected at runtime (`DATABASE_URL`, `SESSION_SECRET`, optiona
 ### What you must do outside this repo
 
 - Choose **hosted Postgres** (backups, restore drill).
-- **Host** the API (VM, Fly, Railway, k8s, etc.) and **each app**; set **`VITE_PLATFORM_API_URL`** (or equivalent) on app builds to the **public platform origin** (no `/api` suffix).
+- **Host** the API (VM, Fly, Railway, DigitalOcean, k8s, etc.) and **each app**. For **separate** static origins, set **`VITE_PLATFORM_API_URL`** on app builds to the **platform host origin** (no `/api` suffix). When the app and API share one **DigitalOcean** app URL, omit **`VITE_PLATFORM_API_URL`** — NoteRelay uses **`window.location.origin + "/api"`**.
 - **Monitoring** on `GET /api/v1/health/ready`.
 - **LLM keys:** move **Groq / Anthropic** calls behind platform routes before B2B prod (apps today may still use `VITE_*` for dev — see `docs/PLATFORM_GO_LIVE_CHECKLIST.csv`).

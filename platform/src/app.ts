@@ -2,7 +2,7 @@ import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import session from "@fastify/session";
 import cors from "@fastify/cors";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { ulid } from "ulid";
 import type { Pool } from "pg";
 import type { Env } from "./config.js";
@@ -14,8 +14,25 @@ import { registerExportRoutes } from "./routes/export.js";
 import { registerNotesRoutes } from "./routes/notes.js";
 import { registerTenantRoutes } from "./routes/tenants.js";
 
+function prependApiRewriteUrl(req: { url?: string | null }): string {
+  const raw = req.url ?? "/";
+  const qIndex = raw.indexOf("?");
+  const pathPart = qIndex >= 0 ? raw.slice(0, qIndex) : raw;
+  const query = qIndex >= 0 ? raw.slice(qIndex) : "";
+  const path = pathPart.length > 0 ? pathPart : "/";
+  if (path === "/api" || path.startsWith("/api/")) {
+    return raw;
+  }
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `/api${normalized}${query}`;
+}
+
 export async function buildApp(env: Env, pool: Pool): Promise<FastifyInstance> {
-  const app = Fastify({
+  const prependApi =
+    env.PLATFORM_PREPEND_API_PREFIX === "1" ||
+    env.PLATFORM_PREPEND_API_PREFIX === "true";
+
+  const serverOpts: FastifyServerOptions = {
     logger: {
       level: env.LOG_LEVEL === "silent" ? "silent" : env.LOG_LEVEL,
     },
@@ -29,7 +46,12 @@ export async function buildApp(env: Env, pool: Pool): Promise<FastifyInstance> {
     },
     requestIdHeader: "x-request-id",
     disableRequestLogging: true,
-  });
+  };
+  if (prependApi) {
+    serverOpts.rewriteUrl = prependApiRewriteUrl;
+  }
+
+  const app = Fastify(serverOpts);
 
   app.decorate("pg", pool);
 
