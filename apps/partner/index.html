@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Command Center — DRIFTFORGE</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0:#080A0F; --bg1:#0D1017; --bg2:#111520; --bg3:#161B2C;
+  --glass:rgba(255,255,255,0.03); --glass2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --amber:#F59E0B; --amber3:rgba(245,158,11,0.08); --amber4:rgba(245,158,11,0.05);
+  --teal:#00D4B4; --teal2:rgba(0,212,180,0.12);
+  --purple:#A855F7; --purple2:rgba(168,85,247,0.12); --purple3:rgba(168,85,247,0.2);
+  --red:#FF2D6B;
+  --text:#E8ECF8; --text2:#8B93B0; --text3:#4A5270; --white:#FFFFFF;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.6;min-height:100vh}
+body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-50%);width:min(900px,100vw);height:600px;background:radial-gradient(ellipse at center,rgba(245,158,11,0.07) 0%,rgba(168,85,247,0.05) 40%,transparent 70%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.008) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.008) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+header{position:sticky;top:0;z-index:200;background:rgba(8,10,15,0.98);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:8px 1rem;box-shadow:0 4px 24px rgba(0,0,0,0.35)}
+.header-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px 16px;column-gap:20px}
+@media(max-width:1100px){.header-inner{grid-template-columns:1fr;row-gap:10px}}
+.header-left{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;min-width:0}
+.header-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.traffic-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 12px;background:rgba(15,18,28,0.95);border:1px solid rgba(255,255,255,0.1);border-radius:10px;flex-shrink:0}
+.traffic-label{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);display:block;width:100%;margin:0 0 2px 0}
+@media(min-width:900px){.traffic-label{display:inline;width:auto;margin:0 6px 0 0}}
+.traffic-lights{display:inline-flex;align-items:center;gap:6px}
+.traffic-dot{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);font-family:'Rajdhani',sans-serif;font-size:0.7rem;font-weight:800;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;background:var(--bg2);color:var(--text3)}
+.traffic-dot:focus-visible{outline:2px solid rgba(245,158,11,0.75);outline-offset:3px}
+.traffic-dot:hover{transform:scale(1.06)}
+.traffic-dot.green{background:rgba(0,212,180,0.15);color:var(--teal);border-color:rgba(0,212,180,0.45)}
+.traffic-dot.yellow{background:rgba(245,158,11,0.15);color:var(--amber);border-color:rgba(245,158,11,0.45)}
+.traffic-dot.red{background:rgba(255,45,107,0.12);color:var(--red);border-color:rgba(255,45,107,0.45)}
+.traffic-dot.active.green{box-shadow:0 0 0 2px var(--teal),0 0 16px rgba(0,212,180,0.45);color:#fff;background:rgba(0,212,180,0.35)}
+.traffic-dot.active.yellow{box-shadow:0 0 0 2px var(--amber),0 0 16px rgba(245,158,11,0.4);color:#fff;background:rgba(245,158,11,0.35)}
+.traffic-dot.active.red{box-shadow:0 0 0 2px var(--red),0 0 16px rgba(255,45,107,0.35);color:#fff;background:rgba(255,45,107,0.3)}
+.traffic-caption{font-size:0.68rem;color:var(--text2);max-width:min(180px,28vw);line-height:1.3;font-weight:500;display:none}
+@media(min-width:960px){.traffic-caption{display:inline}}
+.header-nav{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:2px;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0}
+.header-nav::-webkit-scrollbar{display:none}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;justify-self:end}
+.btn-emergency{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 2px 12px rgba(220,38,38,0.35);transition:transform 0.15s,box-shadow 0.15s;white-space:nowrap}
+.btn-emergency:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(220,38,38,0.45);color:#fff}
+.btn-emergency::before{content:'🚨';font-size:0.9rem}
+.logo-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--amber),#FF6B1A);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:0.85rem;font-weight:700;color:#000;flex-shrink:0}
+.logo-text{font-family:'Rajdhani',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:0.06em;color:var(--white);text-transform:uppercase;white-space:nowrap}
+.logo-text span{color:var(--amber)}
+.header-nav a{font-family:'Rajdhani',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text2);padding:10px 8px 8px;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:0;cursor:pointer;transition:all 0.2s;white-space:nowrap;flex-shrink:0}
+.header-nav a:hover{color:var(--text)}
+.header-nav a.active:not(.vault-link){color:var(--amber);border-bottom-color:var(--amber)}
+.header-nav a.vault-link{
+  color:#e9d5ff;
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid rgba(168,85,247,0.4);
+  background:rgba(88,28,135,0.25);
+  margin:0 2px;
+}
+.header-nav a.vault-link:hover{color:#fff;background:rgba(107,33,168,0.45);border-color:rgba(192,132,252,0.55)}
+.header-nav a.vault-link.active{
+  color:#fff;
+  border-color:rgba(192,132,252,0.75);
+  border-bottom:3px solid var(--purple);
+  padding-bottom:5px;
+  background:linear-gradient(180deg,rgba(126,34,206,0.5),rgba(45,20,70,0.55));
+  box-shadow:0 0 20px rgba(168,85,247,0.2);
+}
+.partner-pill{display:flex;align-items:center;gap:7px;background:var(--amber3);border:1px solid rgba(245,158,11,0.25);border-radius:6px;padding:6px 12px;cursor:pointer}
+.partner-name{font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--amber);text-transform:uppercase}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.section{display:none}
+.section.active{display:block;animation:fadeUp 0.3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.pg-eyebrow{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.pg-title{font-family:'Rajdhani',sans-serif;font-size:2.1rem;font-weight:700;letter-spacing:0.03em;color:var(--white);margin-bottom:8px}
+.pg-sub{font-size:0.95rem;color:var(--text3);line-height:1.6;max-width:640px;margin-bottom:1.5rem}
+.card{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.25rem}
+.card-gold{border-color:rgba(245,158,11,0.2);background:var(--amber4)}
+.card-purple{border-color:rgba(168,85,247,0.35);background:linear-gradient(145deg,rgba(88,28,135,0.15),rgba(15,10,25,0.6))}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.card-title{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--white)}
+.card-title.purple{color:var(--purple)}
+.sec-head{font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--white);margin:1rem 0 0.75rem}
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{background:linear-gradient(180deg,var(--bg2),var(--bg1));font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.07em;text-transform:uppercase;color:var(--text2);padding:12px 14px;text-align:left;border-bottom:1px solid var(--border2)}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:0.9rem;color:var(--text);vertical-align:top;line-height:1.45}
+.data-table tr:hover td{background:rgba(245,158,11,0.05)}
+.data-table tbody tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+.pricing-shell{background:linear-gradient(145deg,rgba(245,158,11,0.08),rgba(45,107,255,0.04));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:1.25rem;margin-bottom:1rem;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04)}
+.pricing-shell .table-wrap{border-radius:12px;border-color:rgba(255,255,255,0.1);overflow:hidden}
+.pricing-shell .data-table th:first-child,.pricing-shell .data-table td:first-child{border-left:3px solid var(--amber);padding-left:16px}
+.pricing-shell .data-table tbody tr:first-child td{border-top:none}
+.pricing-notes{margin-top:1rem;padding:1rem 1.15rem;background:var(--bg1);border:1px solid rgba(0,212,180,0.22);border-radius:12px;font-size:0.88rem;color:var(--text2);line-height:1.65}
+.pricing-notes strong{color:var(--teal);font-weight:600}
+.pricing-tier-pill{display:inline-block;font-size:0.65rem;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);margin-bottom:4px}
+@media(max-width:1100px){.header-left{flex-wrap:wrap}.header-actions{justify-self:end}.traffic-wrap{max-width:100%}}
+.demo-cover-wrap{position:relative;border-radius:12px;min-height:80px}
+.demo-cover-wrap.locked .demo-blur{filter:blur(10px);user-select:none;pointer-events:none;opacity:0.35}
+.demo-cover-wrap.locked::after{content:'';position:absolute;inset:0;background:rgba(8,10,15,0.72);z-index:1;border-radius:12px}
+.demo-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:1.25rem;text-align:center}
+.demo-overlay h3{font-family:'Rajdhani',sans-serif;font-size:1rem;color:var(--white);letter-spacing:0.08em;text-transform:uppercase}
+.demo-cover-wrap:not(.locked) .demo-overlay{display:none}
+.btn-demo-unlock{display:inline-flex;padding:12px 22px;background:linear-gradient(135deg,var(--teal),#00B89A);color:#000;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:800;letter-spacing:0.08em;cursor:pointer;text-transform:uppercase}
+.home-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.home-tool{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;text-align:left;cursor:pointer;transition:border-color 0.2s,background 0.2s;font:inherit;color:inherit;width:100%}
+.home-tool:hover{border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06)}
+.home-tool-icon{font-size:1.5rem;line-height:1}
+.home-tool h3{font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;color:var(--white);letter-spacing:0.04em;text-transform:uppercase;margin:0}
+.home-tool p{font-size:0.82rem;color:var(--text3);line-height:1.45;margin:0}
+.vault-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.vault-tool{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:12px 14px;background:var(--bg1);border:1px solid rgba(168,85,247,0.35);border-radius:10px;color:var(--text);font-size:0.82rem;line-height:1.4;cursor:pointer;text-align:left;transition:background 0.2s,border-color 0.2s}
+.vault-tool:hover{background:rgba(168,85,247,0.12);border-color:rgba(192,132,252,0.5)}
+.vault-tool kbd{font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:var(--purple);text-transform:uppercase;letter-spacing:0.06em}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.15rem 1.25rem}
+.form-group{margin-bottom:0}
+.form-label{font-family:'Inter',sans-serif;font-size:0.72rem;font-weight:600;color:var(--text2);letter-spacing:0.02em;text-transform:none;display:block;margin-bottom:8px}
+.form-input{width:100%;background:var(--bg1);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;font-size:0.95rem;color:var(--text);outline:none}
+.form-input:focus{border-color:rgba(245,158,11,0.4)}
+.form-textarea{min-height:80px;resize:vertical}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;background:linear-gradient(135deg,var(--amber),#FF6B1A);color:#000;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.06em;cursor:pointer}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(245,158,11,0.35)}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#7C3AED);color:#fff}
+.btn-unlock{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;background:linear-gradient(135deg,var(--teal),#00B89A);color:#000;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 24px rgba(0,212,180,0.25)}
+.btn-unlock:hover{transform:translateY(-1px)}
+.pricing-lock{position:relative;border-radius:12px;overflow:hidden;min-height:120px}
+.pricing-lock.locked .pricing-blur{filter:blur(8px);user-select:none;pointer-events:none;opacity:0.45}
+.pricing-lock.locked::after{content:'';position:absolute;inset:0;background:rgba(8,10,15,0.65);z-index:1}
+.pricing-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:1.5rem;text-align:center}
+.pricing-lock:not(.locked) .pricing-overlay{display:none}
+.calc-out{background:var(--bg1);border:1px solid rgba(245,158,11,0.25);border-radius:12px;padding:1.15rem 1.35rem;font-family:'Inter',sans-serif;font-size:0.9rem;line-height:1.75;color:var(--text2);margin-top:1rem}
+.calc-out strong{color:var(--text);font-weight:600}
+.calc-big{font-size:1.35rem;color:var(--amber);font-weight:700}
+.vault-badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--purple);background:var(--purple2);border:1px solid var(--purple3);padding:6px 12px;border-radius:6px;margin-bottom:12px}
+.vault-shield{font-size:1.2rem}
+.rolo-row{display:grid;grid-template-columns:1fr 1fr 100px 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
+@media(max-width:768px){.rolo-row{grid-template-columns:1fr}}
+.rolo-list{margin-top:12px}
+.rolo-item{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--bg1);border:1px solid rgba(168,85,247,0.2);border-radius:8px;margin-bottom:8px;font-size:0.88rem}
+.rolo-item button{background:transparent;border:1px solid var(--border);color:var(--text3);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.75rem}
+.rolo-item button:hover{color:var(--red);border-color:rgba(255,45,107,0.4)}
+.res-link{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:var(--glass2);border:1px solid var(--border2);border-radius:6px;color:var(--text2);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;margin:4px 8px 4px 0;cursor:pointer;border:none}
+.res-link:hover{color:var(--amber);border-color:rgba(245,158,11,0.3)}
+.quote-box{background:rgba(0,212,180,0.06);border:1px solid rgba(0,212,180,0.2);border-radius:10px;padding:14px;font-size:0.88rem;color:var(--text2);line-height:1.65;margin:10px 0}
+.callout{display:flex;gap:12px;padding:14px;background:var(--amber4);border:1px solid rgba(245,158,11,0.2);border-radius:10px;margin:12px 0;font-size:0.88rem;color:var(--text2)}
+.callout.purple{background:rgba(88,28,135,0.2);border-color:rgba(168,85,247,0.3)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
+.stat-box{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.stat-val{font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700;color:var(--amber)}
+.stat-lbl{font-size:0.72rem;color:var(--text3);margin-top:4px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 22px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;z-index:9999;transition:transform 0.3s;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* --- Added modules (scoped; no collisions) --- */
+.df-pulse-badge{position:fixed;top:1rem;right:1.5rem;z-index:999;background:#0a0a0a;border:1px solid rgba(0,255,65,0.4);border-radius:10px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;color:#00FF41;text-transform:uppercase;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,0.55)}
+.df-pulse-dot{width:10px;height:10px;border-radius:50%;background:#00FF41;box-shadow:0 0 0 rgba(0,255,65,0.5);animation:df-pulseGlow 2s infinite}
+@keyframes df-pulseGlow{0%{box-shadow:0 0 0 0 rgba(0,255,65,0.55),0 0 18px rgba(0,255,65,0.18)}70%{box-shadow:0 0 0 10px rgba(0,255,65,0),0 0 28px rgba(0,255,65,0.08)}100%{box-shadow:0 0 0 0 rgba(0,255,65,0),0 0 18px rgba(0,255,65,0.14)}}
+
+.df-ticker{width:100%;background:rgba(0,255,65,0.08);border-top:1px solid rgba(0,255,65,0.2);border-bottom:1px solid rgba(0,255,65,0.2);overflow:hidden;border-radius:12px}
+.df-ticker-inner{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.df-live-pill{background:#00FF41;color:#000;font-family:'JetBrains Mono',monospace;font-size:0.6rem;font-weight:700;letter-spacing:0.1em;padding:2px 6px;border-radius:999px;text-transform:uppercase;flex-shrink:0}
+.df-marquee{position:relative;flex:1;overflow:hidden}
+.df-marquee-track{display:inline-block;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:#00FF41;animation:df-marquee 28s linear infinite}
+@keyframes df-marquee{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+
+.df-forecast-card{background:#111;border:1px solid rgba(0,255,65,0.25);border-radius:12px;padding:1.35rem 1.5rem}
+.df-forecast-title{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--white);margin:0 0 6px 0}
+.df-forecast-sub{color:var(--text3);font-size:0.9rem;line-height:1.55;margin:0 0 14px 0;max-width:760px}
+.df-trucks-big{font-family:'JetBrains Mono',monospace;font-size:1.6rem;letter-spacing:0.08em;color:#00FF41;text-shadow:0 0 14px rgba(0,255,65,0.22)}
+.df-dividend{font-family:'JetBrains Mono',monospace;font-size:2.15rem;letter-spacing:0.08em;color:#00FF41;text-shadow:0 0 18px rgba(0,255,65,0.28),0 0 32px rgba(0,255,65,0.12);margin-top:6px}
+.df-forecast-meta{font-family:'JetBrains Mono',monospace;color:rgba(0,255,65,0.85);font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;margin-top:4px}
+.df-forecast-foot{color:var(--text3);font-size:0.8rem;margin-top:6px}
+.df-forecast-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.df-forecast-grid{grid-template-columns:1fr}}
+.df-field label{display:block;font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(0,255,65,0.75);margin-bottom:8px}
+.df-select{width:100%;background:#0a0a0a;border:1px solid rgba(0,255,65,0.22);border-radius:10px;padding:12px 12px;font-size:0.95rem;color:var(--text);outline:none}
+.df-range input[type="range"]{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;background:linear-gradient(90deg,#00FF41 var(--df-fill,40%),rgba(0,255,65,0.12) 0);outline:none;border:1px solid rgba(0,255,65,0.18)}
+.df-range input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#00FF41;box-shadow:0 0 16px rgba(0,255,65,0.28);border:2px solid rgba(0,0,0,0.35);cursor:pointer}
+.df-range input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#00FF41;box-shadow:0 0 16px rgba(0,255,65,0.28);border:2px solid rgba(0,0,0,0.35);cursor:pointer}
+.df-toggle{display:flex;align-items:center;gap:10px}
+.df-switch{position:relative;width:44px;height:24px;flex-shrink:0}
+.df-switch input{opacity:0;width:0;height:0}
+.df-slider{position:absolute;inset:0;background:rgba(0,255,65,0.12);border:1px solid rgba(0,255,65,0.22);border-radius:999px;cursor:pointer;transition:background 0.2s,border-color 0.2s}
+.df-slider::before{content:'';position:absolute;height:18px;width:18px;left:3px;top:50%;transform:translateY(-50%);background:#0a0a0a;border:1px solid rgba(0,255,65,0.35);border-radius:50%;transition:transform 0.2s}
+.df-switch input:checked + .df-slider{background:rgba(0,255,65,0.22);border-color:rgba(0,255,65,0.35)}
+.df-switch input:checked + .df-slider::before{transform:translate(20px,-50%)}
+.df-toggle span{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(0,255,65,0.82)}
+
+.df-vault-preview{position:relative;background:#0d0d0d;border:1px solid rgba(0,255,65,0.15);border-radius:12px;padding:1.35rem 1.5rem;overflow:hidden}
+.df-vault-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:'JetBrains Mono',monospace;font-size:3rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(0,255,65,0.05);transform:rotate(-45deg);user-select:none}
+.df-vault-list{filter:blur(5px);opacity:0.75;margin-top:10px}
+.df-vault-list li{list-style:none;padding:10px 12px;border:1px solid rgba(0,255,65,0.12);border-radius:10px;margin-bottom:10px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.06em;color:rgba(0,255,65,0.9);background:rgba(0,255,65,0.04)}
+.df-vault-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.25rem;pointer-events:none}
+.df-vault-lock{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.df-vault-lock .df-lock-icon{font-size:2rem;color:#00FF41}
+.df-vault-lock .df-lock-text{font-family:'JetBrains Mono',monospace;color:#00FF41;letter-spacing:0.1em;text-transform:uppercase;font-size:0.72rem;line-height:1.6}
+
+.login-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:linear-gradient(160deg,#050508 0%,#0d1018 45%,#15101f 100%);overflow-y:auto}
+.login-gate[hidden]{display:none!important}
+.login-card{max-width:420px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:16px;padding:2rem;box-shadow:0 24px 80px rgba(0,0,0,0.55)}
+.login-card .logo-mark{margin:0 auto 1rem}
+.login-card h1{font-family:'Rajdhani',sans-serif;font-size:1.5rem;text-align:center;color:var(--white);margin-bottom:8px;letter-spacing:0.06em}
+.login-card .login-sub{text-align:center;color:var(--text3);font-size:0.88rem;margin-bottom:1.25rem;line-height:1.55}
+.login-ack-box{margin:1rem 0;padding:12px 14px;background:var(--bg1);border:1px solid var(--border);border-radius:10px;font-size:0.78rem;color:var(--text2);line-height:1.55}
+.login-ack-box label{display:flex;gap:10px;cursor:pointer;align-items:flex-start}
+.login-ack-box input{margin-top:3px;flex-shrink:0;width:18px;height:18px;accent-color:var(--amber)}
+.login-ack-ts{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--amber);margin-top:8px;display:none}
+.login-ack-ts.show{display:block}
+.login-note{font-size:0.72rem;color:var(--text3);margin-top:1rem;text-align:center}
+.emergency-fab{position:fixed;bottom:1.25rem;right:1.25rem;z-index:8500;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.emergency-fab a.btn-emergency{box-shadow:0 8px 28px rgba(220,38,38,0.45)}
+
+.demo-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.demo-tab{padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg1);color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer}
+.demo-tab.active{background:var(--amber3);border-color:rgba(245,158,11,0.4);color:var(--amber)}
+.demo-panel{display:none;padding:1rem;background:var(--bg1);border:1px solid var(--border);border-radius:12px;margin-bottom:12px}
+.demo-panel.active{display:block}
+.demo-sim-out{min-height:72px;padding:12px;background:var(--bg0);border:1px solid var(--border2);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--teal);white-space:pre-wrap;margin-top:10px}
+
+.scale-track{height:14px;border-radius:999px;background:var(--bg1);border:1px solid var(--border);overflow:hidden;margin:8px 0}
+.scale-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width 0.35s ease}
+.scale-markers{display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:4px;text-transform:uppercase}
+
+.fclock-card{background:linear-gradient(135deg,rgba(0,212,180,0.08),rgba(245,158,11,0.06));border:1px solid rgba(0,212,180,0.22);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.fclock-big{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;color:var(--white);letter-spacing:0.04em}
+.hold-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:0.65rem;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em}
+.hold-pill.in-hold{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.35)}
+.hold-pill.released{background:rgba(0,212,180,0.12);color:var(--teal);border:1px solid rgba(0,212,180,0.35)}
+
+.benefits-list{list-style:none;margin:0;padding:0}
+.benefits-list li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:0.9rem;color:var(--text2);line-height:1.5}
+.benefits-list li:last-child{border-bottom:none}
+.benefits-list strong{color:var(--white);display:block;margin-bottom:4px}
+
+.brief-queue{margin-top:12px;max-height:240px;overflow-y:auto;padding-right:6px}
+.brief-item{padding:12px;background:var(--bg1);border:1px solid rgba(168,85,247,0.25);border-radius:10px;margin-bottom:8px;font-size:0.85rem}
+.brief-item .meta{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--purple);text-transform:uppercase;margin-bottom:6px}
+
+.memo-preview{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:1rem;font-size:0.82rem;line-height:1.65;color:var(--text2);white-space:pre-wrap;max-height:320px;overflow-y:auto}
+
+.intake-error{color:var(--red);font-size:0.82rem;margin-top:8px;display:none}
+.intake-error.show{display:block}
+</style>
+</head>
+<body>
+
+<div id="login-gate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-card">
+    <div class="logo-mark">DF</div>
+    <h1 id="login-title">Partner access</h1>
+    <p class="login-sub">DRIFTFORGE Partner Command Center — authorized partners only.</p>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Partner email</label>
+      <input type="email" id="login-email" class="form-input" placeholder="you@company.com" autocomplete="username">
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Access code</label>
+      <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="login-ack-box">
+      <label>
+        <input type="checkbox" id="login-ack-partner">
+        <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
+      </label>
+    </div>
+    <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
+    <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
+    <p class="login-note">Prototype gate: check the box, then use any email and an access code of 6+ characters. Session is remembered 24h on this device.</p>
+  </div>
+</div>
+
+<div class="df-pulse-badge" id="df-pulse-badge" aria-live="polite">
+  <span class="df-pulse-dot" id="df-pulse-dot"></span>
+  <span id="df-pulse-text">SYSTEM STATUS: CAPACITY GREEN</span>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-brand">
+        <div class="logo-mark">DF</div>
+        <div class="logo-text">DRIFTFORGE <span>Partner</span></div>
+      </div>
+      <div class="traffic-wrap" title="Updated Mondays — set before quoting go-live dates">
+        <span class="traffic-label">Fulfillment</span>
+        <div class="traffic-lights" role="group" aria-label="Fulfillment traffic light">
+          <button type="button" class="traffic-dot green active" data-cap="green" aria-pressed="true">G</button>
+          <button type="button" class="traffic-dot yellow" data-cap="yellow" aria-pressed="false">Y</button>
+          <button type="button" class="traffic-dot red" data-cap="red" aria-pressed="false">R</button>
+        </div>
+        <span class="traffic-caption" id="traffic-caption">3 business days — normal capacity</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="#" class="active" data-section="home">Home</a>
+      <a href="#" data-section="demos">Demos</a>
+      <a href="#" data-section="calc">Wealth</a>
+      <a href="#" data-section="pricing">Pricing</a>
+      <a href="#" data-section="intake">Intake</a>
+      <a href="#" data-section="ledger">Ledger</a>
+      <a href="#" data-section="brief">Logic brief</a>
+      <a href="#" data-section="tools">Tools</a>
+      <a href="#" class="vault-link" data-section="vault" title="Private Rolodex & notes — stored only on this device. DRIFTFORGE cannot see this data.">Vault</a>
+      <a href="#" data-section="support">Support</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn-emergency" href="mailto:support@driftforgesystems.com?subject=PARTNER%20EMERGENCY">Emergency</a>
+      <div class="partner-pill" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="sec-home" class="section active">
+  <div class="pg-eyebrow">Partner Command Center</div>
+  <h1 class="pg-title">Welcome back</h1>
+  <p class="pg-sub">Revenue share on your book, fulfillment in three business days, and a private vault that never leaves your device. Numbers align with the Company Bible (v1.3).</p>
+
+  <div class="df-ticker" style="margin-bottom:1.25rem">
+    <div class="df-ticker-inner">
+      <span class="df-live-pill">LIVE</span>
+      <div class="df-marquee">
+        <div class="df-marquee-track">
+          APRIL BUILD QUEUE: 78% COMMITTED  ·  WHALE SLOTS REMAINING: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·
+          &nbsp;&nbsp;&nbsp;APRIL BUILD QUEUE: 78% COMMITTED  ·  WHALE SLOTS REMAINING: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="df-forecast-card" style="margin-bottom:1.25rem">
+    <h2 class="df-forecast-title">PARTNER RESIDUAL FORECAST</h2>
+    <p class="df-forecast-sub">Model your compounding book. Founding rate locked at 20% MRR — no ceiling.</p>
+
+    <div class="df-trucks-big" id="df-trucks-big">25 TRUCKS</div>
+    <div class="df-dividend" id="df-dividend">PROJECTED MONTHLY DIVIDEND: DEMO</div>
+    <div class="df-forecast-meta" id="df-annual">Annual run-rate: DEMO</div>
+    <div class="df-forecast-foot">Assumes full book activation. No churn. Bible v1.3 rates.</div>
+
+    <div class="df-forecast-grid">
+      <div class="df-field">
+        <label for="df-trucks">Onboarded Trucks</label>
+        <div class="df-range">
+          <input id="df-trucks" type="range" min="1" max="200" value="25" step="1">
+        </div>
+      </div>
+      <div class="df-field">
+        <label for="df-tier">Average Tier</label>
+        <select id="df-tier" class="df-select">
+          <option value="197" data-full="Starter ($197)">Starter</option>
+          <option value="397" selected data-full="Growth ($397)">Growth</option>
+          <option value="697" data-full="Scale ($697)">Scale</option>
+          <option value="997" data-full="Commercial ($997)">Commercial</option>
+        </select>
+      </div>
+      <div class="df-field">
+        <label>Founding Partner Rate</label>
+        <div class="df-toggle">
+          <label class="df-switch">
+            <input id="df-founding" type="checkbox" checked>
+            <span class="df-slider"></span>
+          </label>
+          <span id="df-rate-label">ON (20% MRR)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="df-vault-preview" style="margin-bottom:1.25rem">
+    <div class="df-vault-watermark">CLASSIFIED</div>
+    <h2 class="df-forecast-title">THE VAULT</h2>
+    <div class="df-vault-list" aria-hidden="true">
+      <ul style="padding:0;margin:0">
+        <li>Tier-1 HVAC Whale List — Long Beach / South Bay (47 accounts)</li>
+        <li>Objection Killsheet v4 — Commercial Decision Makers</li>
+        <li>Founding Partner Onboarding Playbook (PDF)</li>
+        <li>Territory Exclusivity Map — Available Slots by Region</li>
+        <li>Deal Memo Templates — Enterprise Threshold</li>
+      </ul>
+    </div>
+    <div class="df-vault-overlay">
+      <div class="df-vault-lock">
+        <div class="df-lock-icon">🔒</div>
+        <div class="df-lock-text">AUTHORIZED PARTNERS ONLY<br>Request access via your onboarding contact.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Quick actions</h2></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" class="res-link" onclick="go('calc')">Wealth & commission calculator</button>
+      <button type="button" class="res-link" onclick="go('pricing')">Tier pricing (DEMO)</button>
+      <button type="button" class="res-link" onclick="go('vault')">Private vault</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Tools</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:4px">Jump to common partner resources.</p>
+    <div class="home-tools-grid">
+      <button type="button" class="home-tool" onclick="go('calc')">
+        <span class="home-tool-icon">📊</span>
+        <h3>Wealth simulator</h3>
+        <p>Model book growth and revenue share by phase (DEMO unlock for dollar detail).</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('tools')">
+        <span class="home-tool-icon">✍️</span>
+        <h3>Quote & positioning</h3>
+        <p>Quote builder, competitive line, and follow-up cadence.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('vault')">
+        <span class="home-tool-icon">🔒</span>
+        <h3>Private vault</h3>
+        <p>Rolodex, goals, strategy notes — local only.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('support')">
+        <span class="home-tool-icon">🛟</span>
+        <h3>Support & scripts</h3>
+        <p>Redirect script, onboarding email, emergency path.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('pricing')">
+        <span class="home-tool-icon">💰</span>
+        <h3>Tier economics</h3>
+        <p>Published tiers and your share — unlock DEMO to view.</p>
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Scaling multiplier (setup fee share)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Your book size determines setup revenue share: <strong>20%</strong> (1–5 active) → <strong>30%</strong> (6–15) → <strong>35%</strong> (16+). Founding partners keep <strong>20% MRR</strong> regardless (standard path scales MRR by phase).</p>
+    <div class="form-group" style="max-width:280px;margin-bottom:8px">
+      <label class="form-label">Simulated active clients</label>
+      <input type="number" id="scale-clients" class="form-input" min="0" value="8" oninput="runScaleTracker()">
+    </div>
+    <div class="scale-track"><div class="scale-fill" id="scale-fill" style="width:33%"></div></div>
+    <div class="scale-markers"><span>20% · Prov.</span><span>30% · Fran.</span><span>35% · Elite</span></div>
+    <p id="scale-status" style="font-size:0.88rem;color:var(--teal);margin-top:10px">Franchise phase — next tier at 16+ actives.</p>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Client-facing benefits (use in proposals)</h2></div>
+    <ul class="benefits-list">
+      <li><div><strong>Three-layer data security</strong>Technical, organizational, and access controls designed for field documentation and client comms — your client’s story stays structured and auditable.</div></li>
+      <li><div><strong>Always-on reference</strong>Truth lives on our website and inside the product — no “lost PDF” version drift when you need to align on scope.</div></li>
+      <li><div><strong>In the app + inbox</strong>Clients get continuity in <strong>DRIFTFORGE apps</strong> and can receive <strong>weekly email</strong> digests so nothing slips between trades — pair with your fulfillment go-live plan.</div></li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div><strong>SLA:</strong> Three business days from deal submission to client go-live. You receive a <strong>confirmed go-live date within four business hours</strong> of submission. Never promise dates until you check capacity.</div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Capacity indicator (updated Mondays)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px">Before you quote a timeline, align with the current signal.</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Signal</th><th>Load</th><th>SLA</th><th>Script</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color:var(--teal)">GREEN</strong></td><td>Under 50% weekly capacity</td><td>3 business days</td><td>"You'll be live within three business days."</td></tr>
+        <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>50–80%</td><td>5 business days</td><td>"High demand this week — confirmed live within five business days."</td></tr>
+        <tr><td><strong style="color:var(--red)">RED</strong></td><td>Above 80% — queue active</td><td>Confirmed date</td><td>"We're at capacity — your confirmed go-live date is [date]."</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="sec-calc" class="section">
+  <div class="pg-eyebrow">Bible-aligned math</div>
+  <h1 class="pg-title">Wealth & Commission Calculator</h1>
+  <p class="pg-sub">Progressive setup and MRR by book phase. Enterprise overage applies above the Commercial floor (exact figures in <strong>Pricing</strong> after DEMO unlock).</p>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Inputs</h2></div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Partner type</label>
+        <select id="calc-founding" class="form-input" onchange="runCalc()">
+          <option value="founding" selected>Founding — 20% MRR permanent</option>
+          <option value="standard">Standard — progressive MRR</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Active clients (book size)</label>
+        <input type="number" id="calc-clients" class="form-input" min="0" value="12" oninput="runCalc()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Assume all clients on tier</label>
+        <select id="calc-tier" class="form-input" onchange="runCalc()">
+          <option value="197|250" data-full="Starter — $197/mo · $250 setup">Starter tier</option>
+          <option value="397|500" selected data-full="Growth — $397/mo · $500 setup">Growth tier</option>
+          <option value="697|1000" data-full="Scale — $697/mo · $1,000 setup">Scale tier</option>
+          <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial tier</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">New clients per month (projection)</label>
+        <input type="number" id="calc-newpm" class="form-input" min="0" value="5" step="1" oninput="runCalc()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project months ahead</label>
+        <input type="number" id="calc-months" class="form-input" min="1" value="12" oninput="runCalc()">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="calc-ent-label">Optional: Enterprise scenario (monthly)</label>
+        <input type="number" id="calc-ent" class="form-input" min="0" placeholder="Unlock DEMO to model custom monthly" oninput="runCalc()">
+      </div>
+    </div>
+    <button type="button" class="btn-primary" onclick="runCalc()" style="margin-top:1rem">Recalculate</button>
+  </div>
+
+  <div class="card" style="position:relative">
+    <div class="card-head"><h2 class="card-title">Results</h2></div>
+    <div id="calc-demo-wrap" class="demo-cover-wrap locked">
+      <div class="demo-blur">
+        <div id="calc-results" class="calc-out"></div>
+        <div class="sec-head">Monthly snapshot (current book)</div>
+        <div class="stats-grid" id="calc-stats"></div>
+        <div class="sec-head">Projection (compound book)</div>
+        <div class="table-wrap"><table class="data-table" id="calc-table">
+          <thead><tr><th>Month</th><th>Est. active clients</th><th>Est. monthly revenue share (MRR)</th></tr></thead>
+          <tbody id="calc-tbody"></tbody>
+        </table></div>
+        <p id="calc-footnote" style="font-size:0.8rem;color:var(--text3);margin-top:10px">Projection assumes same tier for all clients, no churn, linear adds. Bible reference: 60 active Growth @ founding ≈ <strong>$4,764/mo</strong> revenue share without closing another deal.</p>
+      </div>
+      <div class="demo-overlay">
+        <h3>DEMO</h3>
+        <p style="color:var(--text);font-size:0.88rem;max-width:280px">Partner economics (dollar amounts) are hidden until you unlock the demo on this device.</p>
+        <button type="button" class="btn-demo-unlock" onclick="unlockDemo()">Unlock DEMO</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Retirement build (illustrative)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px">Long-horizon savings from recurring share — not tax or investment advice. Uses plain FV of monthly contributions.</p>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Current investable ($)</label><input type="number" id="ret-cur" class="form-input" min="0" value="25000" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Monthly add ($)</label><input type="number" id="ret-add" class="form-input" min="0" value="1500" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Years to retirement</label><input type="number" id="ret-yrs" class="form-input" min="1" value="20" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Annual return % (nominal)</label><input type="number" id="ret-rate" class="form-input" min="0" step="0.1" value="7" oninput="runRetirement()"></div>
+    </div>
+    <div id="ret-out" class="calc-out" style="margin-top:12px"></div>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Legacy value (estate lens)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px">Simple “what’s left on the table” if the book pays for <strong>heirs / succession</strong> — PV of N years of assumed residual at a discount rate.</p>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Monthly residual you keep ($)</label><input type="number" id="leg-month" class="form-input" min="0" value="3500" oninput="runLegacy()"></div>
+      <div class="form-group"><label class="form-label">Years to model</label><input type="number" id="leg-yrs" class="form-input" min="1" value="25" oninput="runLegacy()"></div>
+      <div class="form-group"><label class="form-label">Annual discount %</label><input type="number" id="leg-disc" class="form-input" min="0" step="0.1" value="8" oninput="runLegacy()"></div>
+    </div>
+    <div id="leg-out" class="calc-out" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Commission rules — non-negotiable</h2></div>
+    <ul style="list-style:none;color:var(--text2);line-height:1.95;font-size:0.88rem">
+      <li>1. Setup revenue share held <strong>31 days from client GO-LIVE</strong> (not submission).</li>
+      <li>2. Churn or chargeback before Day 31 → setup share voided.</li>
+      <li>3. MRR pays on active clients only. Churn = that month stops.</li>
+      <li>4. Payout: <strong>15th of the following month</strong> for clients active as of the 1st.</li>
+      <li>5. Enterprise deals at the <strong>published threshold</strong> — signed Deal Memo before client sees pricing (exact figure in DEMO).</li>
+      <li>6. Reversed/charged-back payments may be offset against future payouts.</li>
+    </ul>
+  </div>
+  <div class="callout">
+    <div><strong>Pricing change policy:</strong> Existing clients keep grandfathered tier pricing. Your share on those clients uses the price they pay. New clients use current list price. Tier changes communicated <strong>30 days</strong> minimum to partners.</div>
+  </div>
+</section>
+
+<section id="sec-pricing" class="section">
+  <div class="pg-eyebrow">Published tiers</div>
+  <h1 class="pg-title">Pricing & your share</h1>
+  <p class="pg-sub">Tier pricing and partner economics are confidential until you unlock the demo. One tap stores unlock on this device only.</p>
+
+  <div class="card" style="padding:0;overflow:hidden;border:none;background:transparent">
+    <div id="pricing-lock" class="pricing-lock locked">
+      <div class="pricing-blur">
+        <div class="pricing-shell">
+          <p class="pricing-tier-pill" style="margin:0 0 2px 4px">Tiers & your revenue share</p>
+          <h2 style="font-family:'Rajdhani',sans-serif;font-size:1.35rem;color:var(--white);margin:0 0 12px 4px;letter-spacing:0.04em">Published pricing</h2>
+          <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Tier</th><th>Client pays</th><th>Setup</th><th>Your setup (Prov→Fran→Elite)</th><th>MRR founding</th><th>MRR standard*</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Starter</strong></td><td>$197/mo</td><td>$250</td><td>$50 → $75 → $87.50</td><td>$39.40/mo</td><td>$29.55 → $35.46 → $39.40</td></tr>
+            <tr><td><strong>Growth</strong></td><td>$397/mo</td><td>$500</td><td>$100 → $150 → $175</td><td>$79.40/mo</td><td>$59.55 → $71.46 → $79.40</td></tr>
+            <tr><td><strong>Scale</strong></td><td>$697/mo</td><td>$1,000</td><td>$200 → $300 → $350</td><td>$139.40/mo</td><td>$104.55 → $125.46 → $139.40</td></tr>
+            <tr><td><strong>Commercial</strong></td><td>$997/mo</td><td>$1,500</td><td>$300 → $450 → $525</td><td>$199.40/mo</td><td>$149.55 → $179.46 → $199.40</td></tr>
+            <tr><td><strong>Enterprise</strong></td><td>$2,000+</td><td>$2,000+</td><td>$400+ → $600+ → $700+</td><td>Base + 35%†</td><td>Tiered + 35%†</td></tr>
+          </tbody>
+        </table></div>
+        <div class="pricing-notes"><strong>Standard MRR</strong> scales with your book: 15% (clients 1–5) → 18% (6–15) → 20% (16+). <strong>Enterprise †</strong> — 35% of setup above the Commercial setup floor; 35% of monthly delta above the Commercial monthly floor (example shown after DEMO unlock). <strong>Deal Memo</strong> required for deals <strong>at or above the enterprise threshold</strong> before the client sees pricing.</div>
+        </div>
+      </div>
+      <div class="pricing-overlay">
+        <h3 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;color:var(--white);letter-spacing:0.08em;text-transform:uppercase;margin:0">DEMO</h3>
+        <p style="color:var(--text);font-size:0.95rem;max-width:320px">Pricing and partner splits are confidential. Unlock DEMO on this device to view.</p>
+        <button type="button" class="btn-unlock" onclick="unlockDemo()">Unlock DEMO</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-demos" class="section">
+  <div class="pg-eyebrow">Live positioning</div>
+  <h1 class="pg-title">Software demos</h1>
+  <p class="pg-sub">Walk clients through these stories — each tab runs fully in your browser (sandbox simulation). No data leaves this page unless you copy or email it.</p>
+
+  <div class="card card-gold">
+    <div class="demo-tabs" role="tablist">
+      <button type="button" class="demo-tab active" data-demo="nr" role="tab" aria-selected="true">NoteRelay</button>
+      <button type="button" class="demo-tab" data-demo="cd" role="tab" aria-selected="false">CloseDoc</button>
+      <button type="button" class="demo-tab" data-demo="gm" role="tab" aria-selected="false">Gap matrix</button>
+    </div>
+    <div class="demo-panel active" id="demo-nr" role="tabpanel">
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Tech note → client-ready wording in one pass.</p>
+      <label class="form-label">Raw field note</label>
+      <textarea id="nr-in" class="form-input form-textarea" style="min-height:88px" placeholder="e.g. Replaced TXV, pressures good, homeowner signed, recommend filter in 90d"></textarea>
+      <button type="button" class="btn-primary" style="margin-top:10px" onclick="runNoteRelayDemo()">Format for client</button>
+      <div id="nr-out" class="demo-sim-out">Output appears here.</div>
+    </div>
+    <div class="demo-panel" id="demo-cd" role="tabpanel">
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">CloseDoc-style job packet — add line items as you would on site.</p>
+      <div class="form-grid" style="margin-bottom:10px">
+        <div class="form-group"><label class="form-label">Job / site</label><input type="text" id="cd-job" class="form-input" placeholder="123 Oak — Roof repair"></div>
+        <div class="form-group"><label class="form-label">Photo / doc count</label><input type="number" id="cd-n" class="form-input" min="0" value="6"></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="runCloseDocDemo()">Generate closeout summary</button>
+      <div id="cd-out" class="demo-sim-out"></div>
+    </div>
+    <div class="demo-panel" id="demo-gm" role="tabpanel">
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Pick their stack — see the gap DRIFTFORGE covers.</p>
+      <div class="form-group"><label class="form-label">Their platform</label>
+        <select id="gm-stack" class="form-input">
+          <option value="jobber">Jobber / similar FSM</option>
+          <option value="st">ServiceTitan class</option>
+          <option value="sheets">Sheets / paper</option>
+          <option value="muni">Municipal / compliance-heavy</option>
+          <option value="gc">Construction / GC</option>
+        </select>
+      </div>
+      <button type="button" class="btn-primary" onclick="runGapDemoTab()">Show gap story</button>
+      <div id="gm-out" class="demo-sim-out"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-intake" class="section">
+  <div class="pg-eyebrow">Constrained intake</div>
+  <h1 class="pg-title">Constrained intake vault</h1>
+  <p class="pg-sub">Submit a lead for fulfillment handoff. Submission is blocked until you attest — with timestamp — that you made <strong>no unauthorized scope or timeline promises</strong> (Bible timelines only).</p>
+
+  <div class="card" style="border-color:rgba(245,158,11,0.35)">
+    <div class="card-head"><h2 class="card-title">Lead submission</h2></div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Prospect company</label><input type="text" id="intake-co" class="form-input" required placeholder="Legal entity name"></div>
+      <div class="form-group"><label class="form-label">Primary contact</label><input type="text" id="intake-name" class="form-input" placeholder="Name + title"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" id="intake-em" class="form-input" placeholder="contact@"></div>
+      <div class="form-group"><label class="form-label">Target tier (estimate)</label>
+        <select id="intake-tier" class="form-input">
+          <option>Starter</option><option>Growth</option><option>Scale</option><option>Commercial</option><option>Enterprise (memo path)</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">Context (no client pricing promises)</label><textarea id="intake-notes" class="form-input form-textarea" placeholder="Discovery notes — fulfillment confirms numbers."></textarea></div>
+    </div>
+    <div class="login-ack-box" style="margin-top:1rem;border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06)">
+      <label>
+        <input type="checkbox" id="intake-ack-scope">
+        <span>I acknowledge that I have <strong>not</strong> promised unauthorized scope, custom deliverables outside published materials, or timelines beyond current fulfillment capacity and Company Bible language. I confirm capacity was checked if I referenced go-live timing.</span>
+      </label>
+      <div id="intake-ack-stamp" class="login-ack-ts"></div>
+    </div>
+    <div id="intake-err" class="intake-error">Check the attestation box to submit.</div>
+    <button type="button" class="btn-primary" style="margin-top:14px" onclick="submitIntake()">Queue handoff record (local)</button>
+    <p style="font-size:0.78rem;color:var(--text3);margin-top:10px">Prototype: stores a JSON line in your browser only — production wiring goes to ops@ or your CRM.</p>
+  </div>
+</section>
+
+<section id="sec-ledger" class="section">
+  <div class="pg-eyebrow">Transparency</div>
+  <h1 class="pg-title">Commission ledger & fulfillment clock</h1>
+  <p class="pg-sub">Illustrative ledger: active clients, monthly subscription portion, and <strong>31-day setup hold</strong> from each client’s go-live (per Bible). Adjust rows — data stays in this browser.</p>
+
+  <div class="fclock-card">
+    <div class="card-head"><h2 class="card-title" style="margin:0">Fulfillment clock</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin:8px 0 12px">Business days from today to your next quoted go-live (weekends excluded).</p>
+    <div class="form-grid" style="max-width:440px">
+      <div class="form-group"><label class="form-label">Target go-live date</label><input type="date" id="fclock-date" class="form-input"></div>
+    </div>
+    <div class="fclock-big" id="fclock-out">—</div>
+    <button type="button" class="res-link" onclick="saveFclock()">Save date on this device</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Active book (demo)</h2></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Tier MRR ($)</th><th>Your est. share/mo</th><th>Go-live</th><th>Setup hold (31d)</th></tr></thead>
+      <tbody id="ledger-body"></tbody>
+    </table></div>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:10px">“Released” = day 31 passed since go-live; amounts are illustrative until wired to payouts.</p>
+    <div class="form-grid" style="margin-top:14px">
+      <div class="form-group"><label class="form-label">Add client label</label><input type="text" id="led-name" class="form-input" placeholder="Acme HVAC"></div>
+      <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="397"></div>
+      <div class="form-group"><label class="form-label">Go-live date</label><input type="date" id="led-live" class="form-input"></div>
+    </div>
+    <button type="button" class="btn-primary" onclick="ledgerAddRow()">Add to ledger</button>
+  </div>
+</section>
+
+<section id="sec-brief" class="section">
+  <div class="pg-eyebrow">Collaboration</div>
+  <h1 class="pg-title">Logic brief workspace</h1>
+  <p class="pg-sub">Document <strong>logic leaks</strong> in your vertical (e.g. municipal procurement quirks, GC lien workflows). Saved <strong>only in this browser</strong> — assemble what you want reviewed; DRIFTFORGE does not read this workspace from the server in this prototype.</p>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">New brief</h2></div>
+    <div class="form-group"><label class="form-label">Vertical</label>
+      <select id="brief-vert" class="form-input">
+        <option>Municipal / public sector</option>
+        <option>Construction / GC</option>
+        <option>HVAC</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Property management</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Logic leak / pattern</label><textarea id="brief-body" class="form-input form-textarea" style="min-height:120px" placeholder="What breaks today? What would DRIFTFORGE change in positioning or product language?"></textarea></div>
+    <button type="button" class="btn-primary btn-purple" onclick="briefAdd()">Add to queue (local)</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Your review queue</h2></div>
+    <div id="brief-queue" class="brief-queue"></div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">For production: export or email a bundle to your partner success contact — nothing syncs automatically here.</p>
+  </div>
+</section>
+
+<section id="sec-tools" class="section">
+  <div class="pg-eyebrow">Field tools</div>
+  <h1 class="pg-title">Tools</h1>
+  <p class="pg-sub">Quote copy, objection one-liners, and exports. Nothing here is transmitted to DRIFTFORGE unless you email it yourself.</p>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Quote Builder</h2></div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Company</label><input type="text" id="qb-co" class="form-input" placeholder="Martinez HVAC" oninput="buildQuote()"></div>
+    </div>
+    <div id="qb-demo-wrap" class="demo-cover-wrap locked" style="margin-top:12px">
+      <div class="demo-blur">
+        <div class="form-group" style="margin-bottom:12px"><label class="form-label">Tier (list pricing hidden until DEMO)</label>
+        <select id="qb-tier" class="form-input" onchange="buildQuote()">
+          <option value="197|250|Starter" data-full="Starter">Starter tier</option>
+          <option value="397|500|Growth" selected data-full="Growth">Growth tier</option>
+          <option value="697|1000|Scale" data-full="Scale">Scale tier</option>
+          <option value="997|1500|Commercial" data-full="Commercial">Commercial tier</option>
+        </select>
+        </div>
+        <pre id="qb-out" style="background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:0.8rem;white-space:pre-wrap;margin:0;color:var(--text2)"></pre>
+      </div>
+      <div class="demo-overlay">
+        <h3>DEMO</h3>
+        <p style="color:var(--text);font-size:0.85rem;max-width:280px">Tier list pricing and generated quotes stay confidential. Unlock DEMO to pick a tier and copy approved numbers.</p>
+        <button type="button" class="btn-demo-unlock" onclick="unlockDemo()">Unlock DEMO</button>
+      </div>
+    </div>
+    <button type="button" class="res-link" style="margin-top:10px" onclick="copyEl('qb-out')">Copy quote</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Competitive positioning</h2></div>
+    <p style="color:var(--text2);font-size:0.9rem;line-height:1.7;margin-bottom:10px">Never attack Jobber, ServiceTitan, Housecall Pro, etc. Complement only.</p>
+    <div class="quote-box" id="pos-line">"[Their platform] handles your business operations. DRIFTFORGE handles your field documentation and client communication. We don't replace anything — we fill what they left open."</div>
+    <button type="button" class="res-link" onclick="copyText(document.getElementById('pos-line').textContent)">Copy line</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Follow-up cadence (reminder)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:8px">Local checklist — tick in your own workflow.</p>
+    <ul style="color:var(--text2);font-size:0.88rem;line-height:1.9;margin-left:1.1rem">
+      <li>Day 0 — Discovery / Gap Matrix</li>
+      <li>Day 2 — Demo (sandbox)</li>
+      <li>Day 5 — Proposal & tier</li>
+      <li>Day 7+ — Fulfillment handoff (intake) — never “just a lead”</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Gap matrix — logic assistant</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Pattern-based analyzer (demo): paste a prospect blurb or stack name — get talking points for how DRIFTFORGE applies. No external AI call; rules run locally.</p>
+    <textarea id="gap-ai-in" class="form-input form-textarea" style="min-height:100px" placeholder="e.g. They run Jobber, losing disputes on invoice detail. City agency needs timestamped closeouts."></textarea>
+    <button type="button" class="btn-primary" style="margin-top:10px" onclick="runGapAi()">Analyze gaps</button>
+    <div id="gap-ai-out" class="quote-box" style="margin-top:12px;display:none"></div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Enterprise deal memo</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Threshold deals require a memo before the client sees pricing. Fill and copy — store your executed PDFs offline.</p>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Account name</label><input type="text" id="memo-acc" class="form-input" placeholder="Entity"></div>
+      <div class="form-group"><label class="form-label">Threshold path</label><input type="text" id="memo-path" class="form-input" placeholder="e.g. Commercial floor + custom seats"></div>
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">Commercial terms (internal)</label><textarea id="memo-terms" class="form-input form-textarea" placeholder="Seats, integrations, compliance notes"></textarea></div>
+    </div>
+    <button type="button" class="btn-primary btn-purple" onclick="buildMemo()">Build memo draft</button>
+    <pre id="memo-out" class="memo-preview" style="margin-top:12px;display:none"></pre>
+    <button type="button" class="res-link" onclick="copyEl('memo-out')" style="margin-top:8px">Copy memo</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Documents</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Placeholders — request executed copies from <strong>partners@driftforgesystems.com</strong>. Downloads are local stub text for your filing system.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" class="res-link" onclick="downloadStub('w9','W9-checklist.txt')">W-9 checklist (txt)</button>
+      <button type="button" class="res-link" onclick="downloadStub('agreement','Partner-agreement-outline.txt')">Partner agreement outline (txt)</button>
+      <button type="button" class="res-link" onclick="downloadStub('memo','Deal-memo-shell.txt')">Deal memo shell (txt)</button>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Live tools (promise these)</h2></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Tool</th><th>Gap</th><th>Demo hook</th></tr></thead>
+      <tbody>
+        <tr><td><strong>NoteRelay</strong></td><td>Client communication / invoice disputes</td><td>"Watch this tech note transform in one click. This is what your client sees."</td></tr>
+        <tr><td><strong>CloseDoc</strong></td><td>Field documentation, photo trail</td><td>"Your tech spends 3 minutes on their phone. Client gets a branded report automatically."</td></tr>
+        <tr><td><strong>Gap Matrix</strong></td><td>Maps what their software misses</td><td>"Jobber handles dispatch. It doesn't handle closeout. We plug that hole."</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Pipeline tools — do not promise as live</h2></div>
+    <p style="color:var(--text3);font-size:0.82rem;margin-bottom:10px">Current live features only in client conversations. Roadmap: SOP Mentor, ServiceReminder, ClientPortal, EstimateBuilder, Parts Runner.</p>
+    <div class="quote-box" style="margin:0"><strong>Client Marketplace:</strong> Add-ons earn your applicable MRR share on add-on price, indefinitely (see DEMO for percentages). 31-day hold from opt-in. Same churn rules.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Gap Matrix — by industry</h2></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Industry</th><th>Gap</th><th>Lead with</th></tr></thead>
+      <tbody>
+        <tr><td>HVAC</td><td>No job closeout docs</td><td>CloseDoc</td></tr>
+        <tr><td>Plumbing</td><td>Post-diagnosis comms</td><td>NoteRelay</td></tr>
+        <tr><td>Roofing</td><td>No photo trail</td><td>CloseDoc</td></tr>
+        <tr><td>Auto</td><td>Unreadable tech notes</td><td>NoteRelay</td></tr>
+        <tr><td>Jobber / ST / HCP user</td><td>Missing closeout</td><td>Gap Matrix → NoteRelay/CloseDoc</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Export vault contacts (CSV)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:10px">Downloads Rolodex from My Vault as a CSV file. Still private — file saves to your machine only.</p>
+    <button type="button" class="btn-primary" onclick="exportVaultCsv()">Download CSV</button>
+  </div>
+</section>
+
+<section id="sec-vault" class="section">
+  <div class="pg-eyebrow">Private zone</div>
+  <h1 class="pg-title">My Vault</h1>
+  <p class="pg-sub">Relationship intel stays in your browser. <strong>DRIFTFORGE does not receive, store, access, or review</strong> this vault — it is a 100% private workspace for your notes and strategy data. Clearing site data will delete it — export CSV periodically if you need a backup.</p>
+
+  <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Rolodex</h2></div>
+    <div class="rolo-row">
+      <div class="form-group"><label class="form-label">Name</label><input type="text" id="ro-name" class="form-input" placeholder="Contact name"></div>
+      <div class="form-group"><label class="form-label">Company</label><input type="text" id="ro-co" class="form-input" placeholder="Business"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" id="ro-ph" class="form-input" placeholder="555…"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="text" id="ro-em" class="form-input" placeholder="email"></div>
+      <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn-primary btn-purple" onclick="roloAdd()">Add</button></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><input type="text" id="ro-no" class="form-input" placeholder="Relationship notes, warm intro angle…"></div>
+    <div class="rolo-list" id="rolo-list"></div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Income goal & strategy</h2></div>
+    <div class="form-group"><label class="form-label">Monthly revenue share target ($)</label><input type="text" id="vault-goal" class="form-input" placeholder="e.g. 5000" oninput="saveVaultGoals()"></div>
+    <div class="form-group"><label class="form-label">Strategy notes (draft pitches, vertical focus)</label><textarea id="vault-strat" class="form-input form-textarea" placeholder="Private notes — not sent anywhere." oninput="saveVaultGoals()"></textarea></div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Vault toolkit</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:4px;line-height:1.55">One-tap copies and local-only scratch space. Pricing stays under <strong>DEMO</strong> elsewhere — these scripts never include list prices.</p>
+    <div class="vault-tools-grid">
+      <button type="button" class="vault-tool" onclick="copyVaultScript('support')"><kbd>Copy</kbd> Support redirect (verbatim)</button>
+      <button type="button" class="vault-tool" onclick="copyVaultScript('position')"><kbd>Copy</kbd> Competitive positioning line</button>
+      <button type="button" class="vault-tool" onclick="copyVaultScript('gap')"><kbd>Copy</kbd> Gap Matrix opener</button>
+      <button type="button" class="vault-tool" onclick="copyVaultScript('fulfill')"><kbd>Copy</kbd> Fulfillment handoff line</button>
+      <button type="button" class="vault-tool" onclick="copyVaultScript('objection')"><kbd>Copy</kbd> Objection — “already have software”</button>
+      <button type="button" class="vault-tool" onclick="copyVaultScript('memo')"><kbd>Copy</kbd> Deal Memo reminder</button>
+      <button type="button" class="vault-tool" onclick="go('tools')"><kbd>Open</kbd> Tools &amp; quote builder</button>
+      <button type="button" class="vault-tool" onclick="go('calc')"><kbd>Open</kbd> Wealth &amp; commission calc</button>
+      <button type="button" class="vault-tool" onclick="go('pricing')"><kbd>Open</kbd> Published pricing (DEMO)</button>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Meeting prep (private scratch)</label>
+      <textarea id="vault-meet" class="form-input form-textarea" placeholder="Agenda, names, objections to watch — stays on this device." oninput="saveVaultMeet()" style="min-height:100px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Follow-up checklist (local)</label>
+      <textarea id="vault-follow" class="form-input form-textarea" placeholder="Day 0 → Day 7+ — your own tick list." oninput="saveVaultFollow()" style="min-height:72px"></textarea>
+    </div>
+  </div>
+
+  <div class="callout purple">
+    <div><strong>Why this exists:</strong> The Bible positions the Vault as trust architecture — your Rolodex and notes are yours. This prototype stores JSON in <code style="color:var(--purple)">localStorage</code> only. When the portal moves to a backend, a true private vault would use client-side encryption or explicit partner-held keys.</div>
+  </div>
+</section>
+
+<section id="sec-support" class="section">
+  <div class="pg-eyebrow">Help</div>
+  <h1 class="pg-title">Support</h1>
+  <p class="pg-sub">Technical issues go to support — partners redirect clients; you don't become tier-1 IT.</p>
+  <div class="card" style="background:linear-gradient(145deg,rgba(220,38,38,0.12),rgba(15,10,15,0.5));border-color:rgba(220,38,38,0.35);text-align:center;padding:1.75rem">
+    <h2 class="card-title" style="color:#fecaca;margin-bottom:10px">Partner emergency</h2>
+    <p style="color:var(--text2);font-size:0.92rem;margin-bottom:1rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.55">Production down, billing failure, or client-facing outage — open a ticket with <strong>PARTNER EMERGENCY</strong> in the subject line.</p>
+    <a class="btn-emergency" style="font-size:0.95rem;padding:12px 28px" href="mailto:support@driftforgesystems.com?subject=PARTNER%20EMERGENCY">Open emergency email</a>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Contacts</h2></div>
+    <p style="color:var(--text2);line-height:2">
+      <strong>Technical / ops:</strong> <a href="mailto:ops@driftforgesystems.com" style="color:var(--teal)">ops@driftforgesystems.com</a><br>
+      <strong>Partners / payouts:</strong> <a href="mailto:partners@driftforgesystems.com" style="color:var(--teal)">partners@driftforgesystems.com</a><br>
+      <strong>Emergency:</strong> <a href="mailto:support@driftforgesystems.com" style="color:var(--teal)">support@driftforgesystems.com</a>
+    </p>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Support redirect (use verbatim)</h2></div>
+    <div class="quote-box" style="font-style:normal">"For anything technical, the fastest path is through the support channel at support@driftforgesystems.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done."</div>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:8px"><strong>Never say:</strong> "Let me look into that" / "I'll get DRIFTFORGE to fix that" / "That shouldn't be happening."</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Language (Bible)</h2></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Say</th><th>Never say</th></tr></thead>
+      <tbody>
+        <tr><td>Partners</td><td>Salespeople / employees</td></tr>
+        <tr><td>Revenue share on your book</td><td>Commission (in client-facing copy)</td></tr>
+        <tr><td>Fulfillment handoff</td><td>Submitting a lead</td></tr>
+        <tr><td>Account manager (to clients)</td><td>Salesperson</td></tr>
+        <tr><td>Three business days</td><td>Unconfirmed promises</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Client onboarding email (send within 24h of go-live)</h2></div>
+    <pre id="onboard-tpl" style="background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:0.78rem;white-space:pre-wrap;color:var(--text2);line-height:1.7">Subject: Your DRIFTFORGE platform is live
+
+Hi [Client Name],
+
+Your platform is live at [URL]. Credentials attached.
+
+Two contacts:
+• [Partner name] — business questions
+• DRIFTFORGE Support — [channel] — technical issues (fastest path; they have platform access I don't.)
+
+[Partner name] | DRIFTFORGE Authorized Partner</pre>
+    <button type="button" class="res-link" onclick="copyEl('onboard-tpl')">Copy template</button>
+  </div>
+</section>
+
+</main>
+<div class="emergency-fab" aria-hidden="false">
+  <a class="btn-emergency" href="mailto:support@driftforgesystems.com?subject=PARTNER%20EMERGENCY">Emergency</a>
+</div>
+<div id="toast"></div>
+
+<script>
+const LS_DEMO = 'pp_demo_unlock';
+const LS_UNLOCK = 'pp_pricing_unlocked';
+function isDemoUnlocked() {
+  return localStorage.getItem(LS_DEMO) === '1' || localStorage.getItem(LS_UNLOCK) === '1';
+}
+const LS_ROLO = 'pp_vault_rolo';
+const LS_GOAL = 'pp_vault_goal';
+const LS_STRAT = 'pp_vault_strat';
+const LS_MEET = 'pp_vault_meet';
+const LS_FOLLOW = 'pp_vault_follow';
+
+const VAULT_SCRIPTS = {
+  support: `For anything technical, the fastest path is through the support channel at support@driftforgesystems.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done.`,
+  position: `[Their platform] handles your business operations. DRIFTFORGE handles your field documentation and client communication. We don't replace anything — we fill what they left open.`,
+  gap: `Your dispatch tool runs the day. It doesn't finish the job story for the homeowner or the invoice. We map that gap on paper first — want to walk one ticket together?`,
+  fulfill: `I don't submit a lead — we do a fulfillment handoff. When capacity is green, go-live stays within three business days from intake.`,
+  objection: `We're not replacing Jobber, ServiceTitan, or Housecall Pro. We complement them — closeout docs and client-facing comms so you get fewer disputes and cleaner books.`,
+  memo: `Enterprise-threshold deals need a signed Deal Memo on file before the client sees pricing. I’ll align with fulfillment on tier and timing before we quote.`
+};
+const LS_NAME = 'pp_partner_name';
+const LS_CAP = 'pp_capacity_signal';
+const LS_LOGIN_UNTIL = 'pp_login_until';
+const LS_LEDGER = 'pp_ledger_v1';
+const LS_FCLOCK = 'pp_fclock_target';
+const LS_BRIEF = 'pp_logic_briefs';
+
+function isLoggedIn() {
+  const t = parseInt(localStorage.getItem(LS_LOGIN_UNTIL) || '0', 10);
+  return t > Date.now();
+}
+function initLoginGate() {
+  const gate = document.getElementById('login-gate');
+  const btn = document.getElementById('login-btn');
+  const tsEl = document.getElementById('login-ack-ts');
+  if (!gate || !btn) return;
+  if (isLoggedIn()) {
+    gate.hidden = true;
+  }
+  btn.addEventListener('click', () => {
+    const email = document.getElementById('login-email')?.value.trim() || '';
+    const pass = document.getElementById('login-pass')?.value || '';
+    const ack = document.getElementById('login-ack-partner')?.checked;
+    if (!ack || pass.length < 6 || !email.includes('@')) {
+      showToast('Partner email, 6+ character code, and attestation required');
+      return;
+    }
+    if (tsEl) {
+      tsEl.textContent = 'Attested (local time): ' + new Date().toLocaleString();
+      tsEl.classList.add('show');
+    }
+    localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+    gate.hidden = true;
+    showToast('Partner session active (24h)', true);
+  });
+}
+
+function initDemoTabs() {
+  document.querySelectorAll('.demo-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.demo-tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      const key = tab.dataset.demo;
+      document.querySelectorAll('#sec-demos .demo-panel').forEach(p => p.classList.toggle('active', p.id === 'demo-' + key));
+    });
+  });
+}
+
+function runNoteRelayDemo() {
+  const raw = document.getElementById('nr-in')?.value.trim() || '';
+  const out = document.getElementById('nr-out');
+  if (!out) return;
+  if (!raw) {
+    out.textContent = 'Enter a note to format.';
+    return;
+  }
+  const cleaned = raw.replace(/\s+/g, ' ').trim();
+  out.textContent =
+`CLIENT SUMMARY (demo)
+────────────────
+Scope: ${cleaned}
+Tone: Neutral, factual
+Next step: Confirm satisfaction + document any warranty items
+
+— Generated locally (NoteRelay-style simulation)`;
+}
+
+function runCloseDocDemo() {
+  const job = document.getElementById('cd-job')?.value.trim() || 'Job site';
+  const n = Math.max(0, parseInt(document.getElementById('cd-n')?.value || '0', 10));
+  const out = document.getElementById('cd-out');
+  if (!out) return;
+  const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  out.textContent =
+`CLOSEDOC PACKET (demo)
+Job: ${job}
+Media indexed: ${n} items
+Chain of custody: simulated OK
+Signed export ready: YES (demo)
+Stamp: ${stamp} UTC`;
+}
+
+function runGapDemoTab() {
+  const stack = document.getElementById('gm-stack')?.value || 'jobber';
+  const out = document.getElementById('gm-out');
+  if (!out) return;
+  const map = {
+    jobber: 'Gap: Jobber runs ops — not homeowner-readable closeout or dispute-ready narrative.\nLead with: CloseDoc + NoteRelay for the “last mile” story.',
+    st: 'Gap: Heavy ops stack — field proof often trapped in tech view.\nLead with: Branded client artifacts without ripping out their FSM.',
+    sheets: 'Gap: No durable audit trail — version chaos.\nLead with: Structured closeouts + weekly continuity.',
+    muni: 'Gap: Procurement + timestamped documentation burden.\nLead with: Municipal logic brief + defensible record trail.',
+    gc: 'Gap: Lien / progress / photo documentation across subs.\nLead with: GC packet discipline without slowing crews.'
+  };
+  out.textContent = map[stack] || map.jobber;
+}
+
+function submitIntake() {
+  const ack = document.getElementById('intake-ack-scope')?.checked;
+  const err = document.getElementById('intake-err');
+  const stampEl = document.getElementById('intake-ack-stamp');
+  if (!ack) {
+    err?.classList.add('show');
+    return;
+  }
+  err?.classList.remove('show');
+  const iso = new Date().toISOString();
+  if (stampEl) {
+    stampEl.textContent = 'Attestation timestamp (UTC): ' + iso;
+    stampEl.classList.add('show');
+  }
+  const payload = {
+    company: document.getElementById('intake-co')?.value.trim(),
+    contact: document.getElementById('intake-name')?.value.trim(),
+    email: document.getElementById('intake-em')?.value.trim(),
+    tier: document.getElementById('intake-tier')?.value,
+    notes: document.getElementById('intake-notes')?.value.trim(),
+    attestedAt: iso
+  };
+  try {
+    const prev = JSON.parse(localStorage.getItem('pp_intake_log') || '[]');
+    prev.push(payload);
+    localStorage.setItem('pp_intake_log', JSON.stringify(prev));
+  } catch {
+    localStorage.setItem('pp_intake_log', JSON.stringify([payload]));
+  }
+  showToast('Handoff record saved locally', true);
+}
+
+function bizDaysBetween(start, end) {
+  let d = new Date(start.getTime());
+  let n = 0;
+  d.setHours(12, 0, 0, 0);
+  const endT = end.getTime();
+  while (d.getTime() < endT) {
+    d.setDate(d.getDate() + 1);
+    const wd = d.getDay();
+    if (wd !== 0 && wd !== 6) n++;
+  }
+  return n;
+}
+
+function saveFclock() {
+  const v = document.getElementById('fclock-date')?.value;
+  if (v) localStorage.setItem(LS_FCLOCK, v);
+  tickFclock();
+  showToast('Go-live date saved', true);
+}
+function tickFclock() {
+  const inp = document.getElementById('fclock-date');
+  const out = document.getElementById('fclock-out');
+  if (!inp || !out) return;
+  const saved = localStorage.getItem(LS_FCLOCK);
+  if (saved) inp.value = saved;
+  if (!inp.value) {
+    out.textContent = 'Pick a date';
+    return;
+  }
+  const target = new Date(inp.value + 'T12:00:00');
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  if (target.getTime() <= today.getTime()) {
+    out.innerHTML = 'Target passed or today — confirm with fulfillment.';
+    return;
+  }
+  const bd = bizDaysBetween(today, target);
+  out.textContent = bd + ' business days to go-live target';
+}
+
+let ledgerRows = [];
+function loadLedger() {
+  try {
+    const raw = localStorage.getItem(LS_LEDGER);
+    if (raw === null) {
+      ledgerRows = [
+        { name: 'Demo — Acme HVAC', mrr: 397, share: 79.4, live: daysAgoIso(45) },
+        { name: 'Demo — Harbor Plumbing', mrr: 397, share: 79.4, live: daysAgoIso(10) }
+      ];
+    } else {
+      ledgerRows = JSON.parse(raw);
+      if (!Array.isArray(ledgerRows)) ledgerRows = [];
+    }
+  } catch {
+    ledgerRows = [];
+  }
+  renderLedger();
+}
+function daysAgoIso(d) {
+  const x = new Date();
+  x.setDate(x.getDate() - d);
+  return x.toISOString().slice(0, 10);
+}
+function holdStatus(goLiveIso) {
+  const live = new Date(goLiveIso + 'T12:00:00');
+  const end = new Date(live);
+  end.setDate(end.getDate() + 31);
+  const now = new Date();
+  if (now < end) {
+    const days = Math.ceil((end - now) / 86400000);
+    return { cls: 'in-hold', text: 'In hold · ~' + days + ' d left' };
+  }
+  return { cls: 'released', text: 'Released' };
+}
+function renderLedger() {
+  const tb = document.getElementById('ledger-body');
+  if (!tb) return;
+  tb.innerHTML = ledgerRows.map((r, i) => {
+    const st = holdStatus(r.live);
+    return `<tr>
+      <td>${escapeHtml(r.name)} <button type="button" class="res-link" style="margin-left:6px;padding:4px 8px;font-size:0.6rem" onclick="ledgerDel(${i})">×</button></td>
+      <td>$${Number(r.mrr).toFixed(0)}</td>
+      <td>$${Number(r.share).toFixed(2)}</td>
+      <td>${escapeHtml(r.live)}</td>
+      <td><span class="hold-pill ${st.cls}">${st.text}</span></td>
+    </tr>`;
+  }).join('');
+}
+function ledgerAddRow() {
+  const name = document.getElementById('led-name')?.value.trim();
+  if (!name) {
+    showToast('Client label required');
+    return;
+  }
+  const mrr = Math.max(0, parseFloat(document.getElementById('led-mrr')?.value || '0'));
+  const live = document.getElementById('led-live')?.value || new Date().toISOString().slice(0, 10);
+  const share = mrr * 0.2;
+  ledgerRows.push({ name, mrr, share, live });
+  localStorage.setItem(LS_LEDGER, JSON.stringify(ledgerRows));
+  renderLedger();
+  document.getElementById('led-name').value = '';
+  showToast('Ledger updated', true);
+}
+function ledgerDel(i) {
+  ledgerRows.splice(i, 1);
+  localStorage.setItem(LS_LEDGER, JSON.stringify(ledgerRows));
+  renderLedger();
+}
+
+function runGapAi() {
+  const raw = (document.getElementById('gap-ai-in')?.value || '').toLowerCase();
+  const out = document.getElementById('gap-ai-out');
+  if (!out) return;
+  const lines = [];
+  if (/jobber|housecall|servicetitan|st\b|fsm|dispatch/.test(raw)) lines.push('Stack signal: Operations platform in place — position DRIFTFORGE as the closeout + client-facing documentation layer (not a rip-and-replace).');
+  if (/invoice|dispute|chargeback|warranty/.test(raw)) lines.push('Pain signal: Financial friction — emphasize timestamped artifacts and client-readable summaries (NoteRelay / CloseDoc narrative).');
+  if (/municipal|city|county|procurement|compliance/.test(raw)) lines.push('Vertical: Municipal — lead with logic brief + audit-friendly record trail; avoid promising custom compliance scope beyond published materials.');
+  if (/construction|gc|general contractor|lien/.test(raw)) lines.push('Vertical: Construction / GC — packet discipline across subs; photo + progress trail without slowing crews.');
+  if (/roof|hvac|plumb|electric/.test(raw)) lines.push('Trade field: Map the "last 10%" of the job story the homeowner and adjuster actually read.');
+  if (!lines.length) lines.push('Add more context (stack name, dispute pattern, or vertical). Example: "Jobber + invoice disputes in commercial HVAC."');
+  out.style.display = 'block';
+  out.innerHTML = '<strong>Logic assistant (local rules)</strong><br><br>' + lines.map(l => '· ' + l).join('<br>');
+}
+
+function buildMemo() {
+  const acc = document.getElementById('memo-acc')?.value.trim() || '[Account]';
+  const path = document.getElementById('memo-path')?.value.trim() || '[Threshold path]';
+  const terms = document.getElementById('memo-terms')?.value.trim() || '[Internal terms]';
+  const pre = document.getElementById('memo-out');
+  if (!pre) return;
+  pre.style.display = 'block';
+  pre.textContent =
+`DRIFTFORGE — ENTERPRISE DEAL MEMO (DRAFT)
+Account: ${acc}
+Threshold / path: ${path}
+Commercial summary (internal): ${terms}
+
+Attestation: Pricing was not shown to the client prior to this memo route.
+Partner: ${localStorage.getItem(LS_NAME) || 'PARTNER'}
+Prepared: ${new Date().toISOString()}
+
+Signatures: Partner _________________  DRIFTFORGE _________________
+`;
+}
+
+function downloadStub(kind, filename) {
+  const bodies = {
+    w9: 'W-9 checklist (stub)\n\n1) Legal name matches banking.\n2) Tax classification ticked.\n3) Send executed W-9 to partners@driftforgesystems.com.\n',
+    agreement: 'Partner agreement outline (stub)\n\n· Territory / non-exclusivity sections\n· Revenue share and 31-day setup hold\n· Fulfillment handoff definition\nRequest full PDF from partners@driftforgesystems.com\n',
+    memo: 'Deal memo shell (stub)\n\nAccount:\nThreshold rationale:\nApproved tiers:\nSign-off block:\n'
+  };
+  const blob = new Blob([bodies[kind] || bodies.w9], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Download started', true);
+}
+
+function runScaleTracker() {
+  const n = Math.max(0, parseInt(document.getElementById('scale-clients')?.value || '0', 10));
+  const fill = document.getElementById('scale-fill');
+  const stat = document.getElementById('scale-status');
+  let pct = (n / 16) * 50;
+  if (n >= 16) {
+    pct = 100;
+  } else if (n >= 6) {
+    pct = 50 + ((n - 6) / 10) * 50;
+  } else if (n >= 1) {
+    pct = (n / 5) * 50;
+  }
+  if (fill) fill.style.width = Math.min(100, Math.max(4, pct)) + '%';
+  if (stat) {
+    stat.textContent =
+      n <= 5
+        ? 'Provisional (1–5): 20% setup share — ' + Math.max(0, 6 - n) + ' more active to Franchise (30%).'
+        : n <= 15
+          ? 'Franchise (6–15): 30% setup — ' + Math.max(0, 16 - n) + ' more to Elite (35%).'
+          : 'Elite (16+): 35% setup share on qualifying deals.';
+  }
+}
+
+function runRetirement() {
+  const cur = Math.max(0, parseFloat(document.getElementById('ret-cur')?.value || '0'));
+  const add = Math.max(0, parseFloat(document.getElementById('ret-add')?.value || '0'));
+  const yrs = Math.max(1, parseInt(document.getElementById('ret-yrs')?.value || '20', 10));
+  const rate = Math.max(0, parseFloat(document.getElementById('ret-rate')?.value || '7') / 100);
+  const m = yrs * 12;
+  const rm = rate / 12;
+  let fv = cur * Math.pow(1 + rm, m);
+  if (rm > 0) fv += add * ((Math.pow(1 + rm, m) - 1) / rm);
+  else fv += add * m;
+  const el = document.getElementById('ret-out');
+  if (el) {
+    el.innerHTML =
+      '<strong>Illustrative balance at retirement:</strong> <span class="calc-big">$' +
+      Math.round(fv).toLocaleString() +
+      '</span><br>Assumes constant nominal return and monthly adds — not advice.';
+  }
+}
+
+function runLegacy() {
+  const mo = Math.max(0, parseFloat(document.getElementById('leg-month')?.value || '0'));
+  const yrs = Math.max(1, parseInt(document.getElementById('leg-yrs')?.value || '25', 10));
+  const disc = Math.max(0.01, parseFloat(document.getElementById('leg-disc')?.value || '8') / 100);
+  const months = yrs * 12;
+  const rm = disc / 12;
+  let pv = 0;
+  for (let i = 1; i <= months; i++) pv += mo / Math.pow(1 + rm, i);
+  const el = document.getElementById('leg-out');
+  if (el) {
+    el.innerHTML =
+      '<strong>Present value of modeled residual stream:</strong> <span class="calc-big">$' +
+      Math.round(pv).toLocaleString() +
+      '</span><br>Simplified PV of level monthly cash flows at your discount rate — estate/succession lens only.';
+  }
+}
+
+let briefItems = [];
+function loadBrief() {
+  try {
+    briefItems = JSON.parse(localStorage.getItem(LS_BRIEF) || '[]');
+  } catch {
+    briefItems = [];
+  }
+  renderBriefQueue();
+}
+function briefAdd() {
+  const vert = document.getElementById('brief-vert')?.value || 'General';
+  const body = document.getElementById('brief-body')?.value.trim();
+  if (!body) {
+    showToast('Describe the logic leak');
+    return;
+  }
+  briefItems.unshift({
+    vert,
+    body,
+    at: new Date().toISOString()
+  });
+  localStorage.setItem(LS_BRIEF, JSON.stringify(briefItems));
+  document.getElementById('brief-body').value = '';
+  renderBriefQueue();
+  showToast('Brief saved locally', true);
+}
+function renderBriefQueue() {
+  const el = document.getElementById('brief-queue');
+  if (!el) return;
+  el.innerHTML =
+    briefItems.length === 0
+      ? '<p style="color:var(--text3);font-size:0.88rem">No briefs yet.</p>'
+      : briefItems
+          .map(
+            (b, i) =>
+              `<div class="brief-item"><div class="meta">${escapeHtml(b.vert)} · ${escapeHtml(b.at)}</div><div>${escapeHtml(b.body)}</div><button type="button" class="res-link" style="margin-top:8px" onclick="briefDel(${i})">Remove</button></div>`
+          )
+          .join('');
+}
+function briefDel(i) {
+  briefItems.splice(i, 1);
+  localStorage.setItem(LS_BRIEF, JSON.stringify(briefItems));
+  renderBriefQueue();
+}
+
+const TRAFFIC_CAPTIONS = {
+  green: '3 business days — under 50% weekly capacity',
+  yellow: 'Up to 5 business days — high demand (50–80%)',
+  red: 'Use confirmed go-live date — queue active (>80%)'
+};
+
+function dfInitPulseBadge() {
+  const badge = document.getElementById('df-pulse-badge');
+  const dot = document.getElementById('df-pulse-dot');
+  const txt = document.getElementById('df-pulse-text');
+  if (!badge || !dot || !txt) return;
+
+  const colors = { green: '#00FF41', yellow: '#FFD700', red: '#FF3B3B' };
+  function readCap() {
+    const raw = localStorage.getItem(LS_CAP) || 'green';
+    return (raw === 'yellow' || raw === 'red' || raw === 'green') ? raw : 'green';
+  }
+  function apply(cap) {
+    const c = colors[cap] || colors.green;
+    badge.style.borderColor = cap === 'green' ? 'rgba(0,255,65,0.4)' : cap === 'yellow' ? 'rgba(255,215,0,0.35)' : 'rgba(255,59,59,0.35)';
+    badge.style.color = c;
+    dot.style.background = c;
+    txt.textContent = `SYSTEM STATUS: CAPACITY ${cap.toUpperCase()}`;
+  }
+
+  let last = null;
+  apply(readCap());
+  setInterval(() => {
+    const cur = readCap();
+    if (cur !== last) {
+      last = cur;
+      apply(cur);
+    }
+  }, 600);
+}
+
+function dfInitResidualForecast() {
+  const trucksEl = document.getElementById('df-trucks');
+  const tierEl = document.getElementById('df-tier');
+  const foundingEl = document.getElementById('df-founding');
+  const trucksBig = document.getElementById('df-trucks-big');
+  const dividendEl = document.getElementById('df-dividend');
+  const annualEl = document.getElementById('df-annual');
+  const rateLabel = document.getElementById('df-rate-label');
+  if (!trucksEl || !tierEl || !foundingEl || !trucksBig || !dividendEl || !annualEl || !rateLabel) return;
+
+  const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  function setFill() {
+    const min = +trucksEl.min, max = +trucksEl.max, v = +trucksEl.value;
+    const pct = ((v - min) / (max - min)) * 100;
+    trucksEl.style.setProperty('--df-fill', `${pct}%`);
+  }
+  function dfMaskForecastTierSelect() {
+    const locked = !isDemoUnlocked();
+    tierEl.querySelectorAll('option').forEach(o => {
+      if (!o.dataset.full) o.dataset.full = o.textContent;
+      o.textContent = locked ? (o.textContent.split('(')[0] || 'Tier').trim() : o.dataset.full;
+    });
+  }
+  function calc() {
+    const trucks = Math.max(1, parseInt(trucksEl.value, 10) || 25);
+    const tier = Math.max(0, parseFloat(tierEl.value) || 397);
+    const rate = foundingEl.checked ? 0.20 : 0.15;
+    const monthly = trucks * tier * rate;
+    trucksBig.textContent = `${trucks} TRUCKS`;
+    if (!isDemoUnlocked()) {
+      dividendEl.textContent = `PROJECTED MONTHLY DIVIDEND: DEMO`;
+      annualEl.textContent = `Annual run-rate: DEMO`;
+    } else {
+      dividendEl.textContent = `PROJECTED MONTHLY DIVIDEND: ${fmt(monthly)}`;
+      annualEl.textContent = `Annual run-rate: ${fmt(monthly * 12)}`;
+    }
+    rateLabel.textContent = foundingEl.checked ? 'ON (20% MRR)' : 'OFF (15% MRR)';
+    setFill();
+  }
+
+  trucksEl.addEventListener('input', calc);
+  tierEl.addEventListener('change', calc);
+  foundingEl.addEventListener('change', calc);
+  dfMaskForecastTierSelect();
+  calc();
+}
+
+function dfMaskAllPricingNumbers() {
+  const locked = !isDemoUnlocked();
+
+  // Mask forecast tier labels (no $ values visible when locked)
+  const ft = document.getElementById('df-tier');
+  if (ft) {
+    ft.querySelectorAll('option').forEach(o => {
+      if (!o.dataset.full) o.dataset.full = o.textContent;
+      o.textContent = locked ? (o.dataset.full.split('(')[0] || 'Tier').trim() : o.dataset.full;
+    });
+  }
+
+  // When locked, hard-mask any visible $ strings outside existing DEMO covers
+  // (Pricing table, calc results, and quote builder are already covered, but this closes any stray leaks.)
+  document.querySelectorAll('body *:not(script):not(style)').forEach(el => {
+    if (!locked) {
+      if (el.dataset && el.dataset.dfFullText) el.textContent = el.dataset.dfFullText;
+      return;
+    }
+    if (!el || !el.childNodes || el.childNodes.length !== 1 || el.childNodes[0].nodeType !== Node.TEXT_NODE) return;
+    const t = el.textContent;
+    if (!t || t.indexOf('$') === -1) return;
+    if (!el.dataset.dfFullText) el.dataset.dfFullText = t;
+    el.textContent = t.replace(/\$[0-9][0-9,]*(\.[0-9]{1,2})?/g, 'DEMO');
+  });
+}
+
+function showToast(msg, ok) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (ok) t.style.borderColor = 'rgba(0,212,180,0.4)';
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function go(sec) {
+  document.querySelectorAll('.header-nav a').forEach(a => a.classList.toggle('active', a.dataset.section === sec));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('sec-' + sec);
+  if (el) el.classList.add('active');
+  if (sec === 'calc') {
+    runCalc();
+    runRetirement();
+    runLegacy();
+  }
+  if (sec === 'tools') buildQuote();
+  if (sec === 'ledger') tickFclock();
+}
+
+document.querySelectorAll('.header-nav a').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.section); });
+});
+
+function initTrafficLights() {
+  const cap = localStorage.getItem(LS_CAP) || 'green';
+  const capEl = document.getElementById('traffic-caption');
+  document.querySelectorAll('.traffic-dot').forEach(btn => {
+    const on = btn.dataset.cap === cap;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on);
+    btn.addEventListener('click', () => {
+      localStorage.setItem(LS_CAP, btn.dataset.cap);
+      document.querySelectorAll('.traffic-dot').forEach(b => {
+        const active = b.dataset.cap === btn.dataset.cap;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active);
+      });
+      if (capEl) capEl.textContent = TRAFFIC_CAPTIONS[btn.dataset.cap] || TRAFFIC_CAPTIONS.green;
+    });
+  });
+  if (capEl) capEl.textContent = TRAFFIC_CAPTIONS[cap] || TRAFFIC_CAPTIONS.green;
+}
+
+function editName() {
+  const cur = localStorage.getItem(LS_NAME) || 'PARTNER';
+  const n = prompt('Display name:', cur);
+  if (n && n.trim()) {
+    localStorage.setItem(LS_NAME, n.trim().toUpperCase());
+    document.getElementById('partner-name').textContent = n.trim().toUpperCase();
+    showToast('Name saved', true);
+  }
+}
+
+function phaseRates(n) {
+  let setupPct, mrrStd;
+  if (n <= 5) { setupPct = 0.20; mrrStd = 0.15; }
+  else if (n <= 15) { setupPct = 0.30; mrrStd = 0.18; }
+  else { setupPct = 0.35; mrrStd = 0.20; }
+  return { setupPct, mrrStd };
+}
+
+function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
+  const { setupPct, mrrStd } = phaseRates(activeCount);
+  const setup = setupFee * setupPct;
+  let mrr;
+  if (clientPrice <= 997) {
+    mrr = clientPrice * (founding ? 0.20 : mrrStd);
+  } else {
+    const baseOn997 = founding ? 0.20 * 997 : mrrStd * 997;
+    mrr = baseOn997 + 0.35 * (clientPrice - 997);
+  }
+  return { mrr, setup, setupPct, mrrPct: founding ? 0.20 : mrrStd };
+}
+
+function runCalc() {
+  const founding = document.getElementById('calc-founding').value === 'founding';
+  const clients = Math.max(0, parseInt(document.getElementById('calc-clients').value, 10) || 0);
+  const newPm = Math.max(0, parseInt(document.getElementById('calc-newpm').value, 10) || 0);
+  const months = Math.max(1, parseInt(document.getElementById('calc-months').value, 10) || 12);
+  const [cp, su] = document.getElementById('calc-tier').value.split('|').map(Number);
+  const ent = parseFloat(document.getElementById('calc-ent').value) || 0;
+
+  const cur = mrrSharePerClient(cp, su, clients, founding);
+  const monthlyBook = clients * cur.mrr;
+  let entLine = '';
+  if (ent >= 997) {
+    const e = mrrSharePerClient(ent, Math.max(su, 1500), clients, founding);
+    entLine = `<br><br><span class="calc-big">+ One enterprise @ $${ent}/mo (illustrative)</span><br>Est. monthly share from that client: <strong>$${e.mrr.toFixed(2)}</strong>`;
+  }
+
+  document.getElementById('calc-results').innerHTML =
+    `<strong>Phase:</strong> ${clients <= 5 ? 'Provisional (1–5)' : clients <= 15 ? 'Franchise (6–15)' : 'Elite (16+)'}<br>` +
+    `<strong>Setup % / MRR %:</strong> ${(cur.setupPct * 100).toFixed(0)}% setup · ${(cur.mrrPct * 100).toFixed(0)}% MRR${founding ? ' (founding locks MRR at 20% except enterprise overage rule)' : ''}<br>` +
+    `<strong>Per client (this tier):</strong> ~$${cur.mrr.toFixed(2)}/mo MRR share · $${cur.setup.toFixed(2)} setup (one-time, after hold)<br>` +
+    `<strong>Whole book (same tier):</strong> ~$${monthlyBook.toFixed(2)}/mo recurring` + entLine;
+
+  document.getElementById('calc-stats').innerHTML =
+    `<div class="stat-box"><div class="stat-val">${clients}</div><div class="stat-lbl">Active clients</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${monthlyBook.toFixed(0)}</div><div class="stat-lbl">Est. MRR share / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">${(cur.setupPct * 100).toFixed(0)}%</div><div class="stat-lbl">Setup rate</div></div>` +
+    `<div class="stat-box"><div class="stat-val">${(cur.mrrPct * 100).toFixed(0)}%</div><div class="stat-lbl">MRR rate (std.)</div></div>`;
+
+  const tbody = document.getElementById('calc-tbody');
+  tbody.innerHTML = '';
+  let book = clients;
+  for (let m = 0; m <= Math.min(months, 36); m++) {
+    if (m > 0) book += newPm;
+    const r = mrrSharePerClient(cp, su, Math.max(1, book), founding);
+    const total = book * r.mrr;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${m}</td><td>${book}</td><td>$${total.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+function unlockDemo() {
+  localStorage.setItem(LS_DEMO, '1');
+  localStorage.setItem(LS_UNLOCK, '1');
+  document.getElementById('pricing-lock')?.classList.remove('locked');
+  document.getElementById('calc-demo-wrap')?.classList.remove('locked');
+  document.getElementById('qb-demo-wrap')?.classList.remove('locked');
+  maskTierSelects();
+  dfMaskAllPricingNumbers();
+  applyEntFieldMask();
+  runCalc();
+  buildQuote();
+  showToast('DEMO unlocked on this device', true);
+}
+function maskTierSelects() {
+  const locked = !isDemoUnlocked();
+  const shortName = { '197|250': 'Starter', '397|500': 'Growth', '697|1000': 'Scale', '997|1500': 'Commercial' };
+  document.querySelectorAll('#calc-tier option').forEach(o => {
+    if (!o.dataset.full) o.dataset.full = o.textContent;
+    o.textContent = locked ? (shortName[o.value] || 'Tier') + ' tier' : o.dataset.full;
+  });
+  const qbShort = { '197|250|Starter': 'Starter', '397|500|Growth': 'Growth', '697|1000|Scale': 'Scale', '997|1500|Commercial': 'Commercial' };
+  document.querySelectorAll('#qb-tier option').forEach(o => {
+    if (!o.dataset.full) o.dataset.full = o.textContent;
+    o.textContent = locked ? (qbShort[o.value] || 'Tier') + ' tier' : o.dataset.full;
+  });
+}
+
+function applyEntFieldMask() {
+  const locked = !isDemoUnlocked();
+  const lab = document.getElementById('calc-ent-label');
+  const inp = document.getElementById('calc-ent');
+  if (lab) lab.textContent = locked ? 'Optional: Enterprise scenario (unlock DEMO for modeling)' : 'Optional: Enterprise client price ($/mo)';
+  if (inp) {
+    inp.placeholder = locked ? 'Hidden until DEMO unlock' : 'e.g. 3000';
+    inp.disabled = locked;
+  }
+}
+
+function buildQuote() {
+  const out = document.getElementById('qb-out');
+  if (!out) return;
+  const co = (document.getElementById('qb-co').value || '[Company]').toUpperCase();
+  if (!isDemoUnlocked()) {
+    out.textContent = `DRIFTFORGE — ${co}\n\nUnlock DEMO on this device to generate a quote with approved tier pricing and revenue-share lines.\n\nClose (no numbers): "We'll confirm tier and setup on the fulfillment handoff. Go-live within three business days when fulfillment capacity is green."`;
+    return;
+  }
+  const [p, s, name] = document.getElementById('qb-tier').value.split('|');
+  const monthly = +p, setup = +s;
+  const mrr = Math.round(monthly * 0.2);
+  const setupE = Math.round(setup * 0.2);
+  out.textContent =
+`DRIFTFORGE QUOTE — ${co}
+${name} — $${monthly}/mo · Setup $${setup}
+Your revenue share (founding 20% illustrative): $${mrr}/mo + $${setupE} setup
+Close: "Setup is $${setup} one-time, then $${monthly}/mo. Go-live within three business days when capacity is green."`;
+}
+
+function copyEl(id) {
+  const t = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(() => showToast('Copied', true));
+}
+function copyText(t) {
+  navigator.clipboard.writeText(t.trim()).then(() => showToast('Copied', true));
+}
+
+function copyVaultScript(key) {
+  const t = VAULT_SCRIPTS[key];
+  if (t) copyText(t);
+}
+
+function saveVaultMeet() {
+  localStorage.setItem(LS_MEET, document.getElementById('vault-meet').value);
+}
+function saveVaultFollow() {
+  localStorage.setItem(LS_FOLLOW, document.getElementById('vault-follow').value);
+}
+function loadVaultExtras() {
+  const m = document.getElementById('vault-meet');
+  const f = document.getElementById('vault-follow');
+  if (m) m.value = localStorage.getItem(LS_MEET) || '';
+  if (f) f.value = localStorage.getItem(LS_FOLLOW) || '';
+}
+
+let rolo = [];
+function loadRolo() {
+  try { rolo = JSON.parse(localStorage.getItem(LS_ROLO) || '[]'); } catch { rolo = []; }
+  renderRolo();
+}
+function saveRolo() {
+  localStorage.setItem(LS_ROLO, JSON.stringify(rolo));
+  renderRolo();
+}
+function renderRolo() {
+  const el = document.getElementById('rolo-list');
+  el.innerHTML = rolo.map((r, i) => `
+    <div class="rolo-item">
+      <strong>${escapeHtml(r.name)}</strong> · ${escapeHtml(r.company)}
+      <span style="color:var(--text3)">${escapeHtml(r.phone)} ${escapeHtml(r.email)}</span>
+      ${r.notes ? `<div style="width:100%;color:var(--text3);font-size:0.82rem">${escapeHtml(r.notes)}</div>` : ''}
+      <button type="button" onclick="roloDel(${i})">Remove</button>
+    </div>`).join('') || '<p style="color:var(--text3);font-size:0.88rem">No contacts yet.</p>';
+}
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+function roloAdd() {
+  const name = document.getElementById('ro-name').value.trim();
+  if (!name) { showToast('Name required'); return; }
+  rolo.push({
+    name,
+    company: document.getElementById('ro-co').value.trim(),
+    phone: document.getElementById('ro-ph').value.trim(),
+    email: document.getElementById('ro-em').value.trim(),
+    notes: document.getElementById('ro-no').value.trim()
+  });
+  document.getElementById('ro-name').value = '';
+  document.getElementById('ro-co').value = '';
+  document.getElementById('ro-ph').value = '';
+  document.getElementById('ro-em').value = '';
+  document.getElementById('ro-no').value = '';
+  saveRolo();
+  showToast('Saved locally', true);
+}
+function roloDel(i) {
+  rolo.splice(i, 1);
+  saveRolo();
+}
+
+function saveVaultGoals() {
+  localStorage.setItem(LS_GOAL, document.getElementById('vault-goal').value);
+  localStorage.setItem(LS_STRAT, document.getElementById('vault-strat').value);
+}
+function loadVaultGoals() {
+  document.getElementById('vault-goal').value = localStorage.getItem(LS_GOAL) || '';
+  document.getElementById('vault-strat').value = localStorage.getItem(LS_STRAT) || '';
+}
+
+function exportVaultCsv() {
+  let rows;
+  try { rows = JSON.parse(localStorage.getItem(LS_ROLO) || '[]'); } catch { rows = []; }
+  if (!rows.length) { showToast('Rolodex empty'); return; }
+  const header = 'name,company,phone,email,notes';
+  const lines = rows.map(r => [r.name, r.company, r.phone, r.email, r.notes].map(f => `"${String(f).replace(/"/g, '""')}"`).join(','));
+  const blob = new Blob([header + '\n' + lines.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'driftforge-vault-rolo.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('CSV downloaded', true);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initLoginGate();
+  initDemoTabs();
+  document.getElementById('partner-name').textContent = localStorage.getItem(LS_NAME) || 'PARTNER';
+  initTrafficLights();
+  dfInitPulseBadge();
+  dfInitResidualForecast();
+  loadLedger();
+  loadBrief();
+  runScaleTracker();
+  runRetirement();
+  runLegacy();
+  tickFclock();
+  document.getElementById('fclock-date')?.addEventListener('change', tickFclock);
+  setInterval(tickFclock, 60000);
+  if (isDemoUnlocked()) {
+    document.getElementById('pricing-lock')?.classList.remove('locked');
+    document.getElementById('calc-demo-wrap')?.classList.remove('locked');
+    document.getElementById('qb-demo-wrap')?.classList.remove('locked');
+  }
+  maskTierSelects();
+  dfMaskAllPricingNumbers();
+  applyEntFieldMask();
+  loadRolo();
+  loadVaultGoals();
+  loadVaultExtras();
+  runCalc();
+  buildQuote();
+});
+</script>
+</body>
+</html>
