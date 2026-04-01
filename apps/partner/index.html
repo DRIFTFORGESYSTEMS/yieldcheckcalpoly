@@ -717,6 +717,178 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 .scale-fill{height:100%;background:linear-gradient(90deg,#14b8a6,var(--teal),var(--amber),#fbbf24);border-radius:999px;transition:width 0.35s var(--ease-out);box-shadow:0 0 12px rgba(0,212,180,0.25)}
 .scale-markers{display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:4px;text-transform:uppercase}
 
+.tier-showcase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
+.tier-showcase-card{
+  position:relative;
+  border-radius:var(--radius-lg);
+  padding:1.35rem 1.5rem;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.1);
+  background:linear-gradient(155deg,rgba(255,255,255,0.06) 0%,rgba(8,10,18,0.88) 55%);
+  box-shadow:0 12px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.tier-showcase-scale{border-color:rgba(245,158,11,0.35)}
+.tier-showcase-enterprise{border-color:rgba(168,85,247,0.4)}
+.tier-showcase-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--amber2);
+  margin-bottom:12px;
+  opacity:0.95;
+}
+.tier-showcase-enterprise .tier-showcase-eyebrow{color:#c4b5fd}
+.tier-mega-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.35rem 1rem;margin-bottom:14px}
+.tier-mega-num{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2.75rem,6vw,3.35rem);
+  font-weight:800;
+  line-height:0.95;
+  letter-spacing:-0.03em;
+  background:linear-gradient(135deg,#fff 10%,var(--amber) 55%,#ea580c 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 20px rgba(245,158,11,0.25));
+}
+.tier-showcase-enterprise .tier-mega-num{background:linear-gradient(135deg,#faf5ff 5%,#c4b5fd 45%,#a855f7 90%);filter:drop-shadow(0 4px 24px rgba(168,85,247,0.3))}
+.tier-mega-ent{font-size:clamp(2.35rem,5vw,2.95rem)}
+.tier-mega-sm{font-size:clamp(1.85rem,4vw,2.35rem)}
+.tier-mega-highlight{background:linear-gradient(90deg,#4ade80,#00FF41);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tier-mega-suffix{font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:500;color:var(--text2);margin-left:2px}
+.tier-mega-divider{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:300;color:var(--text3);opacity:0.5}
+.tier-stat-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.tier-pill-stat{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-start;
+  padding:10px 14px;
+  border-radius:12px;
+  background:rgba(245,158,11,0.12);
+  border:1px solid rgba(245,158,11,0.35);
+}
+.tier-pill-num{font-family:'Outfit',sans-serif;font-size:1.65rem;font-weight:800;color:var(--amber);line-height:1}
+.tier-pill-lbl{font-size:0.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px}
+.tier-pill-meta{font-size:0.78rem;color:var(--text3)}
+.tier-example-box{
+  margin-top:6px;
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  background:rgba(0,255,65,0.06);
+  border:1px solid rgba(0,255,65,0.22);
+  font-size:0.88rem;
+  color:var(--text2);
+  line-height:1.55;
+}
+.tier-example-label{
+  display:block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem;
+  letter-spacing:0.12em;
+  color:rgba(0,255,65,0.85);
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.tier-showcase-foot{font-size:0.82rem;color:var(--text2);line-height:1.55;margin:0;opacity:0.92}
+
+.setup-phase-visual{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 12px}
+@media(max-width:640px){.setup-phase-visual{grid-template-columns:1fr}}
+.setup-phase-card{
+  text-align:center;
+  padding:14px 12px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(8,10,18,0.65);
+  transition:border-color 0.25s var(--ease-out),box-shadow 0.25s,transform 0.25s;
+}
+.setup-phase-card .phase-pct{
+  font-family:'Outfit',sans-serif;
+  font-size:2rem;
+  font-weight:800;
+  line-height:1;
+  background:linear-gradient(180deg,var(--text),var(--text3));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.setup-phase-card .phase-name{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-top:8px}
+.setup-phase-card .phase-range{font-size:0.72rem;color:var(--text2);margin-top:4px}
+.setup-phase-card.is-active{
+  border-color:rgba(245,158,11,0.5);
+  background:linear-gradient(165deg,rgba(245,158,11,0.15),rgba(12,14,22,0.9));
+  box-shadow:0 0 28px rgba(245,158,11,0.12),inset 0 1px 0 rgba(255,200,100,.12);
+  transform:translateY(-2px);
+}
+.setup-phase-card.is-active .phase-pct{
+  background:linear-gradient(135deg,#fde68a,var(--amber),#ea580c);
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:drop-shadow(0 2px 12px rgba(245,158,11,0.35));
+}
+
+.intake-strategic-h2{
+  font-family:'Outfit','Rajdhani',sans-serif;
+  font-size:0.82rem;
+  font-weight:700;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin:1.25rem 0 0.65rem;
+  grid-column:1/-1;
+}
+.intake-strategic-h2:first-child{margin-top:0}
+.intake-check-grid{display:grid;gap:10px;margin-top:6px}
+.intake-check-grid label{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  cursor:pointer;
+  font-size:0.88rem;
+  color:var(--text2);
+  line-height:1.45;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.08);
+  background:rgba(8,10,18,0.45);
+  transition:border-color 0.2s,background 0.2s;
+}
+.intake-check-grid label:hover{border-color:rgba(245,158,11,0.25)}
+.intake-check-grid input{width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--amber)}
+.intake-friction-hint{
+  font-size:0.82rem;
+  line-height:1.55;
+  color:var(--teal);
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  background:rgba(0,212,180,0.08);
+  border:1px solid rgba(0,212,180,0.22);
+  margin-top:8px;
+}
+.intake-founder-flag{
+  display:none;
+  margin-top:8px;
+  padding:10px 12px;
+  font-size:0.82rem;
+  color:#fcd34d;
+  background:rgba(245,158,11,0.1);
+  border:1px solid rgba(245,158,11,0.35);
+  border-radius:10px;
+}
+.intake-founder-flag.show{display:block}
+.intake-infra-note{
+  font-size:0.78rem;
+  color:var(--text2);
+  line-height:1.55;
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(56,189,248,0.25);
+  background:rgba(56,189,248,0.06);
+}
+
 .fclock-card{
   background:linear-gradient(145deg,rgba(0,212,180,0.12),rgba(245,158,11,0.06) 50%,rgba(8,12,22,0.5) 100%);
   border:1px solid rgba(0,212,180,0.28);
@@ -833,20 +1005,32 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   <div class="card">
     <div class="card-head"><h2 class="card-title">Wealth snapshot — Scale vs Enterprise</h2></div>
     <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Illustrative <strong>founding</strong> economics on published list math (Bible v1.5 / Agreement V11.3). Full tier grid: <strong>Pricing</strong> (DEMO unlock).</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
-      <div class="calc-out" style="margin:0">
-        <div class="sec-head" style="margin-top:0">Scale tier</div>
-        <strong>$697/mo</strong> list · <strong>$1,000</strong> setup.<br>
-        ~<strong>$139.40/mo</strong> MRR share per active client @ 20% founding.<br>
-        Setup share: <strong>20% / 30% / 35%</strong> of the $1,000 setup by Provisional → Franchise → Elite book phase (after 31-day hold from Go-Live).
-      </div>
-      <div class="calc-out" style="margin:0">
-        <div class="sec-head" style="margin-top:0">Enterprise (starts $1,500/mo)</div>
-        List SKUs top out at Commercial; <strong>Enterprise billing begins at $1,500/mo</strong> with a signed Deal Memo before pricing is shown.<br>
-        Founding: <strong>20%</strong> of billed MRR + <strong>35%</strong> of every dollar of MRR <strong>above $1,500/mo</strong>.<br>
-        Example <strong>$1,800/mo</strong> → <strong>$465/mo</strong> partner share ($360 + $105).<br>
-        Setup: progressive share on the base + <strong>35% partner share on setup fees above the $1,500</strong> commercial setup floor.
-      </div>
+    <div class="tier-showcase-grid">
+      <article class="tier-showcase-card tier-showcase-scale" aria-label="Scale tier economics">
+        <div class="tier-showcase-eyebrow">Scale tier · published list</div>
+        <div class="tier-mega-row">
+          <div><span class="tier-mega-num">$697</span><span class="tier-mega-suffix">/mo</span></div>
+          <span class="tier-mega-divider">+</span>
+          <div><span class="tier-mega-num tier-mega-sm">$1,000</span><span class="tier-mega-suffix">setup</span></div>
+        </div>
+        <div class="tier-stat-line">
+          <span class="tier-pill-stat"><span class="tier-pill-num">$139.40</span><span class="tier-pill-lbl">Est. MRR share / client</span></span>
+          <span class="tier-pill-meta">@ 20% founding</span>
+        </div>
+        <p class="tier-showcase-foot">Setup share ladders <strong>20% → 30% → 35%</strong> by Provisional → Franchise → Elite book phase (after 31-day hold from Go-Live).</p>
+      </article>
+      <article class="tier-showcase-card tier-showcase-enterprise" aria-label="Enterprise tier economics">
+        <div class="tier-showcase-eyebrow">Enterprise · Deal Memo path</div>
+        <div class="tier-mega-row">
+          <div><span class="tier-mega-num tier-mega-ent">$1,500</span><span class="tier-mega-suffix">/mo floor</span></div>
+        </div>
+        <p class="tier-showcase-foot" style="margin-bottom:10px">List SKUs cap at Commercial. Enterprise billing starts at <strong>$1,500/mo</strong> with a signed Deal Memo <strong>before</strong> the client sees pricing.</p>
+        <div class="tier-example-box">
+          <span class="tier-example-label">Founding math example</span>
+          <strong>$1,800</strong>/mo billed → <span class="tier-mega-num tier-mega-sm tier-mega-highlight" style="font-size:1.75rem">$465</span><span class="tier-mega-suffix">/mo</span> partner share <span style="opacity:0.85">($360 + $105 over-threshold)</span>
+        </div>
+        <p class="tier-showcase-foot" style="margin-top:12px">Progressive setup % on base + <strong>35%</strong> partner share on setup <strong>above the $1,500</strong> commercial setup floor.</p>
+      </article>
     </div>
     <p style="font-size:0.82rem;color:var(--text2);margin-top:14px;line-height:1.6;padding:12px;background:var(--bg1);border-radius:10px;border:1px solid rgba(245,158,11,0.2)"><strong>Above-threshold margin:</strong> For memo-qualified enterprise deals, anything <strong>over</strong> the Enterprise MRR threshold and the Commercial setup floor does not dilute your base rate — it triggers the published <strong>35% partner split on MRR overage</strong> and <strong>35% on setup overage</strong>, layered on top of your standard MRR commission on billed amounts up to the threshold and your progressive setup percentage on the base.</p>
   </div>
@@ -896,6 +1080,11 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
     <div class="form-group" style="max-width:280px;margin-bottom:8px">
       <label class="form-label">Simulated active clients</label>
       <input type="number" id="scale-clients" class="form-input" min="0" value="8" oninput="runScaleTracker()">
+    </div>
+    <div class="setup-phase-visual" aria-hidden="true">
+      <div class="setup-phase-card" id="phase-card-prov"><span class="phase-pct">20%</span><div class="phase-name">Provisional</div><div class="phase-range">1–5 actives</div></div>
+      <div class="setup-phase-card" id="phase-card-fran"><span class="phase-pct">30%</span><div class="phase-name">Franchise</div><div class="phase-range">6–15 actives</div></div>
+      <div class="setup-phase-card" id="phase-card-elite"><span class="phase-pct">35%</span><div class="phase-name">Elite</div><div class="phase-range">16+ actives</div></div>
     </div>
     <div class="scale-track"><div class="scale-fill" id="scale-fill" style="width:33%"></div></div>
     <div class="scale-markers"><span>20% · Prov.</span><span>30% · Fran.</span><span>35% · Elite</span></div>
@@ -1073,7 +1262,9 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   <p class="pg-sub">Submit a lead for fulfillment handoff. Submission is blocked until you attest — with timestamp — that you made <strong>no unauthorized scope or timeline promises</strong> (Bible timelines only).</p>
 
   <div class="card" style="border-color:rgba(245,158,11,0.35)">
-    <div class="card-head"><h2 class="card-title">Lead submission</h2></div>
+    <div class="card-head"><h2 class="card-title">Lead submission · strategic gates</h2></div>
+    <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Constrained fields replace open-ended “context” so fulfillment can qualify vertical fit and modular setup <strong>before</strong> reactive email ping-pong. Complete gates below; optional notes are for edge cases only.</p>
+    <form id="intake-handoff-form" action="javascript:void(0)">
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Prospect company</label><input type="text" id="intake-co" class="form-input" required placeholder="Legal entity name"></div>
       <div class="form-group"><label class="form-label">Primary contact</label><input type="text" id="intake-name" class="form-input" placeholder="Name + title"></div>
@@ -1083,7 +1274,90 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
           <option>Starter</option><option>Growth</option><option>Scale</option><option>Commercial</option><option>Enterprise from $1,500/mo (memo)</option>
         </select>
       </div>
-      <div class="form-group" style="grid-column:1/-1"><label class="form-label">Context (no client pricing promises)</label><textarea id="intake-notes" class="form-input form-textarea" placeholder="Discovery notes — fulfillment confirms numbers."></textarea></div>
+
+      <h3 class="intake-strategic-h2">1 · Industry gate (qualified verticals)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label" for="intake-vertical">Vertical qualification</label>
+        <select id="intake-vertical" class="form-input" required onchange="onIntakeVerticalChange()">
+          <option value="">Select vertical…</option>
+          <option value="hvac">HVAC</option>
+          <option value="plumbing">Plumbing</option>
+          <option value="roofing">Roofing</option>
+          <option value="auto-repair">Auto repair</option>
+          <option value="dealership-service">Dealership service</option>
+          <option value="property-management">Property management</option>
+          <option value="pest-control">Pest control</option>
+          <option value="it-field-service">IT field service</option>
+          <option value="electrical">Electrical</option>
+          <option value="landscaping">Landscaping / grounds</option>
+          <option value="cleaning-commercial">Commercial cleaning</option>
+          <option value="pool-spa">Pool &amp; spa service</option>
+          <option value="other-review">Other (requires founder review)</option>
+        </select>
+        <div id="intake-founder-flag" class="intake-founder-flag" role="status">Founder review triggered — fulfillment will confirm platform fit before quoting.</div>
+      </div>
+
+      <h3 class="intake-strategic-h2">2 · Operational diagnostic (gap matrix)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <span class="form-label">Documented friction points identified</span>
+        <div class="intake-check-grid">
+          <label><input type="checkbox" id="intake-gap-noterelay" value="noterelay"> Missing post-visit client summaries (NoteRelay-style gap).</label>
+          <label><input type="checkbox" id="intake-gap-closedoc" value="closedoc"> No standardized branded closeout PDFs (CloseDoc-style gap).</label>
+          <label><input type="checkbox" id="intake-gap-photosig" value="photosig"> Photo / signature capture or liability documentation gaps.</label>
+        </div>
+      </div>
+
+      <h3 class="intake-strategic-h2">3 · Modular adaptation (client-facing labels)</h3>
+      <div class="form-group">
+        <label class="form-label" for="intake-role">Role label at setup</label>
+        <select id="intake-role" class="form-input" required>
+          <option value="">Select…</option>
+          <option value="technician">Technician</option>
+          <option value="advisor">Advisor</option>
+          <option value="inspector">Inspector</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="intake-doc-title">Document title</label>
+        <select id="intake-doc-title" class="form-input" required>
+          <option value="">Select…</option>
+          <option value="service-report">Service report</option>
+          <option value="inspection-summary">Inspection summary</option>
+          <option value="job-closeout">Job closeout</option>
+        </select>
+      </div>
+
+      <h3 class="intake-strategic-h2">4 · Technical constraints</h3>
+      <div class="form-group">
+        <label class="form-label" for="intake-tech-count">Tech count (field)</label>
+        <select id="intake-tech-count" class="form-input" required>
+          <option value="">Select range…</option>
+          <option value="1-5">1–5 technicians</option>
+          <option value="6-10">6–10 technicians</option>
+          <option value="11+">11+ technicians</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="intake-stack">Current software (competitor friction index)</label>
+        <select id="intake-stack" class="form-input" required>
+          <option value="">Select platform…</option>
+          <option value="jobber">Jobber</option>
+          <option value="servicetitan">ServiceTitan</option>
+          <option value="housecall">Housecall Pro</option>
+          <option value="fieldpulse">FieldPulse</option>
+          <option value="workiz">Workiz</option>
+          <option value="jobnimbus">JobNimbus</option>
+          <option value="simpro">Simpro</option>
+          <option value="none-paper">None / paper / spreadsheets</option>
+          <option value="other-stack">Other / mixed stack</option>
+        </select>
+        <p id="intake-friction-hint" class="intake-friction-hint" aria-live="polite">Pick a platform to preview fulfillment friction themes for handoff.</p>
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Optional notes (no client pricing promises)</label>
+        <textarea id="intake-notes" class="form-input form-textarea" placeholder="Edge cases only — stack details, competitor names, or constraints not covered above."></textarea>
+      </div>
     </div>
     <div class="login-ack-box" style="margin-top:1rem;border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06)">
       <label>
@@ -1092,9 +1366,12 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
       </label>
       <div id="intake-ack-stamp" class="login-ack-ts"></div>
     </div>
-    <div id="intake-err" class="intake-error">Check the attestation box to submit.</div>
-    <button type="button" class="btn-primary" style="margin-top:14px" onclick="submitIntake()">Queue handoff record (local)</button>
-    <p style="font-size:0.78rem;color:var(--text3);margin-top:10px">Prototype: stores a JSON line in your browser only — production wiring goes to ops@ or your CRM.</p>
+    <div id="intake-err" class="intake-error">Complete strategic gates and attestation to submit.</div>
+    <button type="submit" class="btn-primary" style="margin-top:14px">Submit fulfillment handoff</button>
+    </form>
+    <div class="intake-infra-note">
+      <strong>Data integrity (Company Bible):</strong> Production handoffs must persist on the DRIFTFORGE platform via <strong>Supabase</strong> before your <strong>third active partner</strong> — do not rely on browser storage for authoritative records. This UI queues the payload here until the platform intake API is wired; treat local saves as staging only.
+    </div>
   </div>
 </section>
 
@@ -1409,6 +1686,43 @@ const LS_LEDGER = 'pp_ledger_v1';
 const LS_FCLOCK = 'pp_fclock_target';
 const LS_BRIEF = 'pp_logic_briefs';
 
+/** Fulfillment preview lines for intake — maps to Competitor Friction Index themes. */
+const INTAKE_FRICTION_INDEX = {
+  jobber:
+    'Jobber — friction index: modular add-ons vs. one branded closeout narrative; watch NoteRelay + CloseDoc gaps on post-visit summaries.',
+  servicetitan:
+    'ServiceTitan — seat cost & complexity; prospects often want advisor-lighter docs — confirm Technician vs Advisor labels early.',
+  housecall:
+    'Housecall Pro — invoice-to-field handoffs; photo/signature liability and standardized PDF expectations.',
+  fieldpulse:
+    'FieldPulse — smaller-stack ops; CloseDoc + NoteRelay gaps often surface first on intake.',
+  workiz:
+    'Workiz — estimate-to-job documentation consistency; align job closeout titling with fulfillment.',
+  jobnimbus:
+    'JobNimbus — contractor workflow variance; flag mixed mobile capture paths in notes if needed.',
+  simpro:
+    'Simpro — deeper field/org surface area; integration constraints — expand in optional notes.',
+  'none-paper':
+    'Greenfield / paper — highest documentation lift; full gap matrix + modular adaptation review typical.',
+  'other-stack':
+    'Mixed / other — fulfillment maps Competitor Friction Index manually; name systems in optional notes.'
+};
+
+function updateIntakeFrictionHint() {
+  const sel = document.getElementById('intake-stack');
+  const out = document.getElementById('intake-friction-hint');
+  if (!out) return;
+  const v = sel && sel.value;
+  out.textContent = v
+    ? INTAKE_FRICTION_INDEX[v] || 'Fulfillment scores friction on first call from your selection.'
+    : 'Pick a platform to preview fulfillment friction themes for handoff.';
+}
+
+function onIntakeVerticalChange() {
+  const v = document.getElementById('intake-vertical')?.value;
+  document.getElementById('intake-founder-flag')?.classList.toggle('show', v === 'other-review');
+}
+
 function isLoggedIn() {
   const t = parseInt(localStorage.getItem(LS_LOGIN_UNTIL) || '0', 10);
   return t > Date.now();
@@ -1439,12 +1753,22 @@ function initLoginGate() {
   });
 }
 
-function submitIntake() {
-  const ack = document.getElementById('intake-ack-scope')?.checked;
+function submitIntake(ev) {
+  if (ev) ev.preventDefault();
+  const form = document.getElementById('intake-handoff-form');
   const err = document.getElementById('intake-err');
   const stampEl = document.getElementById('intake-ack-stamp');
+  if (form && !form.checkValidity()) {
+    form.reportValidity();
+    err?.classList.remove('show');
+    return;
+  }
+  const ack = document.getElementById('intake-ack-scope')?.checked;
   if (!ack) {
-    err?.classList.add('show');
+    if (err) {
+      err.textContent = 'Check the attestation box to submit.';
+      err.classList.add('show');
+    }
     return;
   }
   err?.classList.remove('show');
@@ -1453,12 +1777,33 @@ function submitIntake() {
     stampEl.textContent = 'Attestation timestamp (UTC): ' + iso;
     stampEl.classList.add('show');
   }
+  const stackKey = document.getElementById('intake-stack')?.value;
+  const vertical = document.getElementById('intake-vertical')?.value;
   const payload = {
     company: document.getElementById('intake-co')?.value.trim(),
     contact: document.getElementById('intake-name')?.value.trim(),
     email: document.getElementById('intake-em')?.value.trim(),
     tier: document.getElementById('intake-tier')?.value,
     notes: document.getElementById('intake-notes')?.value.trim(),
+    strategicGates: {
+      vertical,
+      founderReviewRequired: vertical === 'other-review',
+      gapMatrix: {
+        missingPostVisitSummaries: !!document.getElementById('intake-gap-noterelay')?.checked,
+        noBrandedCloseoutPdfs: !!document.getElementById('intake-gap-closedoc')?.checked,
+        photoSignatureGaps: !!document.getElementById('intake-gap-photosig')?.checked
+      },
+      modularAdaptation: {
+        roleLabel: document.getElementById('intake-role')?.value,
+        documentTitle: document.getElementById('intake-doc-title')?.value
+      },
+      technical: {
+        techCountBand: document.getElementById('intake-tech-count')?.value,
+        currentSoftware: stackKey,
+        competitorFrictionIndexNote: stackKey ? INTAKE_FRICTION_INDEX[stackKey] || '' : ''
+      }
+    },
+    stagingStorage: 'local',
     attestedAt: iso
   };
   try {
@@ -1468,7 +1813,7 @@ function submitIntake() {
   } catch {
     localStorage.setItem('pp_intake_log', JSON.stringify([payload]));
   }
-  showToast('Handoff record saved locally', true);
+  showToast('Handoff queued (staging — use Supabase-backed intake for production)', true);
 }
 
 function bizDaysBetween(start, end) {
@@ -1654,6 +1999,13 @@ function runScaleTracker() {
           ? 'Franchise (6–15): 30% setup — ' + Math.max(0, 16 - n) + ' more to Elite (35%).'
           : 'Elite (16+): 35% setup share on qualifying deals.';
   }
+  const p1 = document.getElementById('phase-card-prov');
+  const p2 = document.getElementById('phase-card-fran');
+  const p3 = document.getElementById('phase-card-elite');
+  [p1, p2, p3].forEach((p) => p && p.classList.remove('is-active'));
+  if (n <= 5) p1?.classList.add('is-active');
+  else if (n <= 15) p2?.classList.add('is-active');
+  else p3?.classList.add('is-active');
 }
 
 function runRetirement() {
@@ -2072,6 +2424,10 @@ document.addEventListener('DOMContentLoaded', () => {
   dfInitPulseBadge();
   loadLedger();
   loadBrief();
+  document.getElementById('intake-handoff-form')?.addEventListener('submit', submitIntake);
+  document.getElementById('intake-stack')?.addEventListener('change', updateIntakeFrictionHint);
+  updateIntakeFrictionHint();
+  onIntakeVerticalChange();
   runScaleTracker();
   runRetirement();
   runLegacy();
