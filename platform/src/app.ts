@@ -13,6 +13,7 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerExportRoutes } from "./routes/export.js";
 import { registerNotesRoutes } from "./routes/notes.js";
 import { registerTenantRoutes } from "./routes/tenants.js";
+import { registerPartnerPortalRoutes } from "./routes/partnerPortal.js";
 
 function prependApiRewriteUrl(req: { url?: string | null }): string {
   const raw = req.url ?? "/";
@@ -136,6 +137,7 @@ export async function buildApp(env: Env, pool: Pool): Promise<FastifyInstance> {
   }
 
   await registerHealthRoutes(app, pool);
+  await registerPartnerPortalRoutes(app, env);
   await registerAuthRoutes(app);
   await registerTenantRoutes(app);
   await registerExportRoutes(app);

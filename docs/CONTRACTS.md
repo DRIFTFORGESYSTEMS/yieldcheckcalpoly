@@ -232,6 +232,7 @@ Document every new variable here with **server** vs **public** scope. Platform a
 | `PLATFORM_PREPEND_API_PREFIX` | **server** | Optional; set to **`1`** or **`true`** when the reverse proxy forwards requests **without** the `/api` path segment (Fastify rewrites the URL to add `/api` before routing). See `platform/.env.example`. |
 | `PLATFORM_BOOTSTRAP_EMAIL` / `PLATFORM_BOOTSTRAP_PASSWORD` | **server** | Optional; `npm run db:seed` creates/updates that user |
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | **server** | Optional integrations; never expose to clients |
+| `PARTNER_PORTAL_CAPACITY_GREEN` | **server** | Optional; `#RRGGBB` hex for partner portal fulfillment “green” (see `/api/v1/partner-portal/theme`). |
 | `EXAMPLE_VENDOR_API_KEY` | **server** | Placeholder pattern for future vendors (see `thirdPartySecrets()` in code) |
 
 ### Supabase Pro — platform database (cloud-connected)
@@ -314,6 +315,18 @@ The **DRIFTFORGE Company Bible** is maintained outside this repository; align pl
 ```
 
 Failure: **503** `SERVICE_UNAVAILABLE` with §3 envelope (e.g. message `"Database unavailable"`).
+
+### Partner portal (public theme)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/partner-portal/theme` | **No auth.** Returns JSON for the static `apps/partner` UI: `capacity_green` (`#RRGGBB`) for fulfillment “green” accents. **Cache:** `Cache-Control: public, max-age=300`. Server default `#00D4B4`; override with **`PARTNER_PORTAL_CAPACITY_GREEN`** (§6). |
+
+**Example: GET `/api/v1/partner-portal/theme`**
+
+```json
+{ "capacity_green": "#00D4B4" }
+```
 
 ### Auth / session (shape TBD with IdP)
 

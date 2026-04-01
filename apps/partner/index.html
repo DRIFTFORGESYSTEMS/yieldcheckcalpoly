@@ -11,7 +11,9 @@
   --glass:rgba(255,255,255,0.035); --glass2:rgba(255,255,255,0.07);
   --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
   --amber:#F59E0B; --amber2:#fb923c; --amber3:rgba(245,158,11,0.12); --amber4:rgba(245,158,11,0.08);
-  --teal:#00D4B4; --teal2:rgba(0,212,180,0.15);
+  --capacity-green:#00D4B4;
+  --teal:var(--capacity-green);
+  --teal2:rgba(0,212,180,0.15);
   --purple:#A855F7; --purple2:rgba(168,85,247,0.14); --purple3:rgba(168,85,247,0.28);
   --blue-glow:rgba(56,189,248,0.12);
   --red:#FF2D6B;
@@ -25,10 +27,15 @@ body{
   color:var(--text);
   font-family:'Inter',system-ui,sans-serif;
   font-size:16px;
-  line-height:1.6;
+  line-height:1.55;
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
+  font-weight:600;
 }
+main{
+  font-weight:600;
+}
+main .pg-title,main .card-title,main th,main .form-label,main .intake-strategic-h2{font-weight:800}
 .fx-aurora{
   position:fixed;
   inset:0;
@@ -136,10 +143,10 @@ header{
 .traffic-dot{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);font-family:'Rajdhani',sans-serif;font-size:0.7rem;font-weight:800;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;background:var(--bg2);color:var(--text3)}
 .traffic-dot:focus-visible{outline:2px solid rgba(245,158,11,0.75);outline-offset:3px}
 .traffic-dot:hover{transform:scale(1.06)}
-.traffic-dot.green{background:rgba(0,212,180,0.15);color:var(--teal);border-color:rgba(0,212,180,0.45)}
+.traffic-dot.green{background:color-mix(in srgb,var(--capacity-green) 18%,transparent);color:var(--capacity-green);border-color:color-mix(in srgb,var(--capacity-green) 45%,transparent)}
 .traffic-dot.yellow{background:rgba(245,158,11,0.15);color:var(--amber);border-color:rgba(245,158,11,0.45)}
 .traffic-dot.red{background:rgba(255,45,107,0.12);color:var(--red);border-color:rgba(255,45,107,0.45)}
-.traffic-dot.active.green{box-shadow:0 0 0 2px var(--teal),0 0 16px rgba(0,212,180,0.45);color:#fff;background:rgba(0,212,180,0.35)}
+.traffic-dot.active.green{box-shadow:0 0 0 2px var(--capacity-green),0 0 16px color-mix(in srgb,var(--capacity-green) 45%,transparent);color:#fff;background:color-mix(in srgb,var(--capacity-green) 35%,rgba(0,0,0,.25))}
 .traffic-dot.active.yellow{box-shadow:0 0 0 2px var(--amber),0 0 16px rgba(245,158,11,0.4);color:#fff;background:rgba(245,158,11,0.35)}
 .traffic-dot.active.red{box-shadow:0 0 0 2px var(--red),0 0 16px rgba(255,45,107,0.35);color:#fff;background:rgba(255,45,107,0.3)}
 .traffic-caption{font-size:0.68rem;color:var(--text2);max-width:min(180px,28vw);line-height:1.3;font-weight:500;display:none}
@@ -346,6 +353,13 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 .demo-cover-wrap:not(.locked) .demo-overlay{display:none}
 .btn-demo-unlock{display:inline-flex;padding:12px 22px;background:linear-gradient(135deg,var(--teal),#00B89A);color:#000;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:800;letter-spacing:0.08em;cursor:pointer;text-transform:uppercase}
 .home-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.home-wealth-quick-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.25rem;
+  align-items:stretch;
+}
+@media(max-width:960px){.home-wealth-quick-row{grid-template-columns:1fr}}
 .home-cap-scale-row{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -354,7 +368,27 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 }
 @media(max-width:960px){.home-cap-scale-row{grid-template-columns:1fr}}
 .home-capacity-panel .traffic-wrap{margin-top:4px}
-.home-capacity-panel .capacity-legend{font-size:0.78rem;color:var(--text3);line-height:1.55;margin-top:10px}
+.leak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.leak-tile{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  text-align:left;
+  cursor:pointer;
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(8,10,18,0.55);
+  color:var(--text);
+  font:inherit;
+  font-weight:600;
+  line-height:1.45;
+  transition:border-color 0.2s,background 0.2s;
+}
+.leak-tile:hover{border-color:rgba(245,158,11,0.25)}
+.leak-tile.is-on{border-color:color-mix(in srgb,var(--capacity-green) 50%,transparent);background:color-mix(in srgb,var(--capacity-green) 10%,rgba(8,10,18,0.75))}
+.leak-tile .leak-name{display:block;font-weight:800;margin-bottom:4px;color:var(--white)}
+.leak-tile .leak-desc{font-size:0.82rem;color:var(--text2);font-weight:600}
 .support-ticket-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
 .support-ticket-form .form-group{margin-bottom:0;flex:1;min-width:140px}
 .ticket-status-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.06em;text-transform:uppercase}
@@ -730,7 +764,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 .login-ack-ts.show{display:block}
 .login-note{font-size:0.72rem;color:var(--text3);margin-top:1.1rem;text-align:center;line-height:1.5;opacity:0.92}
 .scale-track{height:14px;border-radius:999px;background:rgba(8,10,18,0.85);border:1px solid rgba(255,255,255,0.1);overflow:hidden;margin:8px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
-.scale-fill{height:100%;background:linear-gradient(90deg,#14b8a6,var(--teal),var(--amber),#fbbf24);border-radius:999px;transition:width 0.35s var(--ease-out);box-shadow:0 0 12px rgba(0,212,180,0.25)}
+.scale-fill{height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--capacity-green) 85%,#fff),var(--capacity-green),var(--amber),#fbbf24);border-radius:999px;transition:width 0.35s var(--ease-out);box-shadow:0 0 12px color-mix(in srgb,var(--capacity-green) 35%,transparent)}
 .scale-markers{display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:4px;text-transform:uppercase}
 
 .tier-showcase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
@@ -867,7 +901,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   transition:border-color 0.2s,background 0.2s;
 }
 .intake-check-grid label:hover{border-color:rgba(245,158,11,0.25)}
-.intake-check-grid input{width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--amber)}
+.intake-check-grid input[type=checkbox],.intake-check-grid input[type=radio]{width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--amber)}
 .intake-friction-hint{
   font-size:0.82rem;
   line-height:1.55;
@@ -928,7 +962,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 .intake-error.show{display:block}
 </style>
 </head>
-<body>
+<body data-partner-api-base="">
 <div class="fx-aurora" aria-hidden="true"></div>
 
 <div id="login-gate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title">
@@ -999,7 +1033,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 <section id="sec-home" class="section active">
   <div class="pg-eyebrow">Partner Command Center</div>
   <h1 class="pg-title">Welcome back</h1>
-  <p class="pg-sub">Revenue share on your book and fulfillment in three business days when capacity is green. Numbers and commission rules align with the <strong>Company Bible v1.5</strong> (March 2026) and the <strong>Independent Founding Partner Agreement V11.3</strong> (effective March 19, 2026).</p>
+  <p class="pg-sub">Your book. Your share. Green capacity = three business days. Bible v1.5 · Agreement V11.3.</p>
 
   <div class="df-ticker" style="margin-bottom:1.25rem">
     <div class="df-ticker-inner">
@@ -1013,9 +1047,10 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
     </div>
   </div>
 
+  <div class="home-wealth-quick-row">
   <div class="card">
     <div class="card-head"><h2 class="card-title">Wealth snapshot — Scale vs Enterprise</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Illustrative <strong>founding</strong> economics on published list math (Bible v1.5 / Agreement V11.3). Full tier grid: <strong>Pricing</strong> (DEMO unlock).</p>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Founding math. Full grid: <strong>Pricing</strong>.</p>
     <div class="tier-showcase-grid">
       <article class="tier-showcase-card tier-showcase-scale" aria-label="Scale tier economics">
         <div class="tier-showcase-eyebrow">Scale tier · published list</div>
@@ -1043,25 +1078,32 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
         <p class="tier-showcase-foot" style="margin-top:12px">Progressive setup % on base + <strong>35%</strong> partner share on setup <strong>above the $1,500</strong> commercial setup floor.</p>
       </article>
     </div>
-    <p style="font-size:0.82rem;color:var(--text2);margin-top:14px;line-height:1.6;padding:12px;background:var(--bg1);border-radius:10px;border:1px solid rgba(245,158,11,0.2)"><strong>Above-threshold margin:</strong> For memo-qualified enterprise deals, anything <strong>over</strong> the Enterprise MRR threshold and the Commercial setup floor does not dilute your base rate — it triggers the published <strong>35% partner split on MRR overage</strong> and <strong>35% on setup overage</strong>, layered on top of your standard MRR commission on billed amounts up to the threshold and your progressive setup percentage on the base.</p>
+    <p style="font-size:0.82rem;color:var(--text2);margin-top:14px;line-height:1.5;padding:12px;background:var(--bg1);border-radius:10px;border:1px solid rgba(245,158,11,0.2)"><strong>Above threshold:</strong> Memo enterprise deals keep base rates. Extra MRR and setup over the floors add <strong>35% partner split</strong> on the overage.</p>
   </div>
-
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Quick actions</h2></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button type="button" class="res-link" onclick="go('calc')">Wealth & commission calculator</button>
-      <button type="button" class="res-link" onclick="go('pricing')">Tier pricing (DEMO)</button>
-      <button type="button" class="res-link" onclick="go('vault')">Private vault</button>
+    <div style="display:flex;flex-direction:column;flex-wrap:wrap;gap:10px">
+      <button type="button" class="res-link" onclick="go('calc')">Wealth calculator</button>
+      <button type="button" class="res-link" onclick="go('pricing')">Tier pricing</button>
+      <button type="button" class="res-link" onclick="go('vault')">Vault</button>
     </div>
   </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Where are you leaking? (tap to flag)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:4px;line-height:1.5">Tap a row to mark friction you see in the field. Saved on this device only.</p>
+    <div class="leak-grid" id="leak-friction-grid"></div>
+  </div>
+
   <div class="card">
     <div class="card-head"><h2 class="card-title">Tools</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:4px">Jump to common partner resources.</p>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:4px">Shortcuts.</p>
     <div class="home-tools-grid">
       <button type="button" class="home-tool" onclick="go('calc')">
         <span class="home-tool-icon">📊</span>
         <h3>Wealth simulator</h3>
-        <p>Model book growth and revenue share by phase (DEMO unlock for dollar detail).</p>
+        <p>Book growth and share by phase.</p>
       </button>
       <button type="button" class="home-tool" onclick="go('tools')">
         <span class="home-tool-icon">✍️</span>
@@ -1081,14 +1123,14 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
       <button type="button" class="home-tool" onclick="go('pricing')">
         <span class="home-tool-icon">💰</span>
         <h3>Tier economics</h3>
-        <p>Published tiers and your share — unlock DEMO to view.</p>
+        <p>List tiers and your share.</p>
       </button>
     </div>
   </div>
   <div class="home-cap-scale-row">
     <div class="card home-capacity-panel">
       <div class="card-head"><h2 class="card-title">Fulfillment capacity</h2></div>
-      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px;line-height:1.55">Set the signal before you quote timelines (syncs with the header control).</p>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px;line-height:1.5">Set signal before you quote. Same as header.</p>
       <div class="traffic-wrap" title="Updated Mondays — set before quoting go-live dates">
         <span class="traffic-label">Fulfillment</span>
         <div class="traffic-lights" role="group" aria-label="Fulfillment traffic light (home)">
@@ -1098,11 +1140,10 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
         </div>
         <span class="traffic-caption" id="traffic-caption-home">3 business days — under 50% weekly capacity</span>
       </div>
-      <p class="capacity-legend"><strong style="color:var(--teal)">G</strong> 3 bd · <strong style="color:var(--amber)">Y</strong> up to 5 bd · <strong style="color:var(--red)">R</strong> confirmed date only.</p>
       <div class="table-wrap" style="margin-top:12px"><table class="data-table">
         <thead><tr><th>Signal</th><th>Load</th><th>SLA</th></tr></thead>
         <tbody>
-          <tr><td><strong style="color:var(--teal)">GREEN</strong></td><td>&lt;50% capacity</td><td>3 business days</td></tr>
+          <tr><td><strong style="color:var(--capacity-green)">GREEN</strong></td><td>&lt;50% capacity</td><td>3 business days</td></tr>
           <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>50–80%</td><td>5 business days</td></tr>
           <tr><td><strong style="color:var(--red)">RED</strong></td><td>&gt;80% queue</td><td>Named date</td></tr>
         </tbody>
@@ -1144,7 +1185,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 <section id="sec-calc" class="section">
   <div class="pg-eyebrow">Bible-aligned math</div>
   <h1 class="pg-title">Wealth & Commission Calculator</h1>
-  <p class="pg-sub">Progressive setup share by book phase (20% → 30% → 35%). Founding MRR is <strong>20% of billed subscription</strong> below the <strong>Enterprise MRR threshold ($1,500/mo)</strong>; at/above that threshold with a valid Deal Memo, <strong>Enterprise MRR Enhancement</strong> applies per Bible v1.5 / Agreement V11.3 (see <strong>Pricing</strong> after DEMO unlock).</p>
+  <p class="pg-sub">Setup share 20% → 30% → 35% by book phase. Founding MRR 20% under $1,500/mo. Above that + memo = Enterprise enhancement (Bible v1.5 / V11.3).</p>
 
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Inputs</h2></div>
@@ -1187,7 +1228,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 
   <div class="card" style="position:relative">
     <div class="card-head"><h2 class="card-title">Results</h2></div>
-    <div id="calc-demo-wrap" class="demo-cover-wrap locked">
+    <div id="calc-demo-wrap" class="demo-cover-wrap">
       <div class="demo-blur">
         <div id="calc-results" class="calc-out"></div>
         <div class="sec-head">Monthly snapshot (current book)</div>
@@ -1197,12 +1238,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
           <thead><tr><th>Month</th><th>Est. active clients</th><th>Est. monthly revenue share (MRR)</th></tr></thead>
           <tbody id="calc-tbody"></tbody>
         </table></div>
-        <p id="calc-footnote" style="font-size:0.8rem;color:var(--text3);margin-top:10px">Projection assumes same tier for all clients, no churn, linear adds. Bible v1.5 reference: 60 active Growth @ founding ≈ <strong>$4,764/mo</strong> MRR share without closing another deal. At Scale default: 60 × $139.40 ≈ <strong>$8,364/mo</strong> illustrative.</p>
-      </div>
-      <div class="demo-overlay">
-        <h3>DEMO</h3>
-        <p style="color:var(--text);font-size:0.88rem;max-width:280px">Partner economics (dollar amounts) are hidden until you unlock the demo on this device.</p>
-        <button type="button" class="btn-demo-unlock" onclick="unlockDemo()">Unlock DEMO</button>
+        <p id="calc-footnote" style="font-size:0.8rem;color:var(--text3);margin-top:10px">Same tier, no churn, linear adds. 60 × Growth founding ≈ <strong>$4,764/mo</strong>. 60 × Scale ≈ <strong>$8,364/mo</strong>.</p>
       </div>
     </div>
   </div>
@@ -1249,10 +1285,10 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 <section id="sec-pricing" class="section">
   <div class="pg-eyebrow">Published tiers</div>
   <h1 class="pg-title">Pricing & your share</h1>
-  <p class="pg-sub">Tier pricing and partner economics are confidential until you unlock the demo. One tap stores unlock on this device only.</p>
+  <p class="pg-sub">List SKUs and your share. Enterprise = memo path.</p>
 
   <div class="card" style="padding:0;overflow:hidden;border:none;background:transparent">
-    <div id="pricing-lock" class="pricing-lock locked">
+    <div id="pricing-lock" class="pricing-lock">
       <div class="pricing-blur">
         <div class="pricing-shell">
           <p class="pricing-tier-pill" style="margin:0 0 2px 4px">Tiers & your revenue share</p>
@@ -1270,11 +1306,6 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
         <div class="pricing-notes"><strong>Published list SKUs</strong> run Starter → Commercial (<strong>$997/mo</strong> cap on list). <strong>Enterprise offers start at $1,500/mo</strong> billed subscription (Deal Memo before pricing). <strong>Standard MRR</strong> scales with your book: 15% (1–5) → 18% (6–15) → 20% (16+). <strong>Founding Enterprise MRR Enhancement:</strong> 20% of billed MRR + 35% of MRR <strong>in excess of $1,500/mo</strong> (e.g. $1,800/mo → <strong>$465/mo</strong>). <strong>Setup overage:</strong> 35% of setup <strong>above the $1,500</strong> commercial setup floor, plus your progressive setup % on the base. <strong>Anything above those Enterprise thresholds</strong> continues to follow the same <strong>35% partner split on MRR and setup overage</strong> — there is no hidden dilution on incremental dollars once memo-qualified.</div>
         </div>
       </div>
-      <div class="pricing-overlay">
-        <h3 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;color:var(--white);letter-spacing:0.08em;text-transform:uppercase;margin:0">DEMO</h3>
-        <p style="color:var(--text);font-size:0.95rem;max-width:320px">Pricing and partner splits are confidential. Unlock DEMO on this device to view.</p>
-        <button type="button" class="btn-unlock" onclick="unlockDemo()">Unlock DEMO</button>
-      </div>
     </div>
   </div>
 </section>
@@ -1282,11 +1313,11 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 <section id="sec-intake" class="section">
   <div class="pg-eyebrow">Constrained intake</div>
   <h1 class="pg-title">Constrained intake vault</h1>
-  <p class="pg-sub">Submit a lead for fulfillment handoff. Submission is blocked until you attest — with timestamp — that you made <strong>no unauthorized scope or timeline promises</strong> (Bible timelines only).</p>
+  <p class="pg-sub">Handoff to fulfillment. Attest: no rogue promises. Bible timelines only.</p>
 
   <div class="card" style="border-color:rgba(245,158,11,0.35)">
     <div class="card-head"><h2 class="card-title">Lead submission · strategic gates</h2></div>
-    <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Constrained fields replace open-ended “context” so fulfillment can qualify vertical fit and modular setup <strong>before</strong> reactive email ping-pong. Complete gates below; optional notes are for edge cases only.</p>
+    <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Qualified vertical. Modular labels. Edge cases → optional notes only.</p>
     <form id="intake-handoff-form" action="javascript:void(0)">
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Prospect company</label><input type="text" id="intake-co" class="form-input" required placeholder="Legal entity name"></div>
@@ -1350,6 +1381,16 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
         </select>
       </div>
 
+      <h3 class="intake-strategic-h2">3.5 · Financial friction (revenue profiling)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <div class="intake-check-grid">
+          <label><input type="checkbox" id="intake-fin-hv"> <strong>High volume / low margin</strong> — Automation first.</label>
+          <label><input type="checkbox" id="intake-fin-lv"> <strong>Low volume / high ticket</strong> — White-glove branding first.</label>
+          <label><input type="checkbox" id="intake-fin-proj"> <strong>Project-based</strong> — Strict timeline gates.</label>
+          <label><input type="checkbox" id="intake-fin-rec"> <strong>Recurring / retainer</strong> — Subscription &amp; churn logic.</label>
+        </div>
+      </div>
+
       <h3 class="intake-strategic-h2">4 · Technical constraints</h3>
       <div class="form-group">
         <label class="form-label" for="intake-tech-count">Tech count (field)</label>
@@ -1374,7 +1415,49 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
           <option value="none-paper">None / paper / spreadsheets</option>
           <option value="other-stack">Other / mixed stack</option>
         </select>
-        <p id="intake-friction-hint" class="intake-friction-hint" aria-live="polite">Pick a platform to preview fulfillment friction themes for handoff.</p>
+        <p id="intake-friction-hint" class="intake-friction-hint" aria-live="polite">Pick a platform for friction preview.</p>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <span class="form-label">Current CRM / ERP connectivity</span>
+        <div class="intake-check-grid">
+          <label><input type="radio" name="intake-crm" value="none" required> <strong>No system</strong> — Paper / Excel.</label>
+          <label><input type="radio" name="intake-crm" value="legacy"> <strong>Legacy desktop</strong> — Local install.</label>
+          <label><input type="radio" name="intake-crm" value="modern"> <strong>Modern cloud SaaS</strong> — API available.</label>
+        </div>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <span class="form-label">Field staff technical literacy</span>
+        <div class="intake-check-grid">
+          <label><input type="radio" name="intake-literacy" value="high" required> <strong>High</strong> — Digital natives.</label>
+          <label><input type="radio" name="intake-literacy" value="low"> <strong>Low</strong> — Needs one-button UI.</label>
+        </div>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <span class="form-label">Internet at site</span>
+        <div class="intake-check-grid">
+          <label><input type="radio" name="intake-internet" value="always" required> <strong>Always on</strong> — LTE / 5G.</label>
+          <label><input type="radio" name="intake-internet" value="intermittent"> <strong>Intermittent</strong> — Offline mode required.</label>
+        </div>
+      </div>
+
+      <h3 class="intake-strategic-h2">5 · Fulfillment guardrails (sovereign attestation)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <div class="intake-check-grid">
+          <label><input type="checkbox" id="intake-guard-code"> <strong>No custom code promised</strong> — No bespoke feature sold.</label>
+          <label><input type="checkbox" id="intake-guard-hw"> <strong>Third-party hardware ready</strong> — iPads / hardware in place.</label>
+          <label><input type="checkbox" id="intake-guard-migrate"> <strong>Data migration waived</strong> — Fresh start vs messy export.</label>
+          <label><input type="checkbox" id="intake-guard-terms"> <strong>Standard terms signed</strong> — V11.3 Agreement in place.</label>
+        </div>
+      </div>
+
+      <h3 class="intake-strategic-h2">6 · Implementation velocity (triage)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <span class="form-label">Pick one</span>
+        <div class="intake-check-grid">
+          <label><input type="radio" name="intake-velocity" value="green" required> <strong>Green light</strong> — Ready to deploy now.</label>
+          <label><input type="radio" name="intake-velocity" value="amber"> <strong>Amber light</strong> — Must notify internal team first.</label>
+          <label><input type="radio" name="intake-velocity" value="red"> <strong>Red light</strong> — Pending contract / legal on client side.</label>
+        </div>
       </div>
 
       <div class="form-group" style="grid-column:1/-1">
@@ -1439,9 +1522,9 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Company</label><input type="text" id="qb-co" class="form-input" placeholder="Martinez HVAC" oninput="buildQuote()"></div>
     </div>
-    <div id="qb-demo-wrap" class="demo-cover-wrap locked" style="margin-top:12px">
+    <div id="qb-demo-wrap" class="demo-cover-wrap" style="margin-top:12px">
       <div class="demo-blur">
-        <div class="form-group" style="margin-bottom:12px"><label class="form-label">Tier (list pricing hidden until DEMO)</label>
+        <div class="form-group" style="margin-bottom:12px"><label class="form-label">Tier</label>
         <select id="qb-tier" class="form-input" onchange="buildQuote()">
           <option value="197|250|Starter" data-full="Starter">Starter tier</option>
           <option value="397|500|Growth" data-full="Growth">Growth tier</option>
@@ -1450,11 +1533,6 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
         </select>
         </div>
         <pre id="qb-out" style="background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:0.8rem;white-space:pre-wrap;margin:0;color:var(--text2)"></pre>
-      </div>
-      <div class="demo-overlay">
-        <h3>DEMO</h3>
-        <p style="color:var(--text);font-size:0.85rem;max-width:280px">Tier list pricing and generated quotes stay confidential. Unlock DEMO to pick a tier and copy approved numbers.</p>
-        <button type="button" class="btn-demo-unlock" onclick="unlockDemo()">Unlock DEMO</button>
       </div>
     </div>
     <button type="button" class="res-link" style="margin-top:10px" onclick="copyEl('qb-out')">Copy quote</button>
@@ -1556,6 +1634,35 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
   <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
 
   <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Client support tickets (local)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Track tickets your clients opened through you. This device only — not sent to DRIFTFORGE.</p>
+    <div class="support-ticket-form">
+      <div class="form-group">
+        <label class="form-label" for="ticket-client">Client / account</label>
+        <input type="text" id="ticket-client" class="form-input" placeholder="e.g. Acme HVAC">
+      </div>
+      <div class="form-group" style="flex:2;min-width:200px">
+        <label class="form-label" for="ticket-title">Issue summary</label>
+        <input type="text" id="ticket-title" class="form-input" placeholder="Short description">
+      </div>
+      <div class="form-group" style="flex:0;min-width:120px">
+        <label class="form-label" for="ticket-status-new">Status</label>
+        <select id="ticket-status-new" class="form-input">
+          <option value="open">Open</option>
+          <option value="waiting">Waiting on DF</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+      <button type="button" class="btn-primary" style="padding:12px 18px" onclick="supportAddTicket()">Add ticket</button>
+    </div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Issue</th><th>Status</th><th>Opened</th><th></th></tr></thead>
+      <tbody id="support-tickets-body"></tbody>
+    </table></div>
+    <p class="client-book-note">After you redirect to <strong>support@driftforge.com</strong>, log the thread here for your records.</p>
+  </div>
+
+  <div class="card card-purple">
     <div class="card-head"><h2 class="card-title purple">Rolodex</h2></div>
     <div class="rolo-row">
       <div class="form-group"><label class="form-label">Name</label><input type="text" id="ro-name" class="form-input" placeholder="Contact name"></div>
@@ -1599,7 +1706,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 
   <div class="card card-purple">
     <div class="card-head"><h2 class="card-title purple">Vault toolkit</h2></div>
-    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:4px;line-height:1.55">One-tap copies and local-only scratch space. Pricing stays under <strong>DEMO</strong> elsewhere — these scripts never include list prices.</p>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:4px;line-height:1.5">One-tap copies. Local scratch. Scripts have no list prices.</p>
     <div class="vault-tools-grid">
       <button type="button" class="vault-tool" onclick="copyVaultScript('support')"><kbd>Copy</kbd> Support redirect (verbatim)</button>
       <button type="button" class="vault-tool" onclick="copyVaultScript('position')"><kbd>Copy</kbd> Competitive positioning line</button>
@@ -1609,7 +1716,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
       <button type="button" class="vault-tool" onclick="copyVaultScript('memo')"><kbd>Copy</kbd> Deal Memo reminder</button>
       <button type="button" class="vault-tool" onclick="go('tools')"><kbd>Open</kbd> Tools &amp; quote builder</button>
       <button type="button" class="vault-tool" onclick="go('calc')"><kbd>Open</kbd> Wealth &amp; commission calc</button>
-      <button type="button" class="vault-tool" onclick="go('pricing')"><kbd>Open</kbd> Published pricing (DEMO)</button>
+      <button type="button" class="vault-tool" onclick="go('pricing')"><kbd>Open</kbd> Published pricing</button>
     </div>
     <div class="form-group" style="margin-top:1rem">
       <label class="form-label">Meeting prep (private scratch)</label>
@@ -1629,7 +1736,7 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
 <section id="sec-support" class="section">
   <div class="pg-eyebrow">Help</div>
   <h1 class="pg-title">Support</h1>
-  <p class="pg-sub">Technical issues go to support — partners redirect clients; you don't become tier-1 IT.</p>
+  <p class="pg-sub">Send clients to support. You are not tier-1 IT.</p>
   <div class="card">
     <div class="card-head"><h2 class="card-title">Urgent / production issues</h2></div>
     <p style="color:var(--text2);font-size:0.9rem;line-height:1.6">For production-down, billing, or client-facing outages, email <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a> with a clear subject line. Do not commit to resolution timelines beyond Agreement and Bible language.</p>
@@ -1648,38 +1755,9 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:2.25rem 
     <p style="font-size:0.8rem;color:var(--text3);margin-top:8px"><strong>Never say:</strong> "Let me look into that" / "I'll get DRIFTFORGE to fix that" / "That shouldn't be happening."</p>
   </div>
 
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Client support tickets (local tracker)</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Log tickets your <strong>clients</strong> opened through you so you can follow up without becoming tier-1 support. Stored in this browser only — not sent to DRIFTFORGE.</p>
-    <div class="support-ticket-form">
-      <div class="form-group">
-        <label class="form-label" for="ticket-client">Client / account</label>
-        <input type="text" id="ticket-client" class="form-input" placeholder="e.g. Acme HVAC">
-      </div>
-      <div class="form-group" style="flex:2;min-width:200px">
-        <label class="form-label" for="ticket-title">Issue summary</label>
-        <input type="text" id="ticket-title" class="form-input" placeholder="Short description">
-      </div>
-      <div class="form-group" style="flex:0;min-width:120px">
-        <label class="form-label" for="ticket-status-new">Status</label>
-        <select id="ticket-status-new" class="form-input">
-          <option value="open">Open</option>
-          <option value="waiting">Waiting on DF</option>
-          <option value="resolved">Resolved</option>
-        </select>
-      </div>
-      <button type="button" class="btn-primary" style="padding:12px 18px" onclick="supportAddTicket()">Add ticket</button>
-    </div>
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Client</th><th>Issue</th><th>Status</th><th>Opened</th><th></th></tr></thead>
-      <tbody id="support-tickets-body"></tbody>
-    </table></div>
-    <p class="client-book-note">Tip: When you redirect to <strong>support@driftforge.com</strong>, paste the email thread or ticket ID into the issue line for your own records.</p>
-  </div>
-
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Your book — client overview (mock)</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.55">Illustrative view of <strong>payment plan</strong>, tier, and your estimated share. Demo data for positioning; ledger under <strong>Ledger</strong> drives payout math separately.</p>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Mock book: plan, tier, your share. Real math → <strong>Ledger</strong>.</p>
     <div class="table-wrap"><table class="data-table">
       <thead><tr><th>Client</th><th>Tier</th><th>Plan</th><th>Client MRR</th><th>Setup paid</th><th>Your est. share/mo</th><th>Go-live</th></tr></thead>
       <tbody id="client-book-body"></tbody>
@@ -1726,7 +1804,7 @@ Two contacts:
 const LS_DEMO = 'pp_demo_unlock';
 const LS_UNLOCK = 'pp_pricing_unlocked';
 function isDemoUnlocked() {
-  return localStorage.getItem(LS_DEMO) === '1' || localStorage.getItem(LS_UNLOCK) === '1';
+  return true;
 }
 const LS_ROLO = 'pp_vault_rolo';
 const LS_GOAL = 'pp_vault_goal';
@@ -1750,6 +1828,20 @@ const LS_FCLOCK = 'pp_fclock_target';
 const LS_BRIEF = 'pp_logic_briefs';
 const LS_SUPPORT_TICKETS = 'pp_support_tickets_v1';
 const LS_CLIENT_BOOK = 'pp_client_book_mock';
+const LS_LEAK_FRICTION = 'pp_leak_friction_v1';
+
+const LEAK_ITEMS = [
+  { key: 'leadDecay', name: 'Lead Decay', desc: 'Incoming inquiries are not responded to within 15 minutes.' },
+  { key: 'paperDigital', name: 'Paper-to-Digital Friction', desc: 'Field data is manually re-entered into the office system.' },
+  { key: 'memoryGap', name: 'The “Memory” Gap', desc: 'Historical client data is stored in employee text threads/personal phones.' },
+  { key: 'unbilledDrift', name: 'Unbilled Service Drift', desc: 'On-site changes or “quick fixes” are performed but never invoiced.' },
+  { key: 'verificationBlackout', name: 'Verification Blackout', desc: 'Zero timestamped photo/GPS evidence of site arrival or departure.' },
+  { key: 'estimatingInaccuracy', name: 'Estimating Inaccuracy', desc: 'Quotes are based on “gut feeling” rather than live overhead/margin logic.' },
+  { key: 'paymentLag', name: 'Payment Lag', desc: 'Invoice collection takes longer than 14 days post-fulfillment.' },
+  { key: 'liabilityHole', name: 'The Liability Hole', desc: 'No digital record of client “sign-off” before technicians leave the site.' },
+  { key: 'clientBlindness', name: 'Client Blindness', desc: 'Customers have to call/text to ask for the current status of their project.' },
+  { key: 'complianceExpiry', name: 'Compliance Expiry', desc: 'Insurance or license renewals are tracked manually or not at all.' }
+];
 
 /** Fulfillment preview lines for intake — maps to Competitor Friction Index themes. */
 const INTAKE_FRICTION_INDEX = {
@@ -1862,11 +1954,27 @@ function submitIntake(ev) {
         roleLabel: document.getElementById('intake-role')?.value,
         documentTitle: document.getElementById('intake-doc-title')?.value
       },
+      financialFriction: {
+        highVolumeLowMargin: !!document.getElementById('intake-fin-hv')?.checked,
+        lowVolumeHighTicket: !!document.getElementById('intake-fin-lv')?.checked,
+        projectBased: !!document.getElementById('intake-fin-proj')?.checked,
+        recurringRetainer: !!document.getElementById('intake-fin-rec')?.checked
+      },
       technical: {
         techCountBand: document.getElementById('intake-tech-count')?.value,
         currentSoftware: stackKey,
-        competitorFrictionIndexNote: stackKey ? INTAKE_FRICTION_INDEX[stackKey] || '' : ''
-      }
+        competitorFrictionIndexNote: stackKey ? INTAKE_FRICTION_INDEX[stackKey] || '' : '',
+        crmConnectivity: document.querySelector('input[name=intake-crm]:checked')?.value,
+        fieldLiteracy: document.querySelector('input[name=intake-literacy]:checked')?.value,
+        internetAccessibility: document.querySelector('input[name=intake-internet]:checked')?.value
+      },
+      fulfillmentGuardrails: {
+        noCustomCodePromised: !!document.getElementById('intake-guard-code')?.checked,
+        thirdPartyHardwareReady: !!document.getElementById('intake-guard-hw')?.checked,
+        dataMigrationWaived: !!document.getElementById('intake-guard-migrate')?.checked,
+        standardTermsSigned: !!document.getElementById('intake-guard-terms')?.checked
+      },
+      implementationVelocity: document.querySelector('input[name=intake-velocity]:checked')?.value
     },
     stagingStorage: 'local',
     attestedAt: iso
@@ -2160,22 +2268,82 @@ const TRAFFIC_CAPTIONS = {
   red: 'Use confirmed go-live date — queue active (>80%)'
 };
 
+function cssCapacityGreen() {
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--capacity-green').trim();
+  return v || '#00D4B4';
+}
+
+function hexToRgba(hex, alpha) {
+  const m = /^#([0-9a-f]{6})$/i.exec((hex || '').trim());
+  if (!m) return `rgba(0,212,180,${alpha})`;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255,
+    g = (n >> 8) & 255,
+    b = n & 255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+async function loadPartnerPortalTheme() {
+  const base = (document.body?.getAttribute('data-partner-api-base') ?? '').replace(/\/$/, '');
+  const url = `${base}/api/v1/partner-portal/theme`;
+  try {
+    const r = await fetch(url, { credentials: 'omit' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const hex = j.capacity_green;
+    if (typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
+      document.documentElement.style.setProperty('--capacity-green', hex);
+      document.documentElement.style.setProperty('--teal', hex);
+    }
+  } catch (_) {}
+}
+
+function loadLeakState() {
+  try {
+    return JSON.parse(localStorage.getItem(LS_LEAK_FRICTION) || '{}') || {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveLeakState(obj) {
+  localStorage.setItem(LS_LEAK_FRICTION, JSON.stringify(obj));
+}
+
+function toggleLeak(key) {
+  const o = loadLeakState();
+  o[key] = !o[key];
+  saveLeakState(o);
+  renderLeakFrictionGrid();
+}
+
+function renderLeakFrictionGrid() {
+  const root = document.getElementById('leak-friction-grid');
+  if (!root) return;
+  const o = loadLeakState();
+  root.innerHTML = LEAK_ITEMS.map(
+    (it) =>
+      `<button type="button" class="leak-tile${o[it.key] ? ' is-on' : ''}" data-leak="${it.key}" onclick="toggleLeak('${it.key}')"><span class="leak-name">${_escHtml(it.name)}</span><span class="leak-desc">${_escHtml(it.desc)}</span></button>`
+  ).join('');
+}
+
 function dfInitPulseBadge() {
   const badge = document.getElementById('df-pulse-badge');
   const dot = document.getElementById('df-pulse-dot');
   const txt = document.getElementById('df-pulse-text');
   if (!badge || !dot || !txt) return;
 
-  const colors = { green: '#00FF41', yellow: '#FFD700', red: '#FF3B3B' };
   function readCap() {
     const raw = localStorage.getItem(LS_CAP) || 'green';
-    return (raw === 'yellow' || raw === 'red' || raw === 'green') ? raw : 'green';
+    return raw === 'yellow' || raw === 'red' || raw === 'green' ? raw : 'green';
   }
   function apply(cap) {
-    const c = colors[cap] || colors.green;
-    badge.style.borderColor = cap === 'green' ? 'rgba(0,255,65,0.4)' : cap === 'yellow' ? 'rgba(255,215,0,0.35)' : 'rgba(255,59,59,0.35)';
+    const cg = cssCapacityGreen();
+    const c = cap === 'green' ? cg : cap === 'yellow' ? '#FFD700' : '#FF3B3B';
+    badge.style.borderColor =
+      cap === 'green' ? hexToRgba(cg, 0.45) : cap === 'yellow' ? 'rgba(255,215,0,0.35)' : 'rgba(255,59,59,0.35)';
     badge.style.color = c;
-    dot.style.background = c;
+    dot.style.background = cap === 'green' ? `radial-gradient(circle at 30% 30%, #fff, ${cg})` : c;
     txt.textContent = `SYSTEM STATUS: CAPACITY ${cap.toUpperCase()}`;
   }
 
@@ -2228,10 +2396,8 @@ function go(sec) {
   }
   if (sec === 'tools') buildQuote();
   if (sec === 'ledger') tickFclock();
-  if (sec === 'support') {
-    renderSupportTickets();
-    renderClientBook();
-  }
+  if (sec === 'vault') renderSupportTickets();
+  if (sec === 'support') renderClientBook();
 }
 
 document.querySelectorAll('.header-nav a').forEach(a => {
@@ -2500,27 +2666,23 @@ function unlockDemo() {
   showToast('DEMO unlocked on this device', true);
 }
 function maskTierSelects() {
-  const locked = !isDemoUnlocked();
-  const shortName = { '197|250': 'Starter', '397|500': 'Growth', '697|1000': 'Scale', '997|1500': 'Commercial' };
   document.querySelectorAll('#calc-tier option').forEach(o => {
     if (!o.dataset.full) o.dataset.full = o.textContent;
-    o.textContent = locked ? (shortName[o.value] || 'Tier') + ' tier' : o.dataset.full;
+    o.textContent = o.dataset.full;
   });
-  const qbShort = { '197|250|Starter': 'Starter', '397|500|Growth': 'Growth', '697|1000|Scale': 'Scale', '997|1500|Commercial': 'Commercial' };
   document.querySelectorAll('#qb-tier option').forEach(o => {
     if (!o.dataset.full) o.dataset.full = o.textContent;
-    o.textContent = locked ? (qbShort[o.value] || 'Tier') + ' tier' : o.dataset.full;
+    o.textContent = o.dataset.full;
   });
 }
 
 function applyEntFieldMask() {
-  const locked = !isDemoUnlocked();
   const lab = document.getElementById('calc-ent-label');
   const inp = document.getElementById('calc-ent');
-  if (lab) lab.textContent = locked ? 'Optional: Enterprise scenario — memo at ≥$1,500/mo (unlock DEMO)' : 'Optional: Enterprise billed MRR ($/mo, memo path)';
+  if (lab) lab.textContent = 'Optional: Enterprise billed MRR ($/mo, memo path)';
   if (inp) {
-    inp.placeholder = locked ? 'Hidden until DEMO unlock' : 'e.g. 1800';
-    inp.disabled = locked;
+    inp.placeholder = 'e.g. 1800';
+    inp.disabled = false;
   }
 }
 
@@ -2528,10 +2690,6 @@ function buildQuote() {
   const out = document.getElementById('qb-out');
   if (!out) return;
   const co = (document.getElementById('qb-co').value || '[Company]').toUpperCase();
-  if (!isDemoUnlocked()) {
-    out.textContent = `DRIFTFORGE — ${co}\n\nUnlock DEMO on this device to generate a quote with approved tier pricing and revenue-share lines.\n\nClose (no numbers): "We'll confirm tier and setup on the fulfillment handoff. Go-live within three business days when fulfillment capacity is green."`;
-    return;
-  }
   const [p, s, name] = document.getElementById('qb-tier').value.split('|');
   const monthly = +p, setup = +s;
   const mrr = Math.round(monthly * 0.2);
@@ -2641,6 +2799,7 @@ function exportVaultCsv() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  loadPartnerPortalTheme();
   initLoginGate();
   document.getElementById('partner-name').textContent = localStorage.getItem(LS_NAME) || 'PARTNER';
   initTrafficLights();
@@ -2652,6 +2811,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateIntakeFrictionHint();
   onIntakeVerticalChange();
   runScaleTracker();
+  renderLeakFrictionGrid();
   renderSupportTickets();
   renderClientBook();
   runRetirement();
@@ -2659,11 +2819,6 @@ document.addEventListener('DOMContentLoaded', () => {
   tickFclock();
   document.getElementById('fclock-date')?.addEventListener('change', tickFclock);
   setInterval(tickFclock, 60000);
-  if (isDemoUnlocked()) {
-    document.getElementById('pricing-lock')?.classList.remove('locked');
-    document.getElementById('calc-demo-wrap')?.classList.remove('locked');
-    document.getElementById('qb-demo-wrap')?.classList.remove('locked');
-  }
   maskTierSelects();
   dfMaskAllPricingNumbers();
   applyEntFieldMask();

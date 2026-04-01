@@ -26,6 +26,11 @@ const envSchema = z.object({
   /** Server-only; used by FrameLogic Pro bid analysis proxy. */
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().optional(),
+  /** Hex color for partner portal “capacity green” (traffic light G, accents). Public theme endpoint. */
+  PARTNER_PORTAL_CAPACITY_GREEN: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "must be #RRGGBB")
+    .optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
