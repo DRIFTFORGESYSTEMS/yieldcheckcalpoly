@@ -309,7 +309,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
       <a href="#" data-section="support">Support</a>
     </nav>
     <div class="header-actions">
-      <a class="btn-emergency" href="mailto:support@driftforgesystems.com?subject=PARTNER%20EMERGENCY">Emergency</a>
+      <a class="btn-emergency" href="mailto:support@driftforge.com?subject=PARTNER%20EMERGENCY">Emergency</a>
       <div class="partner-pill" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
     </div>
   </div>
@@ -320,7 +320,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
 <section id="sec-home" class="section active">
   <div class="pg-eyebrow">Partner Command Center</div>
   <h1 class="pg-title">Welcome back</h1>
-  <p class="pg-sub">Revenue share on your book, fulfillment in three business days, and a private vault that never leaves your device. Numbers align with the Company Bible (v1.3).</p>
+  <p class="pg-sub">Revenue share on your book and fulfillment in three business days when capacity is green. Numbers and commission rules align with the <strong>Company Bible v1.5</strong> (March 2026) and the <strong>Independent Founding Partner Agreement V11.3</strong> (effective March 19, 2026).</p>
 
   <div class="df-ticker" style="margin-bottom:1.25rem">
     <div class="df-ticker-inner">
@@ -330,64 +330,6 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
           APRIL BUILD QUEUE: 78% COMMITTED  ·  WHALE SLOTS REMAINING: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·
           &nbsp;&nbsp;&nbsp;APRIL BUILD QUEUE: 78% COMMITTED  ·  WHALE SLOTS REMAINING: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·
         </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="df-forecast-card" style="margin-bottom:1.25rem">
-    <h2 class="df-forecast-title">PARTNER RESIDUAL FORECAST</h2>
-    <p class="df-forecast-sub">Model your compounding book. Founding rate locked at 20% MRR — no ceiling.</p>
-
-    <div class="df-trucks-big" id="df-trucks-big">25 TRUCKS</div>
-    <div class="df-dividend" id="df-dividend">PROJECTED MONTHLY DIVIDEND: DEMO</div>
-    <div class="df-forecast-meta" id="df-annual">Annual run-rate: DEMO</div>
-    <div class="df-forecast-foot">Assumes full book activation. No churn. Bible v1.3 rates.</div>
-
-    <div class="df-forecast-grid">
-      <div class="df-field">
-        <label for="df-trucks">Onboarded Trucks</label>
-        <div class="df-range">
-          <input id="df-trucks" type="range" min="1" max="200" value="25" step="1">
-        </div>
-      </div>
-      <div class="df-field">
-        <label for="df-tier">Average Tier</label>
-        <select id="df-tier" class="df-select">
-          <option value="197" data-full="Starter ($197)">Starter</option>
-          <option value="397" selected data-full="Growth ($397)">Growth</option>
-          <option value="697" data-full="Scale ($697)">Scale</option>
-          <option value="997" data-full="Commercial ($997)">Commercial</option>
-        </select>
-      </div>
-      <div class="df-field">
-        <label>Founding Partner Rate</label>
-        <div class="df-toggle">
-          <label class="df-switch">
-            <input id="df-founding" type="checkbox" checked>
-            <span class="df-slider"></span>
-          </label>
-          <span id="df-rate-label">ON (20% MRR)</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="df-vault-preview" style="margin-bottom:1.25rem">
-    <div class="df-vault-watermark">CLASSIFIED</div>
-    <h2 class="df-forecast-title">THE VAULT</h2>
-    <div class="df-vault-list" aria-hidden="true">
-      <ul style="padding:0;margin:0">
-        <li>Tier-1 HVAC Whale List — Long Beach / South Bay (47 accounts)</li>
-        <li>Objection Killsheet v4 — Commercial Decision Makers</li>
-        <li>Founding Partner Onboarding Playbook (PDF)</li>
-        <li>Territory Exclusivity Map — Available Slots by Region</li>
-        <li>Deal Memo Templates — Enterprise Threshold</li>
-      </ul>
-    </div>
-    <div class="df-vault-overlay">
-      <div class="df-vault-lock">
-        <div class="df-lock-icon">🔒</div>
-        <div class="df-lock-text">AUTHORIZED PARTNERS ONLY<br>Request access via your onboarding contact.</div>
       </div>
     </div>
   </div>
@@ -472,7 +414,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
 <section id="sec-calc" class="section">
   <div class="pg-eyebrow">Bible-aligned math</div>
   <h1 class="pg-title">Wealth & Commission Calculator</h1>
-  <p class="pg-sub">Progressive setup and MRR by book phase. Enterprise overage applies above the Commercial floor (exact figures in <strong>Pricing</strong> after DEMO unlock).</p>
+  <p class="pg-sub">Progressive setup share by book phase (20% → 30% → 35%). Founding MRR is <strong>20% of billed subscription</strong> below the <strong>Enterprise MRR threshold ($1,500/mo)</strong>; at/above that threshold with a valid Deal Memo, <strong>Enterprise MRR Enhancement</strong> applies per Bible v1.5 / Agreement V11.3 (see <strong>Pricing</strong> after DEMO unlock).</p>
 
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Inputs</h2></div>
@@ -525,7 +467,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
           <thead><tr><th>Month</th><th>Est. active clients</th><th>Est. monthly revenue share (MRR)</th></tr></thead>
           <tbody id="calc-tbody"></tbody>
         </table></div>
-        <p id="calc-footnote" style="font-size:0.8rem;color:var(--text3);margin-top:10px">Projection assumes same tier for all clients, no churn, linear adds. Bible reference: 60 active Growth @ founding ≈ <strong>$4,764/mo</strong> revenue share without closing another deal.</p>
+        <p id="calc-footnote" style="font-size:0.8rem;color:var(--text3);margin-top:10px">Projection assumes same tier for all clients, no churn, linear adds. Bible v1.5 reference: 60 active Growth @ founding ≈ <strong>$4,764/mo</strong> MRR share without closing another deal.</p>
       </div>
       <div class="demo-overlay">
         <h3>DEMO</h3>
@@ -563,8 +505,8 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
       <li>1. Setup revenue share held <strong>31 days from client GO-LIVE</strong> (not submission).</li>
       <li>2. Churn or chargeback before Day 31 → setup share voided.</li>
       <li>3. MRR pays on active clients only. Churn = that month stops.</li>
-      <li>4. Payout: <strong>15th of the following month</strong> for clients active as of the 1st.</li>
-      <li>5. Enterprise deals at the <strong>published threshold</strong> — signed Deal Memo before client sees pricing (exact figure in DEMO).</li>
+      <li>4. Payout (V11.3): calculated on the <strong>1st</strong> for active clients as of that date; disbursement on the <strong>15th</strong> (outside date &amp; late-amount rules per Agreement).</li>
+      <li>5. Enterprise deals at or above <strong>$1,500/mo</strong> billed subscription — signed <strong>Enterprise Deal Memo</strong> before the client sees pricing (Agreement V11.3 / Bible v1.5).</li>
       <li>6. Reversed/charged-back payments may be offset against future payouts.</li>
     </ul>
   </div>
@@ -591,10 +533,10 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
             <tr><td><strong>Growth</strong></td><td>$397/mo</td><td>$500</td><td>$100 → $150 → $175</td><td>$79.40/mo</td><td>$59.55 → $71.46 → $79.40</td></tr>
             <tr><td><strong>Scale</strong></td><td>$697/mo</td><td>$1,000</td><td>$200 → $300 → $350</td><td>$139.40/mo</td><td>$104.55 → $125.46 → $139.40</td></tr>
             <tr><td><strong>Commercial</strong></td><td>$997/mo</td><td>$1,500</td><td>$300 → $450 → $525</td><td>$199.40/mo</td><td>$149.55 → $179.46 → $199.40</td></tr>
-            <tr><td><strong>Enterprise</strong></td><td>$2,000+</td><td>$2,000+</td><td>$400+ → $600+ → $700+</td><td>Base + 35%†</td><td>Tiered + 35%†</td></tr>
+            <tr><td><strong>Enterprise</strong></td><td>$2,000+</td><td>$2,000+</td><td>$400+ → $600+ → $700+</td><td>20% billed + 35% &gt;$1.5k †</td><td>Tiered % + 35% &gt;$1.5k †</td></tr>
           </tbody>
         </table></div>
-        <div class="pricing-notes"><strong>Standard MRR</strong> scales with your book: 15% (clients 1–5) → 18% (6–15) → 20% (16+). <strong>Enterprise †</strong> — 35% of setup above the Commercial setup floor; 35% of monthly delta above the Commercial monthly floor (example shown after DEMO unlock). <strong>Deal Memo</strong> required for deals <strong>at or above the enterprise threshold</strong> before the client sees pricing.</div>
+        <div class="pricing-notes"><strong>Standard MRR</strong> scales with your book: 15% (1–5) → 18% (6–15) → 20% (16+). <strong>Enterprise (Agreement V11.3):</strong> <strong>Enterprise MRR threshold = $1,500/mo</strong> — memo required before pricing at/above that level. <strong>Founding Enterprise MRR Enhancement:</strong> 20% of billed MRR + 35% of MRR in excess of $1,500/mo (e.g. $1,800/mo → $360 + $105 = <strong>$465/mo</strong>). <strong>Enterprise setup overage:</strong> 35% of setup fee delta above the <strong>$1,500</strong> commercial setup floor. Order-of-precedence: Agreement controls if partner policy conflicts; commercial-tier list MRR ($997/mo) remains the published tier cap for non‑enterprise SKUs.</div>
         </div>
       </div>
       <div class="pricing-overlay">
@@ -684,7 +626,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
 <section id="sec-ledger" class="section">
   <div class="pg-eyebrow">Transparency</div>
   <h1 class="pg-title">Commission ledger & fulfillment clock</h1>
-  <p class="pg-sub">Illustrative ledger: active clients, monthly subscription portion, and <strong>31-day setup hold</strong> from each client’s go-live (per Bible). Adjust rows — data stays in this browser.</p>
+  <p class="pg-sub">Illustrative ledger: active clients, monthly subscription portion, and <strong>31-day setup hold</strong> from each client’s <strong>Go-Live</strong> date (Agreement V11.3 — written confirmation, not submission date). Adjust rows — data stays in this browser.</p>
 
   <div class="fclock-card">
     <div class="card-head"><h2 class="card-title" style="margin:0">Fulfillment clock</h2></div>
@@ -774,7 +716,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
   <div class="card">
     <div class="card-head"><h2 class="card-title">Competitive positioning</h2></div>
     <p style="color:var(--text2);font-size:0.9rem;line-height:1.7;margin-bottom:10px">Never attack Jobber, ServiceTitan, Housecall Pro, etc. Complement only.</p>
-    <div class="quote-box" id="pos-line">"[Their platform] handles your business operations. DRIFTFORGE handles your field documentation and client communication. We don't replace anything — we fill what they left open."</div>
+    <div class="quote-box" id="pos-line">"[Their platform] handles your business operations. DRIFTFORGE handles your field documentation and client communication. Together your operation is completely covered. We don't replace anything — we fill what they left open."</div>
     <button type="button" class="res-link" onclick="copyText(document.getElementById('pos-line').textContent)">Copy line</button>
   </div>
 
@@ -799,7 +741,7 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
 
   <div class="card card-purple">
     <div class="card-head"><h2 class="card-title purple">Enterprise deal memo</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Threshold deals require a memo before the client sees pricing. Fill and copy — store your executed PDFs offline.</p>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">A signed Enterprise Deal Memo is required for any deal at or above <strong>$1,500/mo</strong> before the client sees pricing (V11.3 §2). Fill and copy — store executed PDFs offline.</p>
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Account name</label><input type="text" id="memo-acc" class="form-input" placeholder="Entity"></div>
       <div class="form-group"><label class="form-label">Threshold path</label><input type="text" id="memo-path" class="form-input" placeholder="e.g. Commercial floor + custom seats"></div>
@@ -921,19 +863,19 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:2rem 1.25
   <div class="card" style="background:linear-gradient(145deg,rgba(220,38,38,0.12),rgba(15,10,15,0.5));border-color:rgba(220,38,38,0.35);text-align:center;padding:1.75rem">
     <h2 class="card-title" style="color:#fecaca;margin-bottom:10px">Partner emergency</h2>
     <p style="color:var(--text2);font-size:0.92rem;margin-bottom:1rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.55">Production down, billing failure, or client-facing outage — open a ticket with <strong>PARTNER EMERGENCY</strong> in the subject line.</p>
-    <a class="btn-emergency" style="font-size:0.95rem;padding:12px 28px" href="mailto:support@driftforgesystems.com?subject=PARTNER%20EMERGENCY">Open emergency email</a>
+    <a class="btn-emergency" style="font-size:0.95rem;padding:12px 28px" href="mailto:support@driftforge.com?subject=PARTNER%20EMERGENCY">Open emergency email</a>
   </div>
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Contacts</h2></div>
     <p style="color:var(--text2);line-height:2">
       <strong>Technical / ops:</strong> <a href="mailto:ops@driftforgesystems.com" style="color:var(--teal)">ops@driftforgesystems.com</a><br>
       <strong>Partners / payouts:</strong> <a href="mailto:partners@driftforgesystems.com" style="color:var(--teal)">partners@driftforgesystems.com</a><br>
-      <strong>Emergency:</strong> <a href="mailto:support@driftforgesystems.com" style="color:var(--teal)">support@driftforgesystems.com</a>
+      <strong>Technical support:</strong> <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a>
     </p>
   </div>
   <div class="card">
     <div class="card-head"><h2 class="card-title">Support redirect (use verbatim)</h2></div>
-    <div class="quote-box" style="font-style:normal">"For anything technical, the fastest path is through the support channel at support@driftforgesystems.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done."</div>
+    <div class="quote-box" style="font-style:normal">"For anything technical, the fastest path is through support@driftforge.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done."</div>
     <p style="font-size:0.8rem;color:var(--text3);margin-top:8px"><strong>Never say:</strong> "Let me look into that" / "I'll get DRIFTFORGE to fix that" / "That shouldn't be happening."</p>
   </div>
 
@@ -961,7 +903,7 @@ Your platform is live at [URL]. Credentials attached.
 
 Two contacts:
 • [Partner name] — business questions
-• DRIFTFORGE Support — [channel] — technical issues (fastest path; they have platform access I don't.)
+• DRIFTFORGE Support — support@driftforge.com — technical issues (fastest path; they have platform access I don't.)
 
 [Partner name] | DRIFTFORGE Authorized Partner</pre>
     <button type="button" class="res-link" onclick="copyEl('onboard-tpl')">Copy template</button>
@@ -970,7 +912,7 @@ Two contacts:
 
 </main>
 <div class="emergency-fab" aria-hidden="false">
-  <a class="btn-emergency" href="mailto:support@driftforgesystems.com?subject=PARTNER%20EMERGENCY">Emergency</a>
+  <a class="btn-emergency" href="mailto:support@driftforge.com?subject=PARTNER%20EMERGENCY">Emergency</a>
 </div>
 <div id="toast"></div>
 
@@ -987,12 +929,12 @@ const LS_MEET = 'pp_vault_meet';
 const LS_FOLLOW = 'pp_vault_follow';
 
 const VAULT_SCRIPTS = {
-  support: `For anything technical, the fastest path is through the support channel at support@driftforgesystems.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done.`,
-  position: `[Their platform] handles your business operations. DRIFTFORGE handles your field documentation and client communication. We don't replace anything — we fill what they left open.`,
+  support: `For anything technical, the fastest path is through support@driftforge.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done.`,
+  position: `[Their platform] handles your business operations. DRIFTFORGE handles your field documentation and client communication. Together your operation is completely covered. We don't replace anything — we fill what they left open.`,
   gap: `Your dispatch tool runs the day. It doesn't finish the job story for the homeowner or the invoice. We map that gap on paper first — want to walk one ticket together?`,
   fulfill: `I don't submit a lead — we do a fulfillment handoff. When capacity is green, go-live stays within three business days from intake.`,
   objection: `We're not replacing Jobber, ServiceTitan, or Housecall Pro. We complement them — closeout docs and client-facing comms so you get fewer disputes and cleaner books.`,
-  memo: `Enterprise-threshold deals need a signed Deal Memo on file before the client sees pricing. I’ll align with fulfillment on tier and timing before we quote.`
+  memo: `Deals at or above $1,500/mo need a signed Enterprise Deal Memo before the client sees pricing (V11.3). I’ll align with fulfillment on tier and timing before we quote.`
 };
 const LS_NAME = 'pp_partner_name';
 const LS_CAP = 'pp_capacity_signal';
@@ -1245,6 +1187,7 @@ function runGapAi() {
   if (/municipal|city|county|procurement|compliance/.test(raw)) lines.push('Vertical: Municipal — lead with logic brief + audit-friendly record trail; avoid promising custom compliance scope beyond published materials.');
   if (/construction|gc|general contractor|lien/.test(raw)) lines.push('Vertical: Construction / GC — packet discipline across subs; photo + progress trail without slowing crews.');
   if (/roof|hvac|plumb|electric/.test(raw)) lines.push('Trade field: Map the "last 10%" of the job story the homeowner and adjuster actually read.');
+  if (/(\$?\s*1\s*,?\s*500|\$1500|enterprise memo|1500\/mo)/i.test(raw)) lines.push('Pricing guardrail: at or above $1,500/mo billed, Enterprise Deal Memo must be signed before the client sees pricing (V11.3).');
   if (!lines.length) lines.push('Add more context (stack name, dispute pattern, or vertical). Example: "Jobber + invoice disputes in commercial HVAC."');
   out.style.display = 'block';
   out.innerHTML = '<strong>Logic assistant (local rules)</strong><br><br>' + lines.map(l => '· ' + l).join('<br>');
@@ -1264,6 +1207,7 @@ Threshold / path: ${path}
 Commercial summary (internal): ${terms}
 
 Attestation: Pricing was not shown to the client prior to this memo route.
+Enterprise MRR threshold: $1,500/mo billed (V11.3 §2–3).
 Partner: ${localStorage.getItem(LS_NAME) || 'PARTNER'}
 Prepared: ${new Date().toISOString()}
 
@@ -1426,64 +1370,8 @@ function dfInitPulseBadge() {
   }, 600);
 }
 
-function dfInitResidualForecast() {
-  const trucksEl = document.getElementById('df-trucks');
-  const tierEl = document.getElementById('df-tier');
-  const foundingEl = document.getElementById('df-founding');
-  const trucksBig = document.getElementById('df-trucks-big');
-  const dividendEl = document.getElementById('df-dividend');
-  const annualEl = document.getElementById('df-annual');
-  const rateLabel = document.getElementById('df-rate-label');
-  if (!trucksEl || !tierEl || !foundingEl || !trucksBig || !dividendEl || !annualEl || !rateLabel) return;
-
-  const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
-  function setFill() {
-    const min = +trucksEl.min, max = +trucksEl.max, v = +trucksEl.value;
-    const pct = ((v - min) / (max - min)) * 100;
-    trucksEl.style.setProperty('--df-fill', `${pct}%`);
-  }
-  function dfMaskForecastTierSelect() {
-    const locked = !isDemoUnlocked();
-    tierEl.querySelectorAll('option').forEach(o => {
-      if (!o.dataset.full) o.dataset.full = o.textContent;
-      o.textContent = locked ? (o.textContent.split('(')[0] || 'Tier').trim() : o.dataset.full;
-    });
-  }
-  function calc() {
-    const trucks = Math.max(1, parseInt(trucksEl.value, 10) || 25);
-    const tier = Math.max(0, parseFloat(tierEl.value) || 397);
-    const rate = foundingEl.checked ? 0.20 : 0.15;
-    const monthly = trucks * tier * rate;
-    trucksBig.textContent = `${trucks} TRUCKS`;
-    if (!isDemoUnlocked()) {
-      dividendEl.textContent = `PROJECTED MONTHLY DIVIDEND: DEMO`;
-      annualEl.textContent = `Annual run-rate: DEMO`;
-    } else {
-      dividendEl.textContent = `PROJECTED MONTHLY DIVIDEND: ${fmt(monthly)}`;
-      annualEl.textContent = `Annual run-rate: ${fmt(monthly * 12)}`;
-    }
-    rateLabel.textContent = foundingEl.checked ? 'ON (20% MRR)' : 'OFF (15% MRR)';
-    setFill();
-  }
-
-  trucksEl.addEventListener('input', calc);
-  tierEl.addEventListener('change', calc);
-  foundingEl.addEventListener('change', calc);
-  dfMaskForecastTierSelect();
-  calc();
-}
-
 function dfMaskAllPricingNumbers() {
   const locked = !isDemoUnlocked();
-
-  // Mask forecast tier labels (no $ values visible when locked)
-  const ft = document.getElementById('df-tier');
-  if (ft) {
-    ft.querySelectorAll('option').forEach(o => {
-      if (!o.dataset.full) o.dataset.full = o.textContent;
-      o.textContent = locked ? (o.dataset.full.split('(')[0] || 'Tier').trim() : o.dataset.full;
-    });
-  }
 
   // When locked, hard-mask any visible $ strings outside existing DEMO covers
   // (Pricing table, calc results, and quote builder are already covered, but this closes any stray leaks.)
@@ -1564,15 +1452,17 @@ function phaseRates(n) {
   return { setupPct, mrrStd };
 }
 
+/** Agreement V11.3 / Bible v1.5: Enterprise MRR threshold $1,500/mo; Enhancement = rate×billed + 35%×(billed−$1,500). */
 function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
   const { setupPct, mrrStd } = phaseRates(activeCount);
   const setup = setupFee * setupPct;
+  const ENT_MRR = 1500;
+  const baseRate = founding ? 0.20 : mrrStd;
   let mrr;
-  if (clientPrice <= 997) {
-    mrr = clientPrice * (founding ? 0.20 : mrrStd);
+  if (clientPrice <= ENT_MRR) {
+    mrr = clientPrice * baseRate;
   } else {
-    const baseOn997 = founding ? 0.20 * 997 : mrrStd * 997;
-    mrr = baseOn997 + 0.35 * (clientPrice - 997);
+    mrr = baseRate * clientPrice + 0.35 * (clientPrice - ENT_MRR);
   }
   return { mrr, setup, setupPct, mrrPct: founding ? 0.20 : mrrStd };
 }
@@ -1588,14 +1478,14 @@ function runCalc() {
   const cur = mrrSharePerClient(cp, su, clients, founding);
   const monthlyBook = clients * cur.mrr;
   let entLine = '';
-  if (ent >= 997) {
+  if (ent >= 1500) {
     const e = mrrSharePerClient(ent, Math.max(su, 1500), clients, founding);
-    entLine = `<br><br><span class="calc-big">+ One enterprise @ $${ent}/mo (illustrative)</span><br>Est. monthly share from that client: <strong>$${e.mrr.toFixed(2)}</strong>`;
+    entLine = `<br><br><span class="calc-big">+ One memo-qualified enterprise @ $${ent}/mo (illustrative)</span><br>Est. monthly share from that client: <strong>$${e.mrr.toFixed(2)}</strong> (20% + 35% over $1,500/mo when founding)`;
   }
 
   document.getElementById('calc-results').innerHTML =
     `<strong>Phase:</strong> ${clients <= 5 ? 'Provisional (1–5)' : clients <= 15 ? 'Franchise (6–15)' : 'Elite (16+)'}<br>` +
-    `<strong>Setup % / MRR %:</strong> ${(cur.setupPct * 100).toFixed(0)}% setup · ${(cur.mrrPct * 100).toFixed(0)}% MRR${founding ? ' (founding locks MRR at 20% except enterprise overage rule)' : ''}<br>` +
+    `<strong>Setup % / MRR %:</strong> ${(cur.setupPct * 100).toFixed(0)}% setup · ${(cur.mrrPct * 100).toFixed(0)}% MRR${founding ? ' (founding: 20% of billed MRR ≤$1,500/mo; Enterprise MRR Enhancement +35% on excess above $1,500/mo with memo)' : ' (standard tier % on billed MRR ≤$1,500/mo; same +35% on excess above threshold when memo-qualified)'}<br>` +
     `<strong>Per client (this tier):</strong> ~$${cur.mrr.toFixed(2)}/mo MRR share · $${cur.setup.toFixed(2)} setup (one-time, after hold)<br>` +
     `<strong>Whole book (same tier):</strong> ~$${monthlyBook.toFixed(2)}/mo recurring` + entLine;
 
@@ -1649,9 +1539,9 @@ function applyEntFieldMask() {
   const locked = !isDemoUnlocked();
   const lab = document.getElementById('calc-ent-label');
   const inp = document.getElementById('calc-ent');
-  if (lab) lab.textContent = locked ? 'Optional: Enterprise scenario (unlock DEMO for modeling)' : 'Optional: Enterprise client price ($/mo)';
+  if (lab) lab.textContent = locked ? 'Optional: Enterprise scenario — memo at ≥$1,500/mo (unlock DEMO)' : 'Optional: Enterprise billed MRR ($/mo, memo path)';
   if (inp) {
-    inp.placeholder = locked ? 'Hidden until DEMO unlock' : 'e.g. 3000';
+    inp.placeholder = locked ? 'Hidden until DEMO unlock' : 'e.g. 1800';
     inp.disabled = locked;
   }
 }
@@ -1778,7 +1668,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('partner-name').textContent = localStorage.getItem(LS_NAME) || 'PARTNER';
   initTrafficLights();
   dfInitPulseBadge();
-  dfInitResidualForecast();
   loadLedger();
   loadBrief();
   runScaleTracker();
