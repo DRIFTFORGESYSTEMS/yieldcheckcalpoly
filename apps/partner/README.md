@@ -1,6 +1,6 @@
 # Partner Command Center (static)
 
-`partner.html` + `partner.css` + `partner.js` — same UX as the former single-file build. Regenerate from a monolith with `node scripts/split-partner.mjs` if you temporarily merge files again.
+`partner.html` + `partner.css` + `partner.js` — same UX as the former single-file build. `index.html` redirects to `partner.html` for hosts that default to `/`. Regenerate from a monolith with `node scripts/split-partner.mjs` if you temporarily merge files again.
 
 ## Vault (purple UI)
 
