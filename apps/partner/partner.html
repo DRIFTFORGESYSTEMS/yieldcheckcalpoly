@@ -65,14 +65,16 @@
     <div class="header-actions">
       <div class="header-actions-top">
         <div class="header-capacity-cluster" id="capacity-bar" title="Fulfillment signal is set by DRIFTFORGE — check before quoting go-live dates">
-          <span class="traffic-label traffic-label--header">Fulfillment</span>
-          <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
-            <span class="traffic-dot green active" data-cap="green">G</span>
-            <span class="traffic-dot yellow" data-cap="yellow">Y</span>
-            <span class="traffic-dot red" data-cap="red">R</span>
+          <div class="header-capacity-left">
+            <span class="traffic-label traffic-label--header">Fulfillment</span>
+            <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
+              <span class="traffic-dot green active" data-cap="green">G</span>
+              <span class="traffic-dot yellow" data-cap="yellow">Y</span>
+              <span class="traffic-dot red" data-cap="red">R</span>
+            </div>
           </div>
+          <div class="partner-pill partner-pill--inline" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
         </div>
-        <div class="partner-pill" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
       </div>
       <span class="traffic-caption traffic-caption--header" id="traffic-caption">3 business days — under 50% weekly capacity</span>
     </div>
@@ -600,7 +602,7 @@
 <section id="sec-support" class="section">
   <div class="pg-eyebrow">Help</div>
   <h1 class="pg-title">Support</h1>
-  <p class="pg-sub">Send clients to support. You are not tier-1 IT.</p>
+  <p class="pg-sub">Send clients to support. You will never have to be tier-1 IT.</p>
   <div class="card">
     <div class="card-head"><h2 class="card-title">Urgent / production issues</h2></div>
     <p style="color:var(--text2);font-size:0.9rem;line-height:1.6">For production-down, billing, or client-facing outages, email <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a> with a clear subject line. Do not commit to resolution timelines beyond Agreement and Bible language.</p>
