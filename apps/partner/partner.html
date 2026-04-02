@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Command Center — DRIFTFORGE</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0:#06070c; --bg1:#0a0d14; --bg2:#0f131e; --bg3:#151a2a;
+  --glass:rgba(255,255,255,0.035); --glass2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+  --amber:#F59E0B; --amber2:#fb923c; --amber3:rgba(245,158,11,0.12); --amber4:rgba(245,158,11,0.08);
+  --capacity-green:#00D4B4;
+  --teal:var(--capacity-green);
+  --teal2:rgba(0,212,180,0.15);
+  --purple:#A855F7; --purple2:rgba(168,85,247,0.14); --purple3:rgba(168,85,247,0.28);
+  --blue-glow:rgba(56,189,248,0.12);
+  --red:#FF2D6B;
+  --text:#E8ECF8; --text2:#9BA3C9; --text3:#5c6588; --white:#FFFFFF;
+  --radius-lg:18px; --radius-md:14px; --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg0);
+  color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  font-weight:600;
+}
+main{
+  font-weight:600;
+}
+main .pg-title,main .card-title,main th,main .form-label,main .intake-strategic-h2{font-weight:800}
+.fx-aurora{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.fx-aurora::before,.fx-aurora::after{
+  content:'';
+  position:absolute;
+  width:140vmax;
+  height:140vmax;
+  border-radius:50%;
+  filter:blur(80px);
+  opacity:0.55;
+  animation:aurora1 22s ease-in-out infinite alternate, auroraRotate 40s linear infinite;
+}
+.fx-aurora::before{
+  top:-40%;
+  left:-30%;
+  background:radial-gradient(circle at 30% 40%, rgba(245,158,11,0.22) 0%, transparent 55%),
+    radial-gradient(circle at 70% 60%, rgba(168,85,247,0.14) 0%, transparent 50%);
+}
+.fx-aurora::after{
+  bottom:-50%;
+  right:-35%;
+  animation-delay:-11s;
+  animation-name:aurora2, auroraRotate;
+  background:radial-gradient(circle at 50% 50%, rgba(0,212,180,0.12) 0%, transparent 45%),
+    radial-gradient(circle at 30% 70%, rgba(56,189,248,0.1) 0%, transparent 50%);
+}
+@keyframes aurora1{
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(4%,6%) scale(1.08);}
+}
+@keyframes aurora2{
+  0%{transform:translate(0,0) scale(1.05);}
+  100%{transform:translate(-5%,-3%) scale(1);}
+}
+@keyframes auroraRotate{
+  from{rotate:0deg;}
+  to{rotate:360deg;}
+}
+body::before{
+  content:'';
+  position:fixed;
+  top:-15%;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(1000px,110vw);
+  height:min(70vh,680px);
+  background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(245,158,11,0.09) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 40% at 80% 20%,rgba(168,85,247,0.07) 0%,transparent 55%);
+  pointer-events:none;
+  z-index:0;
+  animation:bgBreath 16s ease-in-out infinite alternate;
+}
+@keyframes bgBreath{
+  0%{opacity:0.9;filter:blur(0);}
+  100%{opacity:1;filter:blur(2px);}
+}
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 12%,transparent 75%);
+  pointer-events:none;
+  z-index:0;
+  opacity:0.75;
+}
+.sticky-site-header{
+  position:sticky;
+  top:0;
+  z-index:200;
+  background:linear-gradient(180deg,rgba(8,10,18,0.96) 0%,rgba(8,10,18,0.9) 100%);
+  backdrop-filter:blur(22px) saturate(1.35);
+  -webkit-backdrop-filter:blur(22px) saturate(1.35);
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  box-shadow:0 10px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05);
+}
+header{
+  position:relative;
+  z-index:1;
+  background:transparent;
+  border-bottom:none;
+  padding:12px 1rem 8px;
+  box-shadow:none;
+}
+.capacity-bar{
+  padding:0 1rem 14px;
+  max-width:1240px;
+  margin:0 auto;
+}
+.capacity-bar-inner{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px 22px;
+  padding:10px 16px;
+  background:linear-gradient(135deg,rgba(15,18,28,0.75),rgba(12,14,22,0.88));
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05),0 4px 20px rgba(0,0,0,.2);
+}
+.capacity-bar-inner .traffic-caption{max-width:min(420px,90vw);display:inline}
+.traffic-lights-readonly .traffic-dot{
+  pointer-events:none;
+  cursor:default;
+  user-select:none;
+}
+.traffic-lights-readonly .traffic-dot:hover{transform:none}
+.header-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px 16px;column-gap:20px}
+@media(max-width:1100px){.header-inner{grid-template-columns:1fr;row-gap:10px}}
+.header-left{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;min-width:0}
+.header-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.traffic-wrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:8px 14px;
+  background:linear-gradient(135deg,rgba(15,18,28,0.9),rgba(20,25,40,0.85));
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  flex-shrink:0;
+  box-shadow:0 4px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.traffic-label{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);display:block;width:100%;margin:0 0 2px 0}
+@media(min-width:900px){.traffic-label{display:inline;width:auto;margin:0 6px 0 0}}
+.traffic-lights{display:inline-flex;align-items:center;gap:6px}
+.traffic-dot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);font-family:'Rajdhani',sans-serif;font-size:0.7rem;font-weight:800;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;background:var(--bg2);color:var(--text3)}
+.traffic-dot:focus-visible{outline:2px solid rgba(245,158,11,0.75);outline-offset:3px}
+.traffic-dot:hover{transform:scale(1.06)}
+.traffic-dot.green{background:color-mix(in srgb,var(--capacity-green) 18%,transparent);color:var(--capacity-green);border-color:color-mix(in srgb,var(--capacity-green) 45%,transparent)}
+.traffic-dot.yellow{background:rgba(245,158,11,0.15);color:var(--amber);border-color:rgba(245,158,11,0.45)}
+.traffic-dot.red{background:rgba(255,45,107,0.12);color:var(--red);border-color:rgba(255,45,107,0.45)}
+.traffic-dot.active.green{box-shadow:0 0 0 2px var(--capacity-green),0 0 16px color-mix(in srgb,var(--capacity-green) 45%,transparent);color:#fff;background:color-mix(in srgb,var(--capacity-green) 35%,rgba(0,0,0,.25))}
+.traffic-dot.active.yellow{box-shadow:0 0 0 2px var(--amber),0 0 16px rgba(245,158,11,0.4);color:#fff;background:rgba(245,158,11,0.35)}
+.traffic-dot.active.red{box-shadow:0 0 0 2px var(--red),0 0 16px rgba(255,45,107,0.35);color:#fff;background:rgba(255,45,107,0.3)}
+.traffic-caption{font-size:0.68rem;color:var(--text2);max-width:min(180px,28vw);line-height:1.3;font-weight:500;display:none}
+@media(min-width:960px){.traffic-caption{display:inline}}
+.header-nav{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0}
+.header-nav::-webkit-scrollbar{display:none}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;justify-self:end}
+.logo-mark{
+  width:38px;height:38px;
+  background:conic-gradient(from 200deg at 50% 50%, #fbbf24, var(--amber), #ea580c, #f59e0b, #fbbf24);
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Rajdhani',sans-serif;
+  font-size:0.9rem;
+  font-weight:800;
+  color:#0a0a0a;
+  flex-shrink:0;
+  box-shadow:0 0 24px rgba(245,158,11,0.45),0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.logo-text{
+  font-family:'Outfit','Rajdhani',sans-serif;
+  font-size:1.2rem;
+  font-weight:700;
+  letter-spacing:0.04em;
+  color:var(--white);
+  text-transform:uppercase;
+  white-space:nowrap;
+  text-shadow:0 0 32px rgba(255,255,255,0.08);
+}
+.logo-text span{
+  background:linear-gradient(90deg,var(--amber),#fcd34d);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.header-nav a{
+  font-family:'Rajdhani',sans-serif;
+  font-size:0.72rem;
+  font-weight:800;
+  letter-spacing:0.07em;
+  text-transform:uppercase;
+  text-decoration:none;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid rgba(245,158,11,0.22);
+  background:rgba(245,158,11,0.06);
+  color:rgba(251,191,36,0.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);
+  transition:color 0.2s var(--ease-out),background 0.2s,border-color 0.2s,box-shadow 0.2s,transform 0.15s;
+}
+.header-nav a:hover{
+  color:rgba(255,237,200,0.88);
+  background:rgba(245,158,11,0.12);
+  border-color:rgba(245,158,11,0.38);
+}
+.header-nav a.active{
+  color:#1a0f00;
+  background:linear-gradient(145deg,#fbbf24 0%,var(--amber) 45%,#d97706 100%);
+  border-color:rgba(253,230,138,0.65);
+  box-shadow:0 0 24px rgba(245,158,11,0.35),0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.header-nav a.active:hover{color:#1a0f00}
+.header-nav a.vault-link{
+  border-color:rgba(168,85,247,0.38);
+  background:rgba(88,28,135,0.2);
+  color:rgba(216,180,254,0.55);
+}
+.header-nav a.vault-link:hover{
+  color:#f5f3ff;
+  background:rgba(107,33,168,0.38);
+  border-color:rgba(192,132,252,0.5);
+}
+.header-nav a.vault-link.active{
+  color:#fff;
+  background:linear-gradient(145deg,#c4b5fd 0%,#8b5cf6 42%,#6d28d9 100%);
+  border-color:rgba(221,214,254,0.75);
+  box-shadow:0 0 26px rgba(139,92,246,0.4),0 4px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.header-nav a.vault-link.active:hover{color:#fff}
+.partner-pill{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:linear-gradient(135deg,rgba(245,158,11,0.18),rgba(245,158,11,0.06));
+  border:1px solid rgba(245,158,11,0.35);
+  border-radius:999px;
+  padding:8px 16px;
+  cursor:pointer;
+  box-shadow:0 0 20px rgba(245,158,11,0.12),inset 0 1px 0 rgba(255,255,255,.1);
+  transition:transform 0.2s var(--ease-out), box-shadow 0.2s;
+}
+.partner-pill:hover{transform:scale(1.02);box-shadow:0 0 28px rgba(245,158,11,0.22);}
+.partner-name{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;color:var(--amber);text-transform:uppercase}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 1.35rem 5rem}
+.section{display:none}
+.section.active{display:block;animation:fadeUp 0.45s var(--ease-out) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.pg-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.66rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  background:linear-gradient(90deg,var(--amber),var(--teal));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:10px;
+  display:inline-block;
+}
+.pg-title{
+  font-family:'Outfit','Rajdhani',sans-serif;
+  font-size:clamp(1.85rem,4vw,2.45rem);
+  font-weight:700;
+  letter-spacing:0.02em;
+  line-height:1.15;
+  color:var(--white);
+  margin-bottom:12px;
+  text-shadow:0 2px 24px rgba(0,0,0,.35),0 0 60px rgba(245,158,11,0.08);
+}
+.pg-sub{font-size:0.98rem;color:var(--text2);line-height:1.65;max-width:680px;margin-bottom:1.65rem}
+.card{
+  position:relative;
+  background:linear-gradient(155deg,rgba(255,255,255,0.05) 0%,rgba(255,255,255,0.022) 48%,rgba(8,10,20,0.42) 100%);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:var(--radius-lg);
+  padding:1.72rem 1.85rem;
+  margin-bottom:1.45rem;
+  box-shadow:0 6px 28px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:border-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+.card::before{
+  content:'';
+  position:absolute;
+  top:0;left:1.25rem;right:1.25rem;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,158,11,0.35),rgba(0,212,180,0.25),transparent);
+  border-radius:1px;
+  opacity:0.7;
+  pointer-events:none;
+}
+.card:hover{
+  border-color:rgba(255,255,255,0.12);
+  box-shadow:0 12px 48px rgba(0,0,0,.35),0 0 0 1px rgba(245,158,11,0.06),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.card-gold{
+  border-color:rgba(245,158,11,0.28);
+  background:linear-gradient(155deg,rgba(245,158,11,0.1) 0%,rgba(20,15,8,0.55) 50%,rgba(8,10,18,0.65) 100%);
+  box-shadow:0 8px 32px rgba(245,158,11,0.08),0 4px 24px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,200,100,.08);
+}
+.card-gold:hover{box-shadow:0 12px 40px rgba(245,158,11,0.12),0 4px 24px rgba(0,0,0,.3);}
+.card-purple{
+  border-color:rgba(168,85,247,0.4);
+  background:linear-gradient(155deg,rgba(88,28,135,0.22) 0%,rgba(25,15,45,0.5) 50%,rgba(8,10,18,0.55) 100%);
+  box-shadow:0 8px 32px rgba(168,85,247,0.1),inset 0 1px 0 rgba(200,180,255,.08);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.card-title{
+  font-family:'Outfit','Rajdhani',sans-serif;
+  font-size:1.08rem;
+  font-weight:700;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--white);
+}
+.card-title.purple{color:#d8b4fe;text-shadow:0 0 24px rgba(168,85,247,0.35);}
+.sec-head{font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--white);margin:1rem 0 0.75rem}
+.table-wrap{overflow-x:auto;border-radius:var(--radius-md);border:1px solid rgba(255,255,255,0.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{
+  background:linear-gradient(180deg,rgba(22,28,42,.95),rgba(15,19,30,.98));
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  color:var(--text2);
+  padding:14px 16px;
+  text-align:left;
+  border-bottom:1px solid rgba(245,158,11,0.15);
+}
+.data-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.9rem;color:var(--text);vertical-align:top;line-height:1.45}
+.data-table tr:hover td{background:linear-gradient(90deg,rgba(245,158,11,0.06),transparent)}
+.data-table tbody tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+.pricing-shell{
+  background:linear-gradient(155deg,rgba(245,158,11,0.12) 0%,rgba(59,130,246,0.06) 40%,rgba(15,15,25,0.6) 100%);
+  border:1px solid rgba(245,158,11,0.28);
+  border-radius:var(--radius-lg);
+  padding:1.5rem;
+  margin-bottom:1rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 12px 40px rgba(0,0,0,.3);
+}
+.pricing-shell .table-wrap{border-radius:12px;border-color:rgba(255,255,255,0.1);overflow:hidden}
+.pricing-shell .data-table th:first-child,.pricing-shell .data-table td:first-child{border-left:3px solid var(--amber);padding-left:16px}
+.pricing-shell .data-table tbody tr:first-child td{border-top:none}
+.pricing-notes{margin-top:1rem;padding:1.15rem 1.35rem;background:linear-gradient(135deg,rgba(0,212,180,0.08),rgba(8,12,22,0.85));border:1px solid rgba(0,212,180,0.28);border-radius:var(--radius-md);font-size:0.88rem;color:var(--text2);line-height:1.65;box-shadow:0 4px 20px rgba(0,212,180,0.06)}
+.pricing-notes strong{color:#5eead4;font-weight:600}
+.pricing-tier-pill{display:inline-block;font-size:0.65rem;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);margin-bottom:4px}
+@media(max-width:1100px){.header-left{flex-wrap:wrap}.header-actions{justify-self:end}.traffic-wrap{max-width:100%}}
+.demo-cover-wrap{position:relative;border-radius:12px;min-height:80px}
+.demo-cover-wrap.locked .demo-blur{filter:blur(10px);user-select:none;pointer-events:none;opacity:0.35}
+.demo-cover-wrap.locked::after{content:'';position:absolute;inset:0;background:rgba(8,10,15,0.72);z-index:1;border-radius:12px}
+.demo-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:1.25rem;text-align:center}
+.demo-overlay h3{font-family:'Rajdhani',sans-serif;font-size:1rem;color:var(--white);letter-spacing:0.08em;text-transform:uppercase}
+.demo-cover-wrap:not(.locked) .demo-overlay{display:none}
+.btn-demo-unlock{display:inline-flex;padding:12px 22px;background:linear-gradient(135deg,var(--teal),#00B89A);color:#000;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:800;letter-spacing:0.08em;cursor:pointer;text-transform:uppercase}
+.home-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.home-wealth-quick-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.25rem;
+  align-items:stretch;
+}
+@media(max-width:960px){.home-wealth-quick-row{grid-template-columns:1fr}}
+.home-cap-scale-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.25rem;
+  align-items:stretch;
+}
+@media(max-width:960px){.home-cap-scale-row{grid-template-columns:1fr}}
+.home-capacity-panel .traffic-wrap{margin-top:4px}
+.leak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.leak-tile{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  text-align:left;
+  cursor:pointer;
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(8,10,18,0.55);
+  color:var(--text);
+  font:inherit;
+  font-weight:600;
+  line-height:1.45;
+  transition:border-color 0.2s,background 0.2s;
+}
+.leak-tile:hover{border-color:rgba(245,158,11,0.25)}
+.leak-tile.is-on{border-color:color-mix(in srgb,var(--capacity-green) 50%,transparent);background:color-mix(in srgb,var(--capacity-green) 10%,rgba(8,10,18,0.75))}
+.leak-tile .leak-name{display:block;font-weight:800;margin-bottom:4px;color:var(--white)}
+.leak-tile .leak-desc{font-size:0.82rem;color:var(--text2);font-weight:600}
+.intake-leak-grid{
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin-top:10px;
+}
+@media(max-width:900px){.intake-leak-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.intake-leak-grid{grid-template-columns:1fr}}
+.intake-leak-grid .leak-tile{
+  flex-direction:row;
+  align-items:flex-start;
+  gap:14px;
+  padding:16px 18px;
+}
+.intake-leak-grid .leak-tile .leak-name{
+  flex:0 0 32%;
+  max-width:38%;
+  margin-bottom:0;
+}
+.intake-leak-grid .leak-tile .leak-desc{flex:1;font-weight:600}
+.calc-results-split{
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:1.65rem;
+  align-items:start;
+}
+@media(max-width:900px){.calc-results-split{grid-template-columns:1fr;gap:1.35rem}}
+.calc-results-left,.calc-results-right{min-width:0}
+.calc-results-left .calc-out{margin-bottom:1rem;line-height:1.65}
+.calc-results-right .sec-head{margin-bottom:10px}
+.hpc-compare-table.data-table th,
+.hpc-compare-table.data-table td{padding:12px 14px;font-size:0.8rem;line-height:1.45}
+.ret-row-4{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1rem;
+}
+@media(max-width:900px){.ret-row-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.ret-row-4{grid-template-columns:1fr}}
+.ticket-status-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.06em;text-transform:uppercase}
+.ticket-status-pill.open{background:rgba(56,189,248,0.15);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35)}
+.ticket-status-pill.waiting{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.35)}
+.ticket-status-pill.resolved{background:rgba(0,212,180,0.12);color:var(--teal);border:1px solid rgba(0,212,180,0.3)}
+.client-book-note{font-size:0.72rem;color:var(--text3);margin-top:8px}
+.home-tool{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+  padding:1.25rem 1.35rem;
+  background:linear-gradient(145deg,rgba(255,255,255,0.04),rgba(10,14,24,0.8));
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:var(--radius-md);
+  text-align:left;
+  cursor:pointer;
+  transition:border-color 0.25s var(--ease-out),background 0.25s,transform 0.25s var(--ease-out),box-shadow 0.25s;
+  font:inherit;
+  color:inherit;
+  width:100%;
+}
+.home-tool:hover{
+  border-color:rgba(245,158,11,0.35);
+  background:linear-gradient(145deg,rgba(245,158,11,0.1),rgba(15,18,30,0.9));
+  transform:translateY(-3px);
+  box-shadow:0 12px 32px rgba(0,0,0,.3),0 0 24px rgba(245,158,11,0.08);
+}
+.home-tool-icon{font-size:1.65rem;line-height:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+.home-tool h3{font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;color:var(--white);letter-spacing:0.04em;text-transform:uppercase;margin:0}
+.home-tool p{font-size:0.82rem;color:var(--text3);line-height:1.45;margin:0}
+.vault-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.vault-tool{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:12px 14px;background:var(--bg1);border:1px solid rgba(168,85,247,0.35);border-radius:10px;color:var(--text);font-size:0.82rem;line-height:1.4;cursor:pointer;text-align:left;transition:background 0.2s,border-color 0.2s}
+.vault-tool:hover{background:rgba(168,85,247,0.12);border-color:rgba(192,132,252,0.5)}
+.vault-tool kbd{font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:var(--purple);text-transform:uppercase;letter-spacing:0.06em}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem 1.35rem}
+.form-group{margin-bottom:0}
+.form-label{font-family:'Inter',sans-serif;font-size:0.72rem;font-weight:600;color:var(--text2);letter-spacing:0.02em;text-transform:none;display:block;margin-bottom:8px}
+.form-input{
+  width:100%;
+  background:rgba(8,10,18,0.65);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px;
+  padding:13px 16px;
+  font-size:0.95rem;
+  color:var(--text);
+  outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+}
+.form-input:focus{
+  border-color:rgba(245,158,11,0.45);
+  box-shadow:0 0 0 3px rgba(245,158,11,0.12),0 8px 24px rgba(0,0,0,.2);
+}
+.form-textarea{min-height:80px;resize:vertical}
+.btn-primary{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:13px 26px;
+  background:linear-gradient(135deg,#fbbf24 0%,var(--amber) 40%,#ea580c 100%);
+  color:#0a0a0a;
+  border:none;
+  border-radius:10px;
+  font-family:'Rajdhani',sans-serif;
+  font-size:0.95rem;
+  font-weight:800;
+  letter-spacing:0.07em;
+  cursor:pointer;
+  box-shadow:0 4px 20px rgba(245,158,11,0.35),inset 0 1px 0 rgba(255,255,255,.35);
+  overflow:hidden;
+  transition:transform 0.2s var(--ease-out), box-shadow 0.2s;
+}
+.btn-primary::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,0.35) 50%,transparent 60%);
+  transform:translateX(-100%);
+  transition:transform 0.6s;
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 28px rgba(245,158,11,0.45),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.btn-primary:hover::after{transform:translateX(100%);}
+.btn-purple{
+  background:linear-gradient(135deg,#a78bfa,var(--purple) 50%,#6d28d9 100%);
+  color:#fff;
+  box-shadow:0 4px 24px rgba(168,85,247,0.35),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.btn-unlock{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:15px 32px;
+  background:linear-gradient(135deg,#2dd4bf,var(--teal) 50%,#0d9488 100%);
+  color:#042f2e;
+  border:none;
+  border-radius:12px;
+  font-family:'Rajdhani',sans-serif;
+  font-size:1rem;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 6px 28px rgba(0,212,180,0.35),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform 0.2s var(--ease-out), box-shadow 0.2s;
+}
+.btn-unlock:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(0,212,180,0.45);}
+.pricing-lock{position:relative;border-radius:12px;overflow:hidden;min-height:120px}
+.pricing-lock.locked .pricing-blur{filter:blur(8px);user-select:none;pointer-events:none;opacity:0.45}
+.pricing-lock.locked::after{content:'';position:absolute;inset:0;background:rgba(8,10,15,0.65);z-index:1}
+.pricing-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:1.5rem;text-align:center}
+.pricing-lock:not(.locked) .pricing-overlay{display:none}
+.calc-out{
+  background:linear-gradient(145deg,rgba(245,158,11,0.06),rgba(8,10,18,0.75));
+  border:1px solid rgba(245,158,11,0.22);
+  border-radius:var(--radius-md);
+  padding:1.2rem 1.4rem;
+  font-family:'Inter',sans-serif;
+  font-size:0.9rem;
+  line-height:1.75;
+  color:var(--text2);
+  margin-top:1rem;
+  box-shadow:inset 0 1px 0 rgba(255,200,100,.06);
+}
+.calc-out strong{color:var(--white);font-weight:600}
+.calc-big{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;background:linear-gradient(90deg,var(--amber),#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.vault-badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--purple);background:var(--purple2);border:1px solid var(--purple3);padding:6px 12px;border-radius:6px;margin-bottom:12px}
+.vault-shield{font-size:1.2rem}
+.rolo-row{display:grid;grid-template-columns:1fr 1fr 100px 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
+@media(max-width:768px){.rolo-row{grid-template-columns:1fr}}
+.rolo-list{margin-top:12px}
+.rolo-item{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--bg1);border:1px solid rgba(168,85,247,0.2);border-radius:8px;margin-bottom:8px;font-size:0.88rem}
+.rolo-item button{background:transparent;border:1px solid var(--border);color:var(--text3);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.75rem}
+.rolo-item button:hover{color:var(--red);border-color:rgba(255,45,107,0.4)}
+.res-link{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 16px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:999px;
+  color:var(--text2);
+  text-decoration:none;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  margin:4px 8px 4px 0;
+  cursor:pointer;
+  border:none;
+  transition:background 0.2s,border-color 0.2s,color 0.2s,box-shadow 0.2s;
+}
+.res-link:hover{
+  color:var(--amber);
+  border-color:rgba(245,158,11,0.4);
+  background:rgba(245,158,11,0.08);
+  box-shadow:0 0 20px rgba(245,158,11,0.12);
+}
+.quote-box{
+  background:linear-gradient(135deg,rgba(0,212,180,0.08),rgba(8,12,22,0.65));
+  border:1px solid rgba(0,212,180,0.25);
+  border-radius:var(--radius-md);
+  padding:16px;
+  font-size:0.88rem;
+  color:var(--text2);
+  line-height:1.65;
+  margin:10px 0;
+  box-shadow:0 4px 20px rgba(0,212,180,0.06);
+}
+.callout{
+  display:flex;
+  gap:14px;
+  padding:1.1rem 1.25rem;
+  background:linear-gradient(90deg,rgba(245,158,11,0.1),rgba(245,158,11,0.03));
+  border:1px solid rgba(245,158,11,0.28);
+  border-radius:var(--radius-md);
+  margin:12px 0;
+  font-size:0.88rem;
+  color:var(--text2);
+  box-shadow:0 4px 24px rgba(245,158,11,0.06);
+}
+.callout.purple{
+  background:linear-gradient(90deg,rgba(168,85,247,0.14),rgba(88,28,135,0.08));
+  border-color:rgba(168,85,247,0.35);
+  box-shadow:0 4px 24px rgba(168,85,247,0.08);
+}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px;margin-top:14px}
+.stat-box{
+  background:linear-gradient(180deg,rgba(255,255,255,0.05),rgba(8,10,18,0.6));
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:var(--radius-md);
+  padding:1rem;
+  text-align:center;
+  transition:transform 0.2s var(--ease-out);
+}
+.stat-box:hover{transform:translateY(-2px);}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:700;color:var(--amber);text-shadow:0 0 20px rgba(245,158,11,0.22);font-variant-numeric:tabular-nums;letter-spacing:-0.03em}
+.df-num,.num-font{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+main .data-table tbody td,
+main .data-table thead th,
+.hpc-compare-table td,
+.hpc-compare-table th{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-size:0.82rem}
+.tier-mega-num,.tier-mega-divider,.phase-pct,.setup-phase-card .phase-range{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-0.02em}
+main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.calc-out .df-num{color:var(--teal)}
+.yearly-snapshot-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:14px;
+  margin-top:12px;
+}
+.yearly-snapshot-item{
+  padding:14px 16px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(0,212,180,0.22);
+  background:linear-gradient(145deg,rgba(0,212,180,0.08),rgba(8,10,18,0.65));
+}
+.yearly-snapshot-item .ys-lbl{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.yearly-snapshot-item .ys-val{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+.marketplace-card{
+  border:1px solid rgba(56,189,248,0.28);
+  background:linear-gradient(155deg,rgba(56,189,248,0.1) 0%,rgba(245,158,11,0.06) 50%,rgba(8,12,22,0.75) 100%);
+  box-shadow:0 12px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.intake-native-slot{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.intake-tap-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(268px,1fr));
+  gap:10px;
+  margin-top:8px;
+}
+.intake-tap-btn.leak-tile{
+  width:100%;
+  flex-direction:row;
+  align-items:flex-start;
+  gap:14px;
+  text-align:left;
+  font:inherit;
+}
+.intake-tap-btn.leak-tile .leak-name{flex:0 0 34%;max-width:42%;margin-bottom:0}
+.intake-tap-btn.leak-tile .leak-desc{flex:1;font-size:0.82rem}
+.intake-stack-other-wrap{display:none;margin-top:12px}
+.intake-stack-other-wrap.show{display:block}
+.stat-lbl{font-size:0.72rem;color:var(--text3);margin-top:4px}
+#toast{
+  position:fixed;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:linear-gradient(145deg,rgba(20,24,38,0.95),rgba(10,12,22,0.98));
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(245,158,11,0.28);
+  border-radius:var(--radius-md);
+  padding:14px 24px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.78rem;
+  z-index:9999;
+  transition:transform 0.35s var(--ease-out);
+  box-shadow:0 12px 40px rgba(0,0,0,0.55),0 0 24px rgba(245,158,11,0.08);
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* --- Added modules (scoped; no collisions) --- */
+.df-pulse-badge{
+  position:fixed;
+  top:1rem;
+  right:1.5rem;
+  z-index:999;
+  background:linear-gradient(135deg,rgba(8,12,10,0.97),rgba(4,8,6,0.99));
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(0,255,65,0.45);
+  border-radius:12px;
+  padding:11px 14px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.68rem;
+  letter-spacing:0.14em;
+  color:#00FF41;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  box-shadow:
+    0 0 0 1px rgba(0,255,65,0.08) inset,
+    0 12px 40px rgba(0,0,0,0.5),
+    0 0 32px rgba(0,255,65,0.12);
+  text-shadow:0 0 12px rgba(0,255,65,0.35);
+}
+.df-pulse-dot{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#7fff9a,#00FF41);
+  box-shadow:0 0 0 rgba(0,255,65,0.5);
+  animation:df-pulseGlow 2s infinite;
+}
+@keyframes df-pulseGlow{0%{box-shadow:0 0 0 0 rgba(0,255,65,0.55),0 0 18px rgba(0,255,65,0.28)}70%{box-shadow:0 0 0 12px rgba(0,255,65,0),0 0 28px rgba(0,255,65,0.12)}100%{box-shadow:0 0 0 0 rgba(0,255,65,0),0 0 18px rgba(0,255,65,0.2)}}
+
+.df-ticker{
+  width:100%;
+  background:linear-gradient(180deg,rgba(0,255,65,0.1),rgba(0,255,65,0.04));
+  border:1px solid rgba(0,255,65,0.28);
+  overflow:hidden;
+  border-radius:var(--radius-md);
+  box-shadow:0 4px 24px rgba(0,255,65,0.06),inset 0 1px 0 rgba(0,255,65,0.12);
+}
+.df-ticker-inner{display:flex;align-items:center;gap:12px;padding:11px 14px}
+.df-live-pill{
+  background:linear-gradient(180deg,#4ade80,#00FF41);
+  color:#020617;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem;
+  font-weight:800;
+  letter-spacing:0.12em;
+  padding:4px 9px;
+  border-radius:999px;
+  text-transform:uppercase;
+  flex-shrink:0;
+  box-shadow:0 0 16px rgba(0,255,65,0.35);
+}
+.df-marquee{position:relative;flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.df-marquee-inner{display:flex;width:max-content;animation:df-marquee-seamless 80s linear infinite}
+.df-marquee-inner:hover{animation-play-state:paused}
+.df-marquee-seg{
+  flex-shrink:0;
+  padding-right:3rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.66rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:#00FF41;
+  text-shadow:0 0 10px rgba(0,255,65,0.35);
+  white-space:nowrap;
+}
+@keyframes df-marquee-seamless{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.df-forecast-card{
+  position:relative;
+  background:linear-gradient(155deg,rgba(0,255,65,0.06) 0%,rgba(12,14,20,0.92) 45%,rgba(8,10,16,0.95) 100%);
+  border:1px solid rgba(0,255,65,0.3);
+  border-radius:var(--radius-lg);
+  padding:1.45rem 1.6rem;
+  box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(0,255,65,0.1);
+}
+.df-forecast-title{font-family:'Outfit','Rajdhani',sans-serif;font-size:1.08rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--white);margin:0 0 6px 0;text-shadow:0 2px 16px rgba(0,0,0,.4)}
+.df-forecast-sub{color:var(--text3);font-size:0.9rem;line-height:1.55;margin:0 0 14px 0;max-width:760px}
+.df-trucks-big{font-family:'JetBrains Mono',monospace;font-size:1.6rem;letter-spacing:0.08em;color:#00FF41;text-shadow:0 0 14px rgba(0,255,65,0.22)}
+.df-dividend{font-family:'JetBrains Mono',monospace;font-size:2.15rem;letter-spacing:0.08em;color:#00FF41;text-shadow:0 0 18px rgba(0,255,65,0.28),0 0 32px rgba(0,255,65,0.12);margin-top:6px}
+.df-forecast-meta{font-family:'JetBrains Mono',monospace;color:rgba(0,255,65,0.85);font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;margin-top:4px}
+.df-forecast-foot{color:var(--text3);font-size:0.8rem;margin-top:6px}
+.df-forecast-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.df-forecast-grid{grid-template-columns:1fr}}
+.df-field label{display:block;font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(0,255,65,0.75);margin-bottom:8px}
+.df-select{width:100%;background:rgba(6,8,10,0.85);border:1px solid rgba(0,255,65,0.28);border-radius:10px;padding:12px 14px;font-size:0.95rem;color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s}
+.df-select:focus{border-color:rgba(0,255,65,0.5);box-shadow:0 0 0 3px rgba(0,255,65,0.12)}
+.df-range input[type="range"]{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;background:linear-gradient(90deg,#00FF41 var(--df-fill,40%),rgba(0,255,65,0.12) 0);outline:none;border:1px solid rgba(0,255,65,0.18)}
+.df-range input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#00FF41;box-shadow:0 0 16px rgba(0,255,65,0.28);border:2px solid rgba(0,0,0,0.35);cursor:pointer}
+.df-range input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#00FF41;box-shadow:0 0 16px rgba(0,255,65,0.28);border:2px solid rgba(0,0,0,0.35);cursor:pointer}
+.df-toggle{display:flex;align-items:center;gap:10px}
+.df-switch{position:relative;width:44px;height:24px;flex-shrink:0}
+.df-switch input{opacity:0;width:0;height:0}
+.df-slider{position:absolute;inset:0;background:rgba(0,255,65,0.12);border:1px solid rgba(0,255,65,0.22);border-radius:999px;cursor:pointer;transition:background 0.2s,border-color 0.2s}
+.df-slider::before{content:'';position:absolute;height:18px;width:18px;left:3px;top:50%;transform:translateY(-50%);background:#0a0a0a;border:1px solid rgba(0,255,65,0.35);border-radius:50%;transition:transform 0.2s}
+.df-switch input:checked + .df-slider{background:rgba(0,255,65,0.22);border-color:rgba(0,255,65,0.35)}
+.df-switch input:checked + .df-slider::before{transform:translate(20px,-50%)}
+.df-toggle span{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(0,255,65,0.82)}
+
+.df-vault-preview{position:relative;background:linear-gradient(160deg,rgba(0,255,65,0.04),#0a0c0a 40%);border:1px solid rgba(0,255,65,0.22);border-radius:var(--radius-md);padding:1.35rem 1.5rem;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,255,65,0.04)}
+.df-vault-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:'JetBrains Mono',monospace;font-size:3rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(0,255,65,0.05);transform:rotate(-45deg);user-select:none}
+.df-vault-list{filter:blur(5px);opacity:0.75;margin-top:10px}
+.df-vault-list li{list-style:none;padding:10px 12px;border:1px solid rgba(0,255,65,0.12);border-radius:10px;margin-bottom:10px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.06em;color:rgba(0,255,65,0.9);background:rgba(0,255,65,0.04)}
+.df-vault-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.25rem;pointer-events:none}
+.df-vault-lock{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.df-vault-lock .df-lock-icon{font-size:2rem;color:#00FF41}
+.df-vault-lock .df-lock-text{font-family:'JetBrains Mono',monospace;color:#00FF41;letter-spacing:0.1em;text-transform:uppercase;font-size:0.72rem;line-height:1.6}
+
+.login-gate{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1.5rem;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%,rgba(245,158,11,0.2) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(168,85,247,0.12) 0%,transparent 45%),
+    linear-gradient(165deg,#04050a 0%,#0b0e18 40%,#12101c 100%);
+  overflow-y:auto;
+}
+.login-gate::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(circle at 20% 80%,rgba(0,212,180,0.06) 0%,transparent 40%);
+  pointer-events:none;
+}
+.login-gate[hidden]{display:none!important}
+.login-card{
+  position:relative;
+  max-width:440px;
+  width:100%;
+  background:linear-gradient(165deg,rgba(22,28,45,0.92) 0%,rgba(12,15,26,0.96) 100%);
+  backdrop-filter:blur(20px) saturate(1.2);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:var(--radius-lg);
+  padding:2.25rem 2rem;
+  box-shadow:
+    0 32px 100px rgba(0,0,0,0.65),
+    0 0 0 1px rgba(245,158,11,0.08) inset,
+    0 0 60px rgba(245,158,11,0.06);
+}
+.login-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:2rem;right:2rem;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,158,11,0.45),rgba(0,212,180,0.25),transparent);
+  border-radius:2px;
+  opacity:0.85;
+}
+.login-card .logo-mark{margin:0 auto 1.15rem}
+.login-card h1{font-family:'Outfit','Rajdhani',sans-serif;font-size:1.6rem;text-align:center;color:var(--white);margin-bottom:10px;letter-spacing:0.04em;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.login-card .login-sub{text-align:center;color:var(--text2);font-size:0.9rem;margin-bottom:1.35rem;line-height:1.6}
+.login-ack-box{margin:1rem 0;padding:14px 16px;background:rgba(8,10,18,0.65);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-md);font-size:0.78rem;color:var(--text2);line-height:1.55;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.login-ack-box label{display:flex;gap:10px;cursor:pointer;align-items:flex-start}
+.login-ack-box input{margin-top:3px;flex-shrink:0;width:18px;height:18px;accent-color:var(--amber)}
+.login-ack-ts{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--amber);margin-top:8px;display:none}
+.login-ack-ts.show{display:block}
+.login-note{font-size:0.72rem;color:var(--text3);margin-top:1.1rem;text-align:center;line-height:1.5;opacity:0.92}
+.scale-track{height:14px;border-radius:999px;background:rgba(8,10,18,0.85);border:1px solid rgba(255,255,255,0.1);overflow:hidden;margin:8px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.scale-fill{height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--capacity-green) 85%,#fff),var(--capacity-green),var(--amber),#fbbf24);border-radius:999px;transition:width 0.35s var(--ease-out);box-shadow:0 0 12px color-mix(in srgb,var(--capacity-green) 35%,transparent)}
+.scale-markers{display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:4px;text-transform:uppercase}
+
+.tier-showcase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
+.tier-showcase-card{
+  position:relative;
+  border-radius:var(--radius-lg);
+  padding:1.35rem 1.5rem;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.1);
+  background:linear-gradient(155deg,rgba(255,255,255,0.06) 0%,rgba(8,10,18,0.88) 55%);
+  box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.tier-showcase-scale{border-color:rgba(245,158,11,0.28)}
+.tier-showcase-enterprise{border-color:rgba(168,85,247,0.32)}
+.tier-showcase-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--amber2);
+  margin-bottom:12px;
+  opacity:0.95;
+}
+.tier-showcase-enterprise .tier-showcase-eyebrow{color:#c4b5fd}
+.tier-mega-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.35rem 1rem;margin-bottom:14px}
+.tier-mega-num{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(1.85rem,3.5vw,2.35rem);
+  font-weight:650;
+  line-height:1.1;
+  letter-spacing:-0.02em;
+  color:var(--white);
+}
+.tier-showcase-enterprise .tier-mega-num{color:#ddd6fe}
+.tier-mega-ent{font-size:clamp(1.65rem,3vw,2.05rem)}
+.tier-mega-sm{font-size:clamp(1.35rem,2.5vw,1.75rem)}
+.tier-mega-highlight{color:var(--teal);font-weight:700}
+.tier-mega-num.tier-mega-highlight{color:var(--teal)}
+.tier-mega-suffix{font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:500;color:var(--text2);margin-left:2px}
+.tier-mega-divider{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:300;color:var(--text3);opacity:0.5}
+.tier-stat-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.tier-pill-stat{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-start;
+  padding:10px 14px;
+  border-radius:12px;
+  background:rgba(245,158,11,0.12);
+  border:1px solid rgba(245,158,11,0.35);
+}
+.tier-pill-num{font-family:'Outfit',sans-serif;font-size:1.35rem;font-weight:650;color:var(--amber);line-height:1}
+.tier-pill-lbl{font-size:0.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px}
+.tier-pill-meta{font-size:0.78rem;color:var(--text3)}
+.tier-example-box{
+  margin-top:6px;
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  background:rgba(0,212,180,0.06);
+  border:1px solid rgba(0,212,180,0.18);
+  font-size:0.88rem;
+  color:var(--text2);
+  line-height:1.55;
+}
+.tier-example-label{
+  display:block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem;
+  letter-spacing:0.12em;
+  color:var(--text2);
+  text-transform:uppercase;
+  margin-bottom:6px;
+  opacity:0.9;
+}
+.tier-showcase-foot{font-size:0.82rem;color:var(--text2);line-height:1.55;margin:0;opacity:0.92}
+
+.setup-phase-visual{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 12px}
+@media(max-width:640px){.setup-phase-visual{grid-template-columns:1fr}}
+.setup-phase-card{
+  text-align:center;
+  padding:14px 12px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(8,10,18,0.65);
+  transition:border-color 0.25s var(--ease-out),box-shadow 0.25s,transform 0.25s;
+}
+.setup-phase-card .phase-pct{
+  font-family:'Outfit',sans-serif;
+  font-size:1.65rem;
+  font-weight:650;
+  line-height:1;
+  color:var(--text2);
+}
+.setup-phase-card .phase-name{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-top:8px}
+.setup-phase-card .phase-range{font-size:0.72rem;color:var(--text2);margin-top:4px}
+.setup-phase-card.is-active{
+  border-color:rgba(245,158,11,0.5);
+  background:linear-gradient(165deg,rgba(245,158,11,0.15),rgba(12,14,22,0.9));
+  box-shadow:0 0 28px rgba(245,158,11,0.12),inset 0 1px 0 rgba(255,200,100,.12);
+  transform:translateY(-2px);
+}
+.setup-phase-card.is-active .phase-pct{
+  background:none;
+  -webkit-background-clip:unset;
+  background-clip:unset;
+  -webkit-text-fill-color:var(--amber);
+  color:var(--amber);
+  filter:none;
+}
+
+.intake-strategic-h2{
+  font-family:'Outfit','Rajdhani',sans-serif;
+  font-size:0.82rem;
+  font-weight:700;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin:1.25rem 0 0.65rem;
+  grid-column:1/-1;
+}
+.intake-strategic-h2:first-child{margin-top:0}
+.intake-tech-layout{
+  grid-column:1/-1;
+  display:flex;
+  flex-direction:column;
+  gap:1.5rem;
+  margin-top:6px;
+}
+.intake-tech-duo{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.5rem 1.85rem;
+  align-items:start;
+}
+@media(max-width:768px){
+  .intake-tech-duo{grid-template-columns:1fr}
+}
+.intake-tech-radio-rows{display:flex;flex-direction:column;gap:1.35rem}
+.intake-tech-radio-rows .intake-tap-grid{gap:11px}
+.intake-friction-hint{
+  font-size:0.82rem;
+  line-height:1.55;
+  color:var(--teal);
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  background:rgba(0,212,180,0.08);
+  border:1px solid rgba(0,212,180,0.22);
+  margin-top:8px;
+}
+.intake-founder-flag{
+  display:none;
+  margin-top:8px;
+  padding:10px 12px;
+  font-size:0.82rem;
+  color:#fcd34d;
+  background:rgba(245,158,11,0.1);
+  border:1px solid rgba(245,158,11,0.35);
+  border-radius:10px;
+}
+.intake-founder-flag.show{display:block}
+.intake-infra-note{
+  font-size:0.78rem;
+  color:var(--text2);
+  line-height:1.55;
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(56,189,248,0.25);
+  background:rgba(56,189,248,0.06);
+}
+
+.fclock-card{
+  background:linear-gradient(145deg,rgba(0,212,180,0.12),rgba(245,158,11,0.06) 50%,rgba(8,12,22,0.5) 100%);
+  border:1px solid rgba(0,212,180,0.28);
+  border-radius:var(--radius-md);
+  padding:1.35rem;
+  margin-bottom:1rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 28px rgba(0,0,0,.25);
+}
+.fclock-big{font-family:'Outfit','Rajdhani',sans-serif;font-size:2.05rem;font-weight:800;color:var(--white);letter-spacing:0.03em;text-shadow:0 2px 24px rgba(0,212,180,0.15)}
+.hold-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:0.65rem;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em}
+.hold-pill.in-hold{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.35)}
+.hold-pill.released{background:rgba(0,212,180,0.12);color:var(--teal);border:1px solid rgba(0,212,180,0.35)}
+
+.benefits-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.benefits-list li{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  padding:1.1rem 1.15rem;
+  margin-bottom:10px;
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:var(--radius-md);
+  background:linear-gradient(145deg,rgba(255,255,255,0.035),rgba(8,10,18,0.5));
+  font-size:0.9rem;
+  color:var(--text2);
+  line-height:1.55;
+}
+.benefits-list li:last-child{margin-bottom:0}
+.benefits-list .benefit-num{
+  flex-shrink:0;
+  width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;font-weight:700;
+  color:#1a0f00;
+  background:linear-gradient(145deg,#fcd34d,var(--amber));
+  border-radius:8px;
+}
+.benefits-list .benefit-body{min-width:0;flex:1}
+.benefits-list .benefit-body strong{
+  display:block;
+  color:var(--white);
+  font-size:0.92rem;
+  font-weight:800;
+  letter-spacing:0.02em;
+  margin:0 0 0.4rem 0;
+  line-height:1.3;
+}
+.benefits-list .benefit-body p{margin:0;font-weight:600;color:var(--text2);line-height:1.6}
+.benefits-list .benefit-body code{font-family:'JetBrains Mono',monospace;font-size:0.82em;color:var(--teal);background:rgba(0,212,180,0.08);padding:2px 6px;border-radius:6px}
+
+#sec-wealth.wealth-section{padding-top:0.5rem}
+.wealth-hero{
+  position:relative;
+  padding:1.35rem 1.5rem 1.5rem;
+  margin-bottom:1.35rem;
+  border-radius:calc(var(--radius-lg) + 4px);
+  border:1px solid rgba(245,158,11,0.28);
+  background:
+    radial-gradient(ellipse 80% 120% at 10% -20%,rgba(245,158,11,0.16),transparent 50%),
+    radial-gradient(ellipse 60% 80% at 100% 0%,rgba(0,212,180,0.08),transparent 45%),
+    linear-gradient(165deg,rgba(18,14,10,0.85),rgba(8,10,18,0.92));
+  box-shadow:0 16px 48px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.wealth-hero::after{
+  content:'';
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+.wealth-hero .pg-eyebrow{margin-bottom:8px}
+.wealth-hero .pg-title{margin-bottom:10px;text-shadow:0 2px 28px rgba(245,158,11,0.12)}
+.wealth-hero .pg-sub{margin-bottom:0;max-width:720px;color:rgba(203,213,245,0.88)}
+#sec-wealth .pricing-shell{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 16px 48px rgba(0,0,0,.35),0 0 40px rgba(245,158,11,0.06);
+}
+#sec-wealth .card.card-gold{
+  border-color:rgba(245,158,11,0.32);
+  box-shadow:0 12px 40px rgba(0,0,0,.28),0 0 32px rgba(245,158,11,0.06);
+}
+.hpc-compare-wrap{
+  border-radius:var(--radius-md);
+  border:1px solid rgba(245,158,11,0.22);
+  background:linear-gradient(180deg,rgba(245,158,11,0.07),rgba(8,10,18,0.58));
+  padding:1.15rem 1.25rem 1.25rem;
+  margin-top:6px;
+}
+.hpc-compare-intro{font-size:0.84rem;color:var(--text3);line-height:1.6;margin:0 0 14px;max-width:52rem}
+.hpc-compare-table th{font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:rgba(251,191,36,0.85)}
+.hpc-compare-table td{vertical-align:top;font-size:0.84rem}
+.hpc-compare-table tr.row-hpc td{background:rgba(168,85,247,0.07)}
+.hpc-delta-line{margin-top:14px;font-size:0.84rem;color:var(--teal);line-height:1.55}
+.vault-privacy-hint{
+  margin-top:14px;
+  padding:12px 14px;
+  font-size:0.82rem;
+  line-height:1.55;
+  color:var(--text3);
+  border-radius:10px;
+  border:1px dashed rgba(168,85,247,0.35);
+  background:rgba(168,85,247,0.06);
+}
+.vault-scratch-card .form-group{margin-bottom:12px}
+
+.brief-queue{margin-top:12px;max-height:240px;overflow-y:auto;padding-right:6px}
+.brief-item{padding:14px;background:linear-gradient(145deg,rgba(168,85,247,0.08),rgba(12,14,24,0.75));border:1px solid rgba(168,85,247,0.32);border-radius:var(--radius-md);margin-bottom:10px;font-size:0.85rem;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.brief-item .meta{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:#c4b5fd;text-transform:uppercase;margin-bottom:6px}
+
+.memo-preview{background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(8,10,18,0.7));border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-md);padding:1.1rem;font-size:0.82rem;line-height:1.65;color:var(--text2);white-space:pre-wrap;max-height:320px;overflow-y:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+
+.intake-error{color:var(--red);font-size:0.82rem;margin-top:8px;display:none}
+.intake-error.show{display:block}
+</style>
+</head>
+<body data-partner-api-base="">
+<div class="fx-aurora" aria-hidden="true"></div>
+
+<div id="login-gate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-card">
+    <div class="logo-mark">DF</div>
+    <h1 id="login-title">Partner access</h1>
+    <p class="login-sub">DRIFTFORGE Partner Command Center — authorized partners only.</p>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Partner email</label>
+      <input type="email" id="login-email" class="form-input" placeholder="you@company.com" autocomplete="username">
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Access code</label>
+      <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="login-ack-box">
+      <label>
+        <input type="checkbox" id="login-ack-partner">
+        <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
+      </label>
+    </div>
+    <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
+    <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
+    <p class="login-note">Prototype gate: check the box, then use any email and an access code of 6+ characters. Session is remembered 24h on this device.</p>
+  </div>
+</div>
+
+<div class="df-pulse-badge" id="df-pulse-badge" aria-live="polite">
+  <span class="df-pulse-dot" id="df-pulse-dot"></span>
+  <span id="df-pulse-text">SYSTEM STATUS: CAPACITY GREEN</span>
+</div>
+
+<div class="sticky-site-header">
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-brand">
+        <div class="logo-mark">DF</div>
+        <div class="logo-text">DRIFTFORGE <span>Partner</span></div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="#" class="active" data-section="home">Home</a>
+      <a href="#" data-section="wealth">Wealth / Pricing</a>
+      <a href="#" data-section="intake">Intake</a>
+      <a href="#" class="vault-link" data-section="vault" title="Ledger, deal memo stubs, Rolodex & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
+      <a href="#" data-section="support">Support</a>
+    </nav>
+    <div class="header-actions">
+      <div class="partner-pill" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
+    </div>
+  </div>
+</header>
+<div class="capacity-bar" id="capacity-bar" title="Fulfillment signal is set by DRIFTFORGE — check before quoting go-live dates">
+  <div class="capacity-bar-inner">
+    <span class="traffic-label">Fulfillment</span>
+    <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
+      <span class="traffic-dot green active" data-cap="green">G</span>
+      <span class="traffic-dot yellow" data-cap="yellow">Y</span>
+      <span class="traffic-dot red" data-cap="red">R</span>
+    </div>
+    <span class="traffic-caption" id="traffic-caption">3 business days — under 50% weekly capacity</span>
+  </div>
+</div>
+</div>
+
+<main>
+
+<section id="sec-home" class="section active">
+  <div class="pg-eyebrow">Partner Command Center</div>
+  <h1 class="pg-title">Welcome back</h1>
+  <p class="pg-sub">Your book. Your share. Green capacity = three business days. Bible v1.5 · Agreement V11.3.</p>
+
+  <div class="df-ticker" style="margin-bottom:1.25rem">
+    <div class="df-ticker-inner">
+      <span class="df-live-pill">LIVE</span>
+      <div class="df-marquee" role="img" aria-label="Live partner operations ticker">
+        <div class="df-marquee-inner" aria-hidden="true">
+          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
+          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-wealth-quick-row">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Wealth snapshot — Scale vs Enterprise</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Founding math. Full grid: <strong>Wealth / Pricing</strong>.</p>
+    <div class="tier-showcase-grid">
+      <article class="tier-showcase-card tier-showcase-scale" aria-label="Scale tier economics">
+        <div class="tier-showcase-eyebrow">Scale tier · published list</div>
+        <div class="tier-mega-row">
+          <div><span class="tier-mega-num">$697</span><span class="tier-mega-suffix">/mo</span></div>
+          <span class="tier-mega-divider">+</span>
+          <div><span class="tier-mega-num tier-mega-sm">$1,000</span><span class="tier-mega-suffix">setup</span></div>
+        </div>
+        <div class="tier-stat-line">
+          <span class="tier-pill-stat"><span class="tier-pill-num">$139.40</span><span class="tier-pill-lbl">Est. MRR share / client</span></span>
+          <span class="tier-pill-meta">@ 20% founding</span>
+        </div>
+        <p class="tier-showcase-foot">Setup share ladders <strong>20% → 30% → 35%</strong> by Provisional → Franchise → Elite book phase (after 31-day hold from Go-Live).</p>
+      </article>
+      <article class="tier-showcase-card tier-showcase-enterprise" aria-label="Enterprise tier economics">
+        <div class="tier-showcase-eyebrow">Enterprise · Deal Memo path</div>
+        <div class="tier-mega-row">
+          <div><span class="tier-mega-num tier-mega-ent">$1,500</span><span class="tier-mega-suffix">/mo floor</span></div>
+        </div>
+        <p class="tier-showcase-foot" style="margin-bottom:10px">List SKUs cap at Commercial. Enterprise billing starts at <strong>$1,500/mo</strong> with a signed Deal Memo <strong>before</strong> the client sees pricing.</p>
+        <div class="tier-example-box">
+          <span class="tier-example-label">Founding math example</span>
+          <strong>$1,800</strong>/mo billed → <span class="tier-mega-num tier-mega-sm tier-mega-highlight">$465</span><span class="tier-mega-suffix">/mo</span> partner share <span style="opacity:0.85">($360 + $105 over-threshold)</span>
+        </div>
+        <p class="tier-showcase-foot" style="margin-top:12px">Progressive setup % on base + <strong>35%</strong> partner share on setup <strong>above the $1,500</strong> commercial setup floor.</p>
+      </article>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text2);margin-top:14px;line-height:1.5;padding:12px;background:var(--bg1);border-radius:10px;border:1px solid rgba(245,158,11,0.2)"><strong>Above threshold:</strong> Memo enterprise deals keep base rates. Extra MRR and setup over the floors add <strong>35% partner split</strong> on the overage.</p>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Tools</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:4px">Shortcuts.</p>
+    <div class="home-tools-grid">
+      <button type="button" class="home-tool" onclick="go('wealth')">
+        <span class="home-tool-icon">📊</span>
+        <h3>Wealth simulator</h3>
+        <p>Book growth, published pricing, and share by phase.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('vault')">
+        <span class="home-tool-icon">📄</span>
+        <h3>Deal memo &amp; documents</h3>
+        <p>Enterprise memo draft, W-9 / agreement stubs — in Vault.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('vault')">
+        <span class="home-tool-icon">🔒</span>
+        <h3>Private vault</h3>
+        <p>Ledger, Rolodex, logic briefs — local only.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('support')">
+        <span class="home-tool-icon">🛟</span>
+        <h3>Support & scripts</h3>
+        <p>Redirect script, onboarding email, contacts.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('wealth')">
+        <span class="home-tool-icon">💰</span>
+        <h3>Tier economics</h3>
+        <p>List tiers and your share.</p>
+      </button>
+    </div>
+  </div>
+  </div>
+  <div class="home-cap-scale-row">
+    <div class="card home-capacity-panel">
+      <div class="card-head"><h2 class="card-title">Fulfillment capacity</h2></div>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px;line-height:1.55">The live signal sits in the <strong>strip below the navigation</strong> (read-only — set by DRIFTFORGE). Check it before you quote go-live timing.</p>
+      <div class="table-wrap" style="margin-top:12px"><table class="data-table">
+        <thead><tr><th>Signal</th><th>Load</th><th>SLA</th></tr></thead>
+        <tbody>
+          <tr><td><strong style="color:var(--capacity-green)">GREEN</strong></td><td>&lt;50% capacity</td><td>3 business days</td></tr>
+          <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>50–80%</td><td>5 business days</td></tr>
+          <tr><td><strong style="color:var(--red)">RED</strong></td><td>&gt;80% queue</td><td>Named date</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card home-scale-panel">
+      <div class="card-head"><h2 class="card-title">Scaling multiplier (setup fee share)</h2></div>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">This ladder is <strong>setup fee share only</strong> (after the 31-day go-live hold): <strong>20%</strong> (1–5 active) → <strong>30%</strong> (6–15) → <strong>35%</strong> (16+). MRR share follows the commission table in <strong>Wealth / Pricing</strong> — separate from these setup percentages.</p>
+      <div class="form-group" style="max-width:280px;margin-bottom:8px">
+        <label class="form-label">Simulated active clients</label>
+        <input type="number" id="scale-clients" class="form-input" min="0" value="8" oninput="runScaleTracker()">
+      </div>
+      <div class="setup-phase-visual" aria-hidden="true">
+        <div class="setup-phase-card" id="phase-card-prov"><span class="phase-pct">20%</span><div class="phase-name">Provisional</div><div class="phase-range">1–5 actives</div></div>
+        <div class="setup-phase-card" id="phase-card-fran"><span class="phase-pct">30%</span><div class="phase-name">Franchise</div><div class="phase-range">6–15 actives</div></div>
+        <div class="setup-phase-card" id="phase-card-elite"><span class="phase-pct">35%</span><div class="phase-name">Elite</div><div class="phase-range">16+ actives</div></div>
+      </div>
+      <div class="scale-track"><div class="scale-fill" id="scale-fill" style="width:33%"></div></div>
+      <div class="scale-markers"><span>20% · Prov.</span><span>30% · Fran.</span><span>35% · Elite</span></div>
+      <p id="scale-status" style="font-size:0.88rem;color:var(--teal);margin-top:10px">Franchise phase — next tier at 16+ actives.</p>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Client-facing benefits (use in proposals)</h2></div>
+    <ul class="benefits-list">
+      <li><span class="benefit-num" aria-hidden="true">01</span><div class="benefit-body"><strong>Three-layer data security</strong><p>Technical, organizational, and access controls built for field documentation and client comms — your client’s story stays structured and auditable.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">02</span><div class="benefit-body"><strong>Audit log &amp; operations dashboard</strong><p>Clients get a clear audit trail of field activity plus a dashboard tuned to <em>operations</em> — metrics and workload in one place so owners see how the business is running, not just static paperwork.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">03</span><div class="benefit-body"><strong>Always-on reference</strong><p>Truth lives on our site and inside the product — no “lost PDF” drift when you align on scope.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">04</span><div class="benefit-body"><strong>In the app + inbox</strong><p>Continuity in DRIFTFORGE apps, with optional weekly email digests so nothing slips between trades — pair with your fulfillment go-live plan.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">05</span><div class="benefit-body"><strong>Branded entry on their site</strong><p>We can provide a custom URL on the client’s domain (e.g. <code>www.tools.theircompany.com</code>) so tools feel native to their brand — only per fulfillment / scope guidance.</p></div></li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div><strong>SLA:</strong> Three business days from deal submission to client go-live. You receive a <strong>confirmed go-live date within four business hours</strong> of submission. Never promise dates until you check capacity.</div>
+  </div>
+</section>
+
+<section id="sec-wealth" class="section wealth-section">
+  <div class="wealth-hero">
+    <div class="pg-eyebrow">Bible-aligned economics</div>
+    <h1 class="pg-title">Wealth &amp; published pricing</h1>
+    <p class="pg-sub">Published tiers, <strong>Enterprise MRR Enhancement</strong> (net billed above $1,500/mo), and setup ladders in one view. Model revenue on <strong>net billed MRR per billing entity</strong> — not headcount for its own sake. Enterprise = Deal Memo path (Bible v1.5 / V11.3).</p>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;border:none;background:transparent">
+    <div id="pricing-lock" class="pricing-lock">
+      <div class="pricing-blur">
+        <div class="pricing-shell">
+          <p class="pricing-tier-pill" style="margin:0 0 2px 4px">Tiers & your revenue share</p>
+          <h2 style="font-family:'Rajdhani',sans-serif;font-size:1.35rem;color:var(--white);margin:0 0 12px 4px;letter-spacing:0.04em">Published pricing</h2>
+          <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Tier</th><th>Client pays</th><th>Setup</th><th>Your setup (Prov→Fran→Elite)</th><th>MRR founding</th><th>MRR standard*</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Starter</strong></td><td>$197/mo</td><td>$250</td><td>$50 → $75 → $87.50</td><td>$39.40/mo</td><td>$29.55 → $35.46 → $39.40</td></tr>
+            <tr><td><strong>Growth</strong></td><td>$397/mo</td><td>$500</td><td>$100 → $150 → $175</td><td>$79.40/mo</td><td>$59.55 → $71.46 → $79.40</td></tr>
+            <tr><td><strong>Scale</strong></td><td>$697/mo</td><td>$1,000</td><td>$200 → $300 → $350</td><td>$139.40/mo</td><td>$104.55 → $125.46 → $139.40</td></tr>
+            <tr><td><strong>Commercial</strong></td><td>$997/mo</td><td>$1,500</td><td>$300 → $450 → $525</td><td>$199.40/mo</td><td>$149.55 → $179.46 → $199.40</td></tr>
+            <tr><td><strong>Enterprise</strong></td><td><strong>from $1,500/mo</strong></td><td><strong>from $1,500+</strong></td><td>Prov→Elite % on base + <strong>35% setup delta</strong> †</td><td>20% billed + 35% &gt;$1.5k †</td><td>Tiered % + 35% &gt;$1.5k †</td></tr>
+          </tbody>
+        </table></div>
+        <div class="pricing-notes"><strong>Published list SKUs</strong> run Starter → Commercial (<strong>$997/mo</strong> cap on list). <strong>Enterprise offers start at $1,500/mo</strong> billed subscription (Deal Memo before pricing). <strong>Standard MRR</strong> scales with your book: 15% (1–5) → 18% (6–15) → 20% (16+). <strong>Founding Enterprise MRR Enhancement:</strong> 20% of billed MRR + 35% of MRR <strong>in excess of $1,500/mo</strong> (e.g. $1,800/mo → <strong>$465/mo</strong>). <strong>Setup overage:</strong> 35% of setup <strong>above the $1,500</strong> commercial setup floor, plus your progressive setup % on the base. <strong>Anything above those Enterprise thresholds</strong> continues to follow the same <strong>35% partner split on MRR and setup overage</strong> — there is no hidden dilution on incremental dollars once memo-qualified.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Calculator · net billed MRR &amp; Enterprise enhancement</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Use <strong>billing entities</strong> only to set your <strong>book phase</strong> (Provisional / Franchise / Elite) for setup % and standard MRR tiers. Compare “many list accounts” vs one <strong>memo-qualified high-profile client</strong> using the same phase.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Partner type</label>
+        <select id="calc-founding" class="form-input" onchange="runCalc()">
+          <option value="founding" selected>Founding — 20% MRR (≤$1.5k path) + Enhancement</option>
+          <option value="standard">Standard — progressive MRR + Enhancement</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Book phase — total billing entities</label>
+        <input type="number" id="calc-phase-entities" class="form-input" min="1" value="12" oninput="runCalc()" title="Total accounts on your book; drives setup % and standard MRR tier only">
+      </div>
+      <div class="form-group">
+        <label class="form-label">List tier (net billed per entity, $/mo)</label>
+        <select id="calc-tier" class="form-input" onchange="runCalc()">
+          <option value="197|250" data-full="Starter — $197/mo · $250 setup">Starter — $197/mo / entity</option>
+          <option value="397|500" data-full="Growth — $397/mo · $500 setup">Growth — $397/mo / entity</option>
+          <option value="697|1000" selected data-full="Scale — $697/mo · $1,000 setup">Scale — $697/mo / entity</option>
+          <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial — $997/mo / entity</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Standard scenario — billing entities at that tier</label>
+        <input type="number" id="calc-std-entities" class="form-input" min="1" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="calc-hpc-label">Enterprise high-profile — net billed MRR ($/mo)</label>
+        <input type="number" id="calc-hpc-billed" class="form-input" min="0" value="2000" step="1" oninput="runCalc()" placeholder="e.g. 2000" title="One memo-qualified high-profile account; MRR Enhancement applies above $1,500/mo">
+      </div>
+    </div>
+    <button type="button" class="btn-primary" onclick="runCalc()" style="margin-top:1rem">Recalculate</button>
+  </div>
+
+  <div class="card" style="position:relative">
+    <div class="card-head"><h2 class="card-title">Results</h2></div>
+    <div id="calc-demo-wrap" class="demo-cover-wrap">
+      <div class="demo-blur">
+        <div class="calc-results-split">
+          <div class="calc-results-left">
+            <div id="calc-results" class="calc-out"></div>
+            <div class="sec-head">Monthly snapshot (current book)</div>
+            <div class="stats-grid" id="calc-stats"></div>
+            <div class="sec-head" style="margin-top:1.25rem">Annualized illustration (MRR × 12)</div>
+            <div id="yearly-snapshot" class="yearly-snapshot-grid"></div>
+          </div>
+          <div class="calc-results-right">
+            <div class="sec-head">High profile clients</div>
+            <div class="hpc-compare-wrap">
+              <p class="hpc-compare-intro">Side-by-side: the same total <strong>net billed</strong> discipline, but route A spreads list MRR across many entities; route B is one <strong>hardened Enterprise</strong> bill above the $1,500/mo floor (memo-qualified). Enhancement: <strong>35% partner share on MRR above $1,500/mo</strong> (plus base rate on the portion at or below the floor when founding/standard rules apply).</p>
+              <div class="table-wrap"><table class="data-table hpc-compare-table">
+                <thead><tr><th>Strategy</th><th>Billing entities</th><th>Net billed (client MRR)</th><th>Est. your MRR share</th><th>Logic (summary)</th></tr></thead>
+                <tbody id="hpc-compare-body"></tbody>
+              </table></div>
+              <p class="hpc-delta-line" id="hpc-delta-line"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Retirement build (illustrative)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px">Long-horizon savings from recurring share — not tax or investment advice. Uses plain FV of monthly contributions.</p>
+    <div class="ret-row-4">
+      <div class="form-group"><label class="form-label">Current investable ($)</label><input type="number" id="ret-cur" class="form-input" min="0" value="25000" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Monthly add ($)</label><input type="number" id="ret-add" class="form-input" min="0" value="1500" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Years to retirement</label><input type="number" id="ret-yrs" class="form-input" min="1" value="20" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Annual return % (nominal)</label><input type="number" id="ret-rate" class="form-input" min="0" step="0.1" value="7" oninput="runRetirement()"></div>
+    </div>
+    <div id="ret-out" class="calc-out" style="margin-top:12px"></div>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Legacy value (estate lens)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px">Simple “what’s left on the table” if the book pays for <strong>heirs / succession</strong> — PV of N years of assumed residual at a discount rate.</p>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Monthly residual you keep ($)</label><input type="number" id="leg-month" class="form-input" min="0" value="3500" oninput="runLegacy()"></div>
+      <div class="form-group"><label class="form-label">Years to model</label><input type="number" id="leg-yrs" class="form-input" min="1" value="25" oninput="runLegacy()"></div>
+      <div class="form-group"><label class="form-label">Annual discount %</label><input type="number" id="leg-disc" class="form-input" min="0" step="0.1" value="8" oninput="runLegacy()"></div>
+    </div>
+    <div id="leg-out" class="calc-out" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card marketplace-card">
+    <div class="card-head"><h2 class="card-title">Client marketplace (in development)</h2></div>
+    <p style="color:var(--text2);font-size:0.9rem;line-height:1.65">We are building a <strong>client-facing marketplace</strong> inside the product so new tools and features can be <strong>surfaced and upsold automatically</strong> to your accounts — deeper adoption without you running a manual resale loop for every add-on. When this is live, qualifying marketplace items are expected to follow published partner economics (MRR share, holds, and churn rules per Agreement / Bible). Use this in conversations as a <strong>roadmap signal</strong>: clients get a structured upgrade path; your book can compound as they turn capabilities on.</p>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:12px;line-height:1.5">Do not promise a live date or specific SKUs until fulfillment publishes them — keep language directional unless a feature is already in the client contract.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Commission rules — non-negotiable</h2></div>
+    <ul style="list-style:none;color:var(--text2);line-height:1.95;font-size:0.88rem">
+      <li>1. Setup revenue share held <strong>31 days from client GO-LIVE</strong> (not submission).</li>
+      <li>2. Churn or chargeback before Day 31 → setup share voided.</li>
+      <li>3. MRR pays on active clients only. Churn = that month stops.</li>
+      <li>4. Payout (V11.3): calculated on the <strong>1st</strong> for active clients as of that date; disbursement on the <strong>15th</strong> (outside date &amp; late-amount rules per Agreement).</li>
+      <li>5. Enterprise deals at or above <strong>$1,500/mo</strong> billed subscription — signed <strong>Enterprise Deal Memo</strong> before the client sees pricing (Agreement V11.3 / Bible v1.5).</li>
+      <li>6. Reversed/charged-back payments may be offset against future payouts.</li>
+      <li>7. <strong>Enterprise overage:</strong> MRR billed <strong>above $1,500/mo</strong> (memo-qualified) earns an extra <strong>35% partner share on that excess</strong>; setup <strong>above the $1,500</strong> commercial setup floor earns <strong>35% of the setup delta</strong>, in addition to base rates.</li>
+    </ul>
+  </div>
+  <div class="callout">
+    <div><strong>Pricing change policy:</strong> Existing clients keep grandfathered tier pricing. Your share on those clients uses the price they pay. New clients use current list price. Tier changes communicated <strong>30 days</strong> minimum to partners.</div>
+  </div>
+</section>
+
+<section id="sec-intake" class="section">
+  <div class="pg-eyebrow">Constrained intake</div>
+  <h1 class="pg-title">Constrained intake vault</h1>
+  <p class="pg-sub">Handoff to fulfillment. Attest: no rogue promises. Bible timelines only.</p>
+
+  <div class="card" style="border-color:rgba(245,158,11,0.35)">
+    <div class="card-head"><h2 class="card-title">Lead submission · strategic gates</h2></div>
+    <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Qualified vertical. Gap matrix. Edge cases → optional notes only.</p>
+    <form id="intake-handoff-form" action="javascript:void(0)" style="position:relative">
+    <div class="intake-native-slot" aria-hidden="true">
+      <input type="checkbox" id="intake-gap-noterelay" value="noterelay">
+      <input type="checkbox" id="intake-gap-closedoc" value="closedoc">
+      <input type="checkbox" id="intake-gap-photosig" value="photosig">
+      <input type="radio" name="intake-literacy" value="high" required>
+      <input type="radio" name="intake-literacy" value="low">
+      <input type="radio" name="intake-internet" value="always" required>
+      <input type="radio" name="intake-internet" value="intermittent">
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Prospect company</label><input type="text" id="intake-co" class="form-input" required placeholder="Legal entity name"></div>
+      <div class="form-group"><label class="form-label">Primary contact</label><input type="text" id="intake-name" class="form-input" placeholder="Name + title"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" id="intake-em" class="form-input" placeholder="contact@"></div>
+      <div class="form-group"><label class="form-label">Target tier (estimate)</label>
+        <select id="intake-tier" class="form-input">
+          <option>Starter</option><option>Growth</option><option>Scale</option><option>Commercial</option><option>Enterprise from $1,500/mo (memo)</option>
+        </select>
+      </div>
+
+      <h3 class="intake-strategic-h2">Where are you leaking? (tap to flag)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <p style="color:var(--text3);font-size:0.88rem;margin:0 0 8px;line-height:1.5">Tap a row to mark friction you see in the field. Saved on this device only — included in your handoff payload.</p>
+        <div class="leak-grid intake-leak-grid" id="intake-leak-grid"></div>
+      </div>
+
+      <h3 class="intake-strategic-h2">1 · Industry gate (qualified verticals)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label" for="intake-vertical">Vertical qualification</label>
+        <select id="intake-vertical" class="form-input" required onchange="onIntakeVerticalChange()">
+          <option value="">Select vertical…</option>
+          <option value="hvac">HVAC</option>
+          <option value="plumbing">Plumbing</option>
+          <option value="roofing">Roofing</option>
+          <option value="auto-repair">Auto repair</option>
+          <option value="dealership-service">Dealership service</option>
+          <option value="property-management">Property management</option>
+          <option value="pest-control">Pest control</option>
+          <option value="it-field-service">IT field service</option>
+          <option value="electrical">Electrical</option>
+          <option value="landscaping">Landscaping / grounds</option>
+          <option value="cleaning-commercial">Commercial cleaning</option>
+          <option value="pool-spa">Pool &amp; spa service</option>
+          <option value="other-review">Other (requires founder review)</option>
+        </select>
+        <div id="intake-founder-flag" class="intake-founder-flag" role="status">Founder review triggered — fulfillment will confirm platform fit before quoting.</div>
+      </div>
+
+      <h3 class="intake-strategic-h2">2 · Operational diagnostic (gap matrix)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <span class="form-label">Documented friction points identified <span style="font-weight:600;color:var(--text3)">· tap to flag</span></span>
+        <div class="intake-tap-grid" role="group" aria-label="Gap matrix friction">
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-noterelay" aria-pressed="false"><span class="leak-name">Post-visit summaries</span><span class="leak-desc">Missing client-facing summaries after visits (NoteRelay-style gap).</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-closedoc" aria-pressed="false"><span class="leak-name">Branded closeouts</span><span class="leak-desc">No standardized branded closeout PDFs (CloseDoc-style gap).</span></button>
+          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-photosig" aria-pressed="false"><span class="leak-name">Photo / sign-off</span><span class="leak-desc">Photo, signature capture, or liability documentation gaps.</span></button>
+        </div>
+      </div>
+
+      <h3 class="intake-strategic-h2">3 · Technical constraints</h3>
+      <div class="intake-tech-layout">
+        <div class="intake-tech-duo">
+          <div class="form-group">
+            <label class="form-label" for="intake-tech-count">Tech count (field)</label>
+            <select id="intake-tech-count" class="form-input" required>
+              <option value="">Select range…</option>
+              <option value="1">1 technician</option>
+              <option value="2-3">2–3 technicians</option>
+              <option value="4-5">4–5 technicians</option>
+              <option value="6-8">6–8 technicians</option>
+              <option value="9-12">9–12 technicians</option>
+              <option value="13-20">13–20 technicians</option>
+              <option value="21-35">21–35 technicians</option>
+              <option value="36-60">36–60 technicians</option>
+              <option value="61-100">61–100 technicians</option>
+              <option value="101+">101+ technicians</option>
+              <option value="unknown">Unknown / varies by season</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="intake-stack">Current software (competitor friction index)</label>
+            <select id="intake-stack" class="form-input" required>
+              <option value="">Select platform…</option>
+              <option value="jobber">Jobber</option>
+              <option value="servicetitan">ServiceTitan</option>
+              <option value="housecall">Housecall Pro</option>
+              <option value="fieldpulse">FieldPulse</option>
+              <option value="workiz">Workiz</option>
+              <option value="jobnimbus">JobNimbus</option>
+              <option value="simpro">Simpro</option>
+              <option value="none-paper">None / paper / spreadsheets</option>
+              <option value="other-stack">Other / mixed stack</option>
+            </select>
+            <p id="intake-friction-hint" class="intake-friction-hint" aria-live="polite">Pick a platform for friction preview.</p>
+            <div id="intake-stack-other-wrap" class="intake-stack-other-wrap">
+              <label class="form-label" for="intake-stack-other">List platforms or stack (other / mixed)</label>
+              <textarea id="intake-stack-other" class="form-input form-textarea" style="min-height:72px" placeholder="e.g. QuickBooks + custom internal tool + Slack for dispatch"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="intake-tech-radio-rows">
+          <div class="form-group">
+            <span class="form-label">Field staff technical literacy <span style="font-weight:600;color:var(--text3)">· tap one</span></span>
+            <div class="intake-tap-grid" role="radiogroup" aria-label="Field literacy">
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-literacy" data-intake-radio-value="high" aria-pressed="false"><span class="leak-name">High literacy</span><span class="leak-desc">Digital-native field staff.</span></button>
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-literacy" data-intake-radio-value="low" aria-pressed="false"><span class="leak-name">Low literacy</span><span class="leak-desc">Needs one-button, guided UI.</span></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <span class="form-label">Internet at site <span style="font-weight:600;color:var(--text3)">· tap one</span></span>
+            <div class="intake-tap-grid" role="radiogroup" aria-label="Site internet">
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-internet" data-intake-radio-value="always" aria-pressed="false"><span class="leak-name">Always on</span><span class="leak-desc">Reliable LTE / 5G at site.</span></button>
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-internet" data-intake-radio-value="intermittent" aria-pressed="false"><span class="leak-name">Intermittent</span><span class="leak-desc">Offline-capable workflows required.</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Optional notes (no client pricing promises)</label>
+        <textarea id="intake-notes" class="form-input form-textarea" placeholder="Edge cases only — stack details, competitor names, or constraints not covered above."></textarea>
+      </div>
+    </div>
+    <div class="login-ack-box" style="margin-top:1rem;border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06)">
+      <label>
+        <input type="checkbox" id="intake-ack-scope">
+        <span>I acknowledge that I have <strong>not</strong> promised unauthorized scope, custom deliverables outside published materials, or timelines beyond current fulfillment capacity and Company Bible language. I confirm capacity was checked if I referenced go-live timing.</span>
+      </label>
+      <div id="intake-ack-stamp" class="login-ack-ts"></div>
+    </div>
+    <div id="intake-err" class="intake-error">Complete strategic gates and attestation to submit.</div>
+    <button type="submit" class="btn-primary" style="margin-top:14px">Submit fulfillment handoff</button>
+    </form>
+    <div class="intake-infra-note">
+      <strong>Data integrity (Company Bible):</strong> Production handoffs must persist on the DRIFTFORGE platform via <strong>Supabase</strong> before your <strong>third active partner</strong> — do not rely on browser storage for authoritative records. This UI queues the payload here until the platform intake API is wired; treat local saves as staging only.
+    </div>
+  </div>
+</section>
+
+<section id="sec-vault" class="section">
+  <div class="pg-eyebrow">Private zone</div>
+  <h1 class="pg-title">My Vault</h1>
+  <p class="pg-sub">Ledger, deal memo drafts, document stubs, relationship intel, and <strong>logic briefs</strong> stay in your browser. <strong>DRIFTFORGE does not receive, store, access, or review</strong> this vault — 100% local. Clearing site data will delete it — export CSV periodically if you need a backup.</p>
+
+  <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Commission ledger (demo)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin:0 0 12px;line-height:1.55">Illustrative active book, MRR, and <strong>31-day setup hold</strong> from each client’s <strong>Go-Live</strong> (Agreement V11.3 — confirmation date, not submission). Data stays on this device.</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Tier MRR ($)</th><th>Your est. share/mo</th><th>Go-live</th><th>Setup hold (31d)</th></tr></thead>
+      <tbody id="ledger-body"></tbody>
+    </table></div>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:10px">“Released” = day 31 passed since go-live; amounts are illustrative until wired to payouts.</p>
+    <div class="form-grid" style="margin-top:14px">
+      <div class="form-group"><label class="form-label">Add client label</label><input type="text" id="led-name" class="form-input" placeholder="Acme HVAC"></div>
+      <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="697"></div>
+      <div class="form-group"><label class="form-label">Go-live date</label><input type="date" id="led-live" class="form-input"></div>
+    </div>
+    <button type="button" class="btn-primary" onclick="ledgerAddRow()">Add to ledger</button>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Enterprise deal memo</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">A signed Enterprise Deal Memo is required for any deal at or above <strong>$1,500/mo</strong> before the client sees pricing (V11.3 §2). Fill and copy — store executed PDFs offline.</p>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Account name</label><input type="text" id="memo-acc" class="form-input" placeholder="Entity"></div>
+      <div class="form-group"><label class="form-label">Threshold path</label><input type="text" id="memo-path" class="form-input" placeholder="e.g. Commercial floor + custom seats"></div>
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">Commercial terms (internal)</label><textarea id="memo-terms" class="form-input form-textarea" placeholder="Seats, integrations, compliance notes"></textarea></div>
+    </div>
+    <button type="button" class="btn-primary btn-purple" onclick="buildMemo()">Build memo draft</button>
+    <pre id="memo-out" class="memo-preview" style="margin-top:12px;display:none"></pre>
+    <button type="button" class="res-link" onclick="copyEl('memo-out')" style="margin-top:8px">Copy memo</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Documents (request stubs)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Placeholders — request executed copies from <strong>partners@driftforgesystems.com</strong>. Downloads are local stub text for your filing system.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" class="res-link" onclick="downloadStub('w9','W9-checklist.txt')">W-9 checklist (txt)</button>
+      <button type="button" class="res-link" onclick="downloadStub('agreement','Partner-agreement-outline.txt')">Partner agreement outline (txt)</button>
+      <button type="button" class="res-link" onclick="downloadStub('memo','Deal-memo-shell.txt')">Deal memo shell (txt)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Export vault contacts (CSV)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:10px">Downloads Rolodex from this Vault as a CSV file. Still private — file saves to your machine only.</p>
+    <button type="button" class="btn-primary" onclick="exportVaultCsv()">Download CSV</button>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Rolodex</h2></div>
+    <div class="rolo-row">
+      <div class="form-group"><label class="form-label">Name</label><input type="text" id="ro-name" class="form-input" placeholder="Contact name"></div>
+      <div class="form-group"><label class="form-label">Company</label><input type="text" id="ro-co" class="form-input" placeholder="Business"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" id="ro-ph" class="form-input" placeholder="555…"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="text" id="ro-em" class="form-input" placeholder="email"></div>
+      <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn-primary btn-purple" onclick="roloAdd()">Add</button></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><input type="text" id="ro-no" class="form-input" placeholder="Relationship notes, warm intro angle…"></div>
+    <div class="rolo-list" id="rolo-list"></div>
+    <p class="vault-privacy-hint">Everything in this vault stays on <strong>your device</strong> — DRIFTFORGE does not see it. These tools are <strong>optional</strong>; use them only if they make your workflow easier.</p>
+    <div class="vault-scratch-card" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(168,85,247,0.22)">
+      <div class="form-group">
+        <label class="form-label">Meeting prep (private scratch)</label>
+        <textarea id="vault-meet" class="form-input form-textarea" placeholder="Agenda, names, objections to watch — stays on this device." oninput="saveVaultMeet()" style="min-height:100px"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Follow-up checklist (local)</label>
+        <textarea id="vault-follow" class="form-input form-textarea" placeholder="Day 0 → Day 7+ — your own tick list." oninput="saveVaultFollow()" style="min-height:72px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Income goal & strategy</h2></div>
+    <div class="form-group"><label class="form-label">Monthly revenue share target ($)</label><input type="text" id="vault-goal" class="form-input" placeholder="e.g. 5000" oninput="saveVaultGoals()"></div>
+    <div class="form-group"><label class="form-label">Strategy notes (draft pitches, vertical focus)</label><textarea id="vault-strat" class="form-input form-textarea" placeholder="Private notes — not sent anywhere." oninput="saveVaultGoals()"></textarea></div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Logic brief workspace</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px;line-height:1.55">Capture <strong>logic leaks</strong> by vertical (municipal, GC, etc.) for your own review or to bundle for partner success — stored only in this browser.</p>
+    <div class="form-group"><label class="form-label">Vertical</label>
+      <select id="brief-vert" class="form-input">
+        <option>Municipal / public sector</option>
+        <option>Construction / GC</option>
+        <option>HVAC</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Property management</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Logic leak / pattern</label><textarea id="brief-body" class="form-input form-textarea" style="min-height:120px" placeholder="What breaks today? What would DRIFTFORGE change in positioning or product language?"></textarea></div>
+    <button type="button" class="btn-primary btn-purple" onclick="briefAdd()">Add to queue (local)</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Logic brief — review queue</h2></div>
+    <div id="brief-queue" class="brief-queue"></div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">Export or email a bundle to your partner success contact when ready — nothing syncs automatically here.</p>
+  </div>
+
+  <div class="callout purple">
+    <div><strong>Why this exists:</strong> The Bible positions the Vault as trust architecture — your Rolodex and notes are yours. This prototype stores JSON in <code style="color:var(--purple)">localStorage</code> only. When the portal moves to a backend, a true private vault would use client-side encryption or explicit partner-held keys.</div>
+  </div>
+</section>
+
+<section id="sec-support" class="section">
+  <div class="pg-eyebrow">Help</div>
+  <h1 class="pg-title">Support</h1>
+  <p class="pg-sub">Send clients to support. You are not tier-1 IT.</p>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Urgent / production issues</h2></div>
+    <p style="color:var(--text2);font-size:0.9rem;line-height:1.6">For production-down, billing, or client-facing outages, email <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a> with a clear subject line. Do not commit to resolution timelines beyond Agreement and Bible language.</p>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Contacts</h2></div>
+    <p style="color:var(--text2);line-height:2">
+      <strong>Technical / ops:</strong> <a href="mailto:ops@driftforgesystems.com" style="color:var(--teal)">ops@driftforgesystems.com</a><br>
+      <strong>Partners / payouts:</strong> <a href="mailto:partners@driftforgesystems.com" style="color:var(--teal)">partners@driftforgesystems.com</a><br>
+      <strong>Technical support:</strong> <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a>
+    </p>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Support redirect (use verbatim)</h2></div>
+    <div class="quote-box" style="font-style:normal">"For anything technical, the fastest path is through support@driftforge.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done."</div>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:8px"><strong>Never say:</strong> "Let me look into that" / "I'll get DRIFTFORGE to fix that" / "That shouldn't be happening."</p>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Your book — client overview (mock)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Mock book: plan, tier, your share. Real math → <strong>Vault</strong> (commission ledger).</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Tier</th><th>Plan</th><th>Client MRR</th><th>Setup paid</th><th>Your est. share/mo</th><th>Go-live</th></tr></thead>
+      <tbody id="client-book-body"></tbody>
+    </table></div>
+    <button type="button" class="res-link" onclick="supportResetClientBook()">Reset demo clients</button>
+    <p class="client-book-note">Figures assume founding Scale tier illustration; not a billing system of record.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Language (Bible)</h2></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Say</th><th>Never say</th></tr></thead>
+      <tbody>
+        <tr><td>Partners</td><td>Salespeople / employees</td></tr>
+        <tr><td>Revenue share on your book</td><td>Commission (in client-facing copy)</td></tr>
+        <tr><td>Fulfillment handoff</td><td>Submitting a lead</td></tr>
+        <tr><td>Account manager (to clients)</td><td>Salesperson</td></tr>
+        <tr><td>Three business days</td><td>Unconfirmed promises</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Client onboarding email (send within 24h of go-live)</h2></div>
+    <pre id="onboard-tpl" style="background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:0.78rem;white-space:pre-wrap;color:var(--text2);line-height:1.7">Subject: Your DRIFTFORGE platform is live
+
+Hi [Client Name],
+
+Your platform is live at [URL]. Credentials attached.
+
+Two contacts:
+• [Partner name] — business questions
+• DRIFTFORGE Support — support@driftforge.com — technical issues (fastest path; they have platform access I don't.)
+
+[Partner name] | DRIFTFORGE Authorized Partner</pre>
+    <button type="button" class="res-link" onclick="copyEl('onboard-tpl')">Copy template</button>
+  </div>
+</section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+const LS_DEMO = 'pp_demo_unlock';
+const LS_UNLOCK = 'pp_pricing_unlocked';
+function isDemoUnlocked() {
+  return true;
+}
+const LS_ROLO = 'pp_vault_rolo';
+const LS_GOAL = 'pp_vault_goal';
+const LS_STRAT = 'pp_vault_strat';
+const LS_MEET = 'pp_vault_meet';
+const LS_FOLLOW = 'pp_vault_follow';
+
+const LS_NAME = 'pp_partner_name';
+const LS_CAP = 'pp_capacity_signal';
+const LS_LOGIN_UNTIL = 'pp_login_until';
+const LS_LEDGER = 'pp_ledger_v1';
+const LS_BRIEF = 'pp_logic_briefs';
+const LS_CLIENT_BOOK = 'pp_client_book_mock';
+const LS_LEAK_FRICTION = 'pp_leak_friction_v1';
+const LS_INTAKE_DRAFT = 'pp_intake_draft_v3';
+const INTAKE_CB_IDS = ['intake-gap-noterelay', 'intake-gap-closedoc', 'intake-gap-photosig'];
+const INTAKE_RADIO_NAMES = ['intake-literacy', 'intake-internet'];
+
+const LEAK_ITEMS = [
+  { key: 'leadDecay', name: 'Lead Decay', desc: 'Incoming inquiries are not responded to within 15 minutes.' },
+  { key: 'paperDigital', name: 'Paper-to-Digital Friction', desc: 'Field data is manually re-entered into the office system.' },
+  { key: 'memoryGap', name: 'The “Memory” Gap', desc: 'Historical client data is stored in employee text threads/personal phones.' },
+  { key: 'unbilledDrift', name: 'Unbilled Service Drift', desc: 'On-site changes or “quick fixes” are performed but never invoiced.' },
+  { key: 'verificationBlackout', name: 'Verification Blackout', desc: 'Zero timestamped photo/GPS evidence of site arrival or departure.' },
+  { key: 'estimatingInaccuracy', name: 'Estimating Inaccuracy', desc: 'Quotes are based on “gut feeling” rather than live overhead/margin logic.' },
+  { key: 'paymentLag', name: 'Payment Lag', desc: 'Invoice collection takes longer than 14 days post-fulfillment.' },
+  { key: 'liabilityHole', name: 'The Liability Hole', desc: 'No digital record of client “sign-off” before technicians leave the site.' },
+  { key: 'clientBlindness', name: 'Client Blindness', desc: 'Customers have to call/text to ask for the current status of their project.' },
+  { key: 'complianceExpiry', name: 'Compliance Expiry', desc: 'Insurance or license renewals are tracked manually or not at all.' }
+];
+
+/** Fulfillment preview lines for intake — maps to Competitor Friction Index themes. */
+const INTAKE_FRICTION_INDEX = {
+  jobber:
+    'Jobber — friction index: modular add-ons vs. one branded closeout narrative; watch NoteRelay + CloseDoc gaps on post-visit summaries.',
+  servicetitan:
+    'ServiceTitan — seat cost & complexity; prospects often want advisor-lighter docs — confirm Technician vs Advisor labels early.',
+  housecall:
+    'Housecall Pro — invoice-to-field handoffs; photo/signature liability and standardized PDF expectations.',
+  fieldpulse:
+    'FieldPulse — smaller-stack ops; CloseDoc + NoteRelay gaps often surface first on intake.',
+  workiz:
+    'Workiz — estimate-to-job documentation consistency; align job closeout titling with fulfillment.',
+  jobnimbus:
+    'JobNimbus — contractor workflow variance; flag mixed mobile capture paths in notes if needed.',
+  simpro:
+    'Simpro — deeper field/org surface area; integration constraints — expand in optional notes.',
+  'none-paper':
+    'Greenfield / paper — highest documentation lift; full gap matrix review typical.',
+  'other-stack':
+    'Mixed / other — fulfillment maps Competitor Friction Index manually; name systems in optional notes.'
+};
+
+function updateIntakeFrictionHint() {
+  const sel = document.getElementById('intake-stack');
+  const out = document.getElementById('intake-friction-hint');
+  if (!out) return;
+  const v = sel && sel.value;
+  out.textContent = v
+    ? INTAKE_FRICTION_INDEX[v] || 'Fulfillment scores friction on first call from your selection.'
+    : 'Pick a platform to preview fulfillment friction themes for handoff.';
+  updateIntakeStackOtherWrap();
+}
+
+function updateIntakeStackOtherWrap() {
+  document.getElementById('intake-stack-other-wrap')?.classList.toggle('show', document.getElementById('intake-stack')?.value === 'other-stack');
+}
+
+function intakeRefreshTapVisuals() {
+  document.querySelectorAll('[data-intake-toggle]').forEach((btn) => {
+    const el = document.getElementById(btn.dataset.intakeToggle);
+    const on = !!(el && el.checked);
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-intake-radio]').forEach((btn) => {
+    const name = btn.dataset.intakeRadio;
+    const val = btn.dataset.intakeRadioValue;
+    const r = document.querySelector(`input[name="${name}"][value="${val}"]`);
+    const on = !!(r && r.checked);
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function saveIntakeDraft() {
+  try {
+    const d = {
+      co: document.getElementById('intake-co')?.value ?? '',
+      name: document.getElementById('intake-name')?.value ?? '',
+      em: document.getElementById('intake-em')?.value ?? '',
+      tierIdx: document.getElementById('intake-tier')?.selectedIndex ?? 0,
+      vertical: document.getElementById('intake-vertical')?.value ?? '',
+      techCount: document.getElementById('intake-tech-count')?.value ?? '',
+      stack: document.getElementById('intake-stack')?.value ?? '',
+      stackOther: document.getElementById('intake-stack-other')?.value ?? '',
+      notes: document.getElementById('intake-notes')?.value ?? '',
+      leak: loadLeakState(),
+      checkboxes: {},
+      radios: {}
+    };
+    INTAKE_CB_IDS.forEach((id) => {
+      d.checkboxes[id] = !!document.getElementById(id)?.checked;
+    });
+    INTAKE_RADIO_NAMES.forEach((n) => {
+      d.radios[n] = document.querySelector(`input[name="${n}"]:checked`)?.value ?? '';
+    });
+    localStorage.setItem(LS_INTAKE_DRAFT, JSON.stringify(d));
+  } catch (_) {}
+}
+
+function loadIntakeDraft() {
+  try {
+    const raw = localStorage.getItem(LS_INTAKE_DRAFT);
+    if (!raw) {
+      intakeRefreshTapVisuals();
+      return;
+    }
+    const d = JSON.parse(raw);
+    if (d.leak && typeof d.leak === 'object') saveLeakState(d.leak);
+    const setv = (id, v) => {
+      const el = document.getElementById(id);
+      if (el && v !== undefined && v !== null) el.value = String(v);
+    };
+    if (d.co !== undefined) setv('intake-co', d.co);
+    if (d.name !== undefined) setv('intake-name', d.name);
+    if (d.em !== undefined) setv('intake-em', d.em);
+    const tier = document.getElementById('intake-tier');
+    if (tier && typeof d.tierIdx === 'number' && tier.options.length) {
+      tier.selectedIndex = Math.min(Math.max(0, d.tierIdx), tier.options.length - 1);
+    }
+    if (d.vertical !== undefined) setv('intake-vertical', d.vertical);
+    if (d.techCount !== undefined) setv('intake-tech-count', d.techCount);
+    if (d.stack !== undefined) setv('intake-stack', d.stack);
+    if (d.stackOther !== undefined) setv('intake-stack-other', d.stackOther);
+    if (d.notes !== undefined) setv('intake-notes', d.notes);
+    if (d.checkboxes) {
+      INTAKE_CB_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && d.checkboxes[id] != null) el.checked = d.checkboxes[id];
+      });
+    }
+    if (d.radios) {
+      INTAKE_RADIO_NAMES.forEach((n) => {
+        const v = d.radios[n];
+        if (v) {
+          const r = document.querySelector(`input[name="${n}"][value="${v}"]`);
+          if (r) r.checked = true;
+        }
+      });
+    }
+    intakeRefreshTapVisuals();
+    updateIntakeStackOtherWrap();
+    onIntakeVerticalChange();
+  } catch (_) {
+    intakeRefreshTapVisuals();
+  }
+}
+
+function initIntakeTapHandlers() {
+  document.querySelectorAll('[data-intake-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.intakeToggle;
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.checked = !el.checked;
+      intakeRefreshTapVisuals();
+      saveIntakeDraft();
+    });
+  });
+  document.querySelectorAll('[data-intake-radio]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.intakeRadio;
+      const val = btn.dataset.intakeRadioValue;
+      const r = document.querySelector(`input[name="${name}"][value="${val}"]`);
+      if (r) {
+        r.checked = true;
+        intakeRefreshTapVisuals();
+        saveIntakeDraft();
+      }
+    });
+  });
+}
+
+function onIntakeVerticalChange() {
+  const v = document.getElementById('intake-vertical')?.value;
+  document.getElementById('intake-founder-flag')?.classList.toggle('show', v === 'other-review');
+}
+
+function isLoggedIn() {
+  const t = parseInt(localStorage.getItem(LS_LOGIN_UNTIL) || '0', 10);
+  return t > Date.now();
+}
+function initLoginGate() {
+  const gate = document.getElementById('login-gate');
+  const btn = document.getElementById('login-btn');
+  const tsEl = document.getElementById('login-ack-ts');
+  if (!gate || !btn) return;
+  if (isLoggedIn()) {
+    gate.hidden = true;
+  }
+  btn.addEventListener('click', () => {
+    const email = document.getElementById('login-email')?.value.trim() || '';
+    const pass = document.getElementById('login-pass')?.value || '';
+    const ack = document.getElementById('login-ack-partner')?.checked;
+    if (!ack || pass.length < 6 || !email.includes('@')) {
+      showToast('Partner email, 6+ character code, and attestation required');
+      return;
+    }
+    if (tsEl) {
+      tsEl.textContent = 'Attested (local time): ' + new Date().toLocaleString();
+      tsEl.classList.add('show');
+    }
+    localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+    gate.hidden = true;
+    showToast('Partner session active (24h)', true);
+  });
+}
+
+function submitIntake(ev) {
+  if (ev) ev.preventDefault();
+  const form = document.getElementById('intake-handoff-form');
+  const err = document.getElementById('intake-err');
+  const stampEl = document.getElementById('intake-ack-stamp');
+  if (form && !form.checkValidity()) {
+    form.reportValidity();
+    err?.classList.remove('show');
+    return;
+  }
+  const ack = document.getElementById('intake-ack-scope')?.checked;
+  if (!ack) {
+    if (err) {
+      err.textContent = 'Check the attestation box to submit.';
+      err.classList.add('show');
+    }
+    return;
+  }
+  err?.classList.remove('show');
+  const iso = new Date().toISOString();
+  if (stampEl) {
+    stampEl.textContent = 'Attestation timestamp (UTC): ' + iso;
+    stampEl.classList.add('show');
+  }
+  const stackKey = document.getElementById('intake-stack')?.value;
+  const vertical = document.getElementById('intake-vertical')?.value;
+  const payload = {
+    company: document.getElementById('intake-co')?.value.trim(),
+    contact: document.getElementById('intake-name')?.value.trim(),
+    email: document.getElementById('intake-em')?.value.trim(),
+    tier: document.getElementById('intake-tier')?.value,
+    notes: document.getElementById('intake-notes')?.value.trim(),
+    leakingFriction: loadLeakState(),
+    strategicGates: {
+      vertical,
+      founderReviewRequired: vertical === 'other-review',
+      gapMatrix: {
+        missingPostVisitSummaries: !!document.getElementById('intake-gap-noterelay')?.checked,
+        noBrandedCloseoutPdfs: !!document.getElementById('intake-gap-closedoc')?.checked,
+        photoSignatureGaps: !!document.getElementById('intake-gap-photosig')?.checked
+      },
+      technical: {
+        techCountBand: document.getElementById('intake-tech-count')?.value,
+        currentSoftware: stackKey,
+        competitorFrictionIndexNote: stackKey ? INTAKE_FRICTION_INDEX[stackKey] || '' : '',
+        fieldLiteracy: document.querySelector('input[name=intake-literacy]:checked')?.value,
+        internetAccessibility: document.querySelector('input[name=intake-internet]:checked')?.value,
+        otherStackNote:
+          stackKey === 'other-stack' ? document.getElementById('intake-stack-other')?.value.trim() || '' : ''
+      }
+    },
+    stagingStorage: 'local',
+    attestedAt: iso
+  };
+  try {
+    const prev = JSON.parse(localStorage.getItem('pp_intake_log') || '[]');
+    prev.push(payload);
+    localStorage.setItem('pp_intake_log', JSON.stringify(prev));
+  } catch {
+    localStorage.setItem('pp_intake_log', JSON.stringify([payload]));
+  }
+  showToast('Handoff queued (staging — use Supabase-backed intake for production)', true);
+}
+
+let ledgerRows = [];
+function loadLedger() {
+  try {
+    const raw = localStorage.getItem(LS_LEDGER);
+    if (raw === null) {
+      ledgerRows = [
+        { name: 'Demo — Acme HVAC', mrr: 697, share: 139.4, live: daysAgoIso(45) },
+        { name: 'Demo — Harbor Plumbing', mrr: 697, share: 139.4, live: daysAgoIso(10) }
+      ];
+    } else {
+      ledgerRows = JSON.parse(raw);
+      if (!Array.isArray(ledgerRows)) ledgerRows = [];
+    }
+  } catch {
+    ledgerRows = [];
+  }
+  renderLedger();
+}
+function daysAgoIso(d) {
+  const x = new Date();
+  x.setDate(x.getDate() - d);
+  return x.toISOString().slice(0, 10);
+}
+function holdStatus(goLiveIso) {
+  const live = new Date(goLiveIso + 'T12:00:00');
+  const end = new Date(live);
+  end.setDate(end.getDate() + 31);
+  const now = new Date();
+  if (now < end) {
+    const days = Math.ceil((end - now) / 86400000);
+    return { cls: 'in-hold', text: 'In hold · ~' + days + ' d left' };
+  }
+  return { cls: 'released', text: 'Released' };
+}
+function renderLedger() {
+  const tb = document.getElementById('ledger-body');
+  if (!tb) return;
+  tb.innerHTML = ledgerRows.map((r, i) => {
+    const st = holdStatus(r.live);
+    return `<tr>
+      <td>${escapeHtml(r.name)} <button type="button" class="res-link" style="margin-left:6px;padding:4px 8px;font-size:0.6rem" onclick="ledgerDel(${i})">×</button></td>
+      <td>$${Number(r.mrr).toFixed(0)}</td>
+      <td>$${Number(r.share).toFixed(2)}</td>
+      <td>${escapeHtml(r.live)}</td>
+      <td><span class="hold-pill ${st.cls}">${st.text}</span></td>
+    </tr>`;
+  }).join('');
+}
+function ledgerAddRow() {
+  const name = document.getElementById('led-name')?.value.trim();
+  if (!name) {
+    showToast('Client label required');
+    return;
+  }
+  const mrr = Math.max(0, parseFloat(document.getElementById('led-mrr')?.value || '0'));
+  const live = document.getElementById('led-live')?.value || new Date().toISOString().slice(0, 10);
+  const share = mrr * 0.2;
+  ledgerRows.push({ name, mrr, share, live });
+  localStorage.setItem(LS_LEDGER, JSON.stringify(ledgerRows));
+  renderLedger();
+  document.getElementById('led-name').value = '';
+  showToast('Ledger updated', true);
+}
+function ledgerDel(i) {
+  ledgerRows.splice(i, 1);
+  localStorage.setItem(LS_LEDGER, JSON.stringify(ledgerRows));
+  renderLedger();
+}
+
+function buildMemo() {
+  const acc = document.getElementById('memo-acc')?.value.trim() || '[Account]';
+  const path = document.getElementById('memo-path')?.value.trim() || '[Threshold path]';
+  const terms = document.getElementById('memo-terms')?.value.trim() || '[Internal terms]';
+  const pre = document.getElementById('memo-out');
+  if (!pre) return;
+  pre.style.display = 'block';
+  pre.textContent =
+`DRIFTFORGE — ENTERPRISE DEAL MEMO (DRAFT)
+Account: ${acc}
+Threshold / path: ${path}
+Commercial summary (internal): ${terms}
+
+Attestation: Pricing was not shown to the client prior to this memo route.
+Enterprise MRR threshold: $1,500/mo billed (V11.3 §2–3).
+Partner: ${localStorage.getItem(LS_NAME) || 'PARTNER'}
+Prepared: ${new Date().toISOString()}
+
+Signatures: Partner _________________  DRIFTFORGE _________________
+`;
+}
+
+function downloadStub(kind, filename) {
+  const bodies = {
+    w9: 'W-9 checklist (stub)\n\n1) Legal name matches banking.\n2) Tax classification ticked.\n3) Send executed W-9 to partners@driftforgesystems.com.\n',
+    agreement: 'Partner agreement outline (stub)\n\n· Territory / non-exclusivity sections\n· Revenue share and 31-day setup hold\n· Fulfillment handoff definition\nRequest full PDF from partners@driftforgesystems.com\n',
+    memo: 'Deal memo shell (stub)\n\nAccount:\nThreshold rationale:\nApproved tiers:\nSign-off block:\n'
+  };
+  const blob = new Blob([bodies[kind] || bodies.w9], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Download started', true);
+}
+
+function runScaleTracker() {
+  const n = Math.max(0, parseInt(document.getElementById('scale-clients')?.value || '0', 10));
+  const fill = document.getElementById('scale-fill');
+  const stat = document.getElementById('scale-status');
+  let pct = (n / 16) * 50;
+  if (n >= 16) {
+    pct = 100;
+  } else if (n >= 6) {
+    pct = 50 + ((n - 6) / 10) * 50;
+  } else if (n >= 1) {
+    pct = (n / 5) * 50;
+  }
+  if (fill) fill.style.width = Math.min(100, Math.max(4, pct)) + '%';
+  if (stat) {
+    stat.textContent =
+      n <= 5
+        ? 'Provisional (1–5): 20% setup share — ' + Math.max(0, 6 - n) + ' more active to Franchise (30%).'
+        : n <= 15
+          ? 'Franchise (6–15): 30% setup — ' + Math.max(0, 16 - n) + ' more to Elite (35%).'
+          : 'Elite (16+): 35% setup share on qualifying deals.';
+  }
+  const p1 = document.getElementById('phase-card-prov');
+  const p2 = document.getElementById('phase-card-fran');
+  const p3 = document.getElementById('phase-card-elite');
+  [p1, p2, p3].forEach((p) => p && p.classList.remove('is-active'));
+  if (n <= 5) p1?.classList.add('is-active');
+  else if (n <= 15) p2?.classList.add('is-active');
+  else p3?.classList.add('is-active');
+}
+
+function runRetirement() {
+  const cur = Math.max(0, parseFloat(document.getElementById('ret-cur')?.value || '0'));
+  const add = Math.max(0, parseFloat(document.getElementById('ret-add')?.value || '0'));
+  const yrs = Math.max(1, parseInt(document.getElementById('ret-yrs')?.value || '20', 10));
+  const rate = Math.max(0, parseFloat(document.getElementById('ret-rate')?.value || '7') / 100);
+  const m = yrs * 12;
+  const rm = rate / 12;
+  let fv = cur * Math.pow(1 + rm, m);
+  if (rm > 0) fv += add * ((Math.pow(1 + rm, m) - 1) / rm);
+  else fv += add * m;
+  const el = document.getElementById('ret-out');
+  if (el) {
+    el.innerHTML =
+      '<strong>Illustrative balance at retirement:</strong> <span class="calc-big">$' +
+      Math.round(fv).toLocaleString() +
+      '</span><br>Assumes constant nominal return and monthly adds — not advice.';
+  }
+}
+
+function runLegacy() {
+  const mo = Math.max(0, parseFloat(document.getElementById('leg-month')?.value || '0'));
+  const yrs = Math.max(1, parseInt(document.getElementById('leg-yrs')?.value || '25', 10));
+  const disc = Math.max(0.01, parseFloat(document.getElementById('leg-disc')?.value || '8') / 100);
+  const months = yrs * 12;
+  const rm = disc / 12;
+  let pv = 0;
+  for (let i = 1; i <= months; i++) pv += mo / Math.pow(1 + rm, i);
+  const el = document.getElementById('leg-out');
+  if (el) {
+    el.innerHTML =
+      '<strong>Present value of modeled residual stream:</strong> <span class="calc-big">$' +
+      Math.round(pv).toLocaleString() +
+      '</span><br>Simplified PV of level monthly cash flows at your discount rate — estate/succession lens only.';
+  }
+}
+
+let briefItems = [];
+function loadBrief() {
+  try {
+    briefItems = JSON.parse(localStorage.getItem(LS_BRIEF) || '[]');
+  } catch {
+    briefItems = [];
+  }
+  renderBriefQueue();
+}
+function briefAdd() {
+  const vert = document.getElementById('brief-vert')?.value || 'General';
+  const body = document.getElementById('brief-body')?.value.trim();
+  if (!body) {
+    showToast('Describe the logic leak');
+    return;
+  }
+  briefItems.unshift({
+    vert,
+    body,
+    at: new Date().toISOString()
+  });
+  localStorage.setItem(LS_BRIEF, JSON.stringify(briefItems));
+  document.getElementById('brief-body').value = '';
+  renderBriefQueue();
+  showToast('Brief saved locally', true);
+}
+function renderBriefQueue() {
+  const el = document.getElementById('brief-queue');
+  if (!el) return;
+  el.innerHTML =
+    briefItems.length === 0
+      ? '<p style="color:var(--text3);font-size:0.88rem">No briefs yet.</p>'
+      : briefItems
+          .map(
+            (b, i) =>
+              `<div class="brief-item"><div class="meta">${escapeHtml(b.vert)} · ${escapeHtml(b.at)}</div><div>${escapeHtml(b.body)}</div><button type="button" class="res-link" style="margin-top:8px" onclick="briefDel(${i})">Remove</button></div>`
+          )
+          .join('');
+}
+function briefDel(i) {
+  briefItems.splice(i, 1);
+  localStorage.setItem(LS_BRIEF, JSON.stringify(briefItems));
+  renderBriefQueue();
+}
+
+const TRAFFIC_CAPTIONS = {
+  green: '3 business days — under 50% weekly capacity',
+  yellow: 'Up to 5 business days — high demand (50–80%)',
+  red: 'Use confirmed go-live date — queue active (>80%)'
+};
+
+function cssCapacityGreen() {
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--capacity-green').trim();
+  return v || '#00D4B4';
+}
+
+function hexToRgba(hex, alpha) {
+  const m = /^#([0-9a-f]{6})$/i.exec((hex || '').trim());
+  if (!m) return `rgba(0,212,180,${alpha})`;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255,
+    g = (n >> 8) & 255,
+    b = n & 255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+async function loadPartnerPortalTheme() {
+  const base = (document.body?.getAttribute('data-partner-api-base') ?? '').replace(/\/$/, '');
+  const url = `${base}/api/v1/partner-portal/theme`;
+  try {
+    const r = await fetch(url, { credentials: 'omit' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const hex = j.capacity_green;
+    if (typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
+      document.documentElement.style.setProperty('--capacity-green', hex);
+      document.documentElement.style.setProperty('--teal', hex);
+      const cap = localStorage.getItem(LS_CAP) || 'green';
+      if (cap === 'green') {
+        const badge = document.getElementById('df-pulse-badge');
+        const dot = document.getElementById('df-pulse-dot');
+        if (badge) badge.style.borderColor = hexToRgba(hex, 0.45);
+        if (dot) dot.style.background = `radial-gradient(circle at 30% 30%, #fff, ${hex})`;
+        if (badge) badge.style.color = hex;
+      }
+    }
+  } catch (_) {}
+}
+
+function loadLeakState() {
+  try {
+    return JSON.parse(localStorage.getItem(LS_LEAK_FRICTION) || '{}') || {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveLeakState(obj) {
+  localStorage.setItem(LS_LEAK_FRICTION, JSON.stringify(obj));
+}
+
+function toggleLeak(key) {
+  const o = loadLeakState();
+  o[key] = !o[key];
+  saveLeakState(o);
+  renderLeakFrictionGrid();
+  saveIntakeDraft();
+}
+
+function renderLeakFrictionGrid() {
+  const root = document.getElementById('intake-leak-grid');
+  if (!root) return;
+  const o = loadLeakState();
+  root.innerHTML = LEAK_ITEMS.map(
+    (it) =>
+      `<button type="button" class="leak-tile${o[it.key] ? ' is-on' : ''}" data-leak="${it.key}" onclick="toggleLeak('${it.key}')"><span class="leak-name">${_escHtml(it.name)}</span><span class="leak-desc">${_escHtml(it.desc)}</span></button>`
+  ).join('');
+}
+
+function dfInitPulseBadge() {
+  const badge = document.getElementById('df-pulse-badge');
+  const dot = document.getElementById('df-pulse-dot');
+  const txt = document.getElementById('df-pulse-text');
+  if (!badge || !dot || !txt) return;
+
+  function readCap() {
+    const raw = localStorage.getItem(LS_CAP) || 'green';
+    return raw === 'yellow' || raw === 'red' || raw === 'green' ? raw : 'green';
+  }
+  function apply(cap) {
+    const cg = cssCapacityGreen();
+    const c = cap === 'green' ? cg : cap === 'yellow' ? '#FFD700' : '#FF3B3B';
+    badge.style.borderColor =
+      cap === 'green' ? hexToRgba(cg, 0.45) : cap === 'yellow' ? 'rgba(255,215,0,0.35)' : 'rgba(255,59,59,0.35)';
+    badge.style.color = c;
+    dot.style.background = cap === 'green' ? `radial-gradient(circle at 30% 30%, #fff, ${cg})` : c;
+    txt.textContent = `SYSTEM STATUS: CAPACITY ${cap.toUpperCase()}`;
+  }
+
+  let last = null;
+  apply(readCap());
+  setInterval(() => {
+    const cur = readCap();
+    if (cur !== last) {
+      last = cur;
+      apply(cur);
+    }
+  }, 600);
+}
+
+function dfMaskAllPricingNumbers() {
+  const locked = !isDemoUnlocked();
+
+  // When locked, hard-mask any visible $ strings outside existing DEMO covers
+  // (Pricing table and calc results are already covered, but this closes any stray leaks.)
+  document.querySelectorAll('body *:not(script):not(style)').forEach(el => {
+    if (!locked) {
+      if (el.dataset && el.dataset.dfFullText) el.textContent = el.dataset.dfFullText;
+      return;
+    }
+    if (!el || !el.childNodes || el.childNodes.length !== 1 || el.childNodes[0].nodeType !== Node.TEXT_NODE) return;
+    const t = el.textContent;
+    if (!t || t.indexOf('$') === -1) return;
+    if (!el.dataset.dfFullText) el.dataset.dfFullText = t;
+    el.textContent = t.replace(/\$[0-9][0-9,]*(\.[0-9]{1,2})?/g, 'DEMO');
+  });
+}
+
+function showToast(msg, ok) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (ok) t.style.borderColor = 'rgba(0,212,180,0.4)';
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function go(sec) {
+  document.querySelectorAll('.header-nav a').forEach(a => a.classList.toggle('active', a.dataset.section === sec));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('sec-' + sec);
+  if (el) el.classList.add('active');
+  if (sec === 'wealth') {
+    runCalc();
+    runRetirement();
+    runLegacy();
+  }
+  if (sec === 'support') renderClientBook();
+}
+
+document.querySelectorAll('.header-nav a').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.section); });
+});
+
+function setTrafficCaptions(cap) {
+  const text = TRAFFIC_CAPTIONS[cap] || TRAFFIC_CAPTIONS.green;
+  const capEl = document.getElementById('traffic-caption');
+  if (capEl) capEl.textContent = text;
+}
+
+function initCapacityReadout() {
+  const cap = localStorage.getItem(LS_CAP) || 'green';
+  document.querySelectorAll('#capacity-bar .traffic-dot').forEach((el) => {
+    const on = el.dataset.cap === cap;
+    el.classList.toggle('active', on);
+  });
+  setTrafficCaptions(cap);
+}
+
+function _escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function defaultClientBookRows() {
+  return [
+    { name: 'Acme HVAC', tier: 'Scale', plan: 'Monthly + setup', clientMrr: '$697', setup: '$1,000', share: '$139.40', goLive: '2026-01-14' },
+    { name: 'Harbor Plumbing', tier: 'Scale', plan: 'Monthly + setup', clientMrr: '$697', setup: '$1,000', share: '$139.40', goLive: '2026-02-03' },
+    { name: 'Summit Roofing Co.', tier: 'Growth', plan: 'Monthly', clientMrr: '$397', setup: '$500', share: '$79.40', goLive: '2026-02-20' },
+    { name: 'Metro Fleet Service (pilot)', tier: 'Commercial', plan: 'Monthly + memo path', clientMrr: '$997', setup: '$1,500', share: '$199.40', goLive: '2026-03-01' }
+  ];
+}
+
+function loadClientBook() {
+  try {
+    const raw = localStorage.getItem(LS_CLIENT_BOOK);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  const d = defaultClientBookRows();
+  localStorage.setItem(LS_CLIENT_BOOK, JSON.stringify(d));
+  return d;
+}
+
+function renderClientBook() {
+  const body = document.getElementById('client-book-body');
+  if (!body) return;
+  const rows = loadClientBook();
+  body.innerHTML = rows
+    .map(
+      (r) =>
+        '<tr><td>' +
+        _escHtml(r.name) +
+        '</td><td>' +
+        _escHtml(r.tier) +
+        '</td><td>' +
+        _escHtml(r.plan) +
+        '</td><td>' +
+        _escHtml(r.clientMrr) +
+        '</td><td>' +
+        _escHtml(r.setup) +
+        '</td><td>' +
+        _escHtml(r.share) +
+        '</td><td>' +
+        _escHtml(r.goLive) +
+        '</td></tr>'
+    )
+    .join('');
+}
+
+function supportResetClientBook() {
+  localStorage.removeItem(LS_CLIENT_BOOK);
+  renderClientBook();
+  showToast('Demo client list reset', true);
+}
+
+function editName() {
+  const cur = localStorage.getItem(LS_NAME) || 'PARTNER';
+  const n = prompt('Display name:', cur);
+  if (n && n.trim()) {
+    localStorage.setItem(LS_NAME, n.trim().toUpperCase());
+    document.getElementById('partner-name').textContent = n.trim().toUpperCase();
+    showToast('Name saved', true);
+  }
+}
+
+function phaseRates(n) {
+  let setupPct, mrrStd;
+  if (n <= 5) { setupPct = 0.20; mrrStd = 0.15; }
+  else if (n <= 15) { setupPct = 0.30; mrrStd = 0.18; }
+  else { setupPct = 0.35; mrrStd = 0.20; }
+  return { setupPct, mrrStd };
+}
+
+/** Agreement V11.3 / Bible v1.5: Enterprise MRR threshold $1,500/mo; Enhancement = rate×billed + 35%×(billed−$1,500). */
+function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
+  const { setupPct, mrrStd } = phaseRates(activeCount);
+  const setup = setupFee * setupPct;
+  const ENT_MRR = 1500;
+  const baseRate = founding ? 0.20 : mrrStd;
+  let mrr;
+  if (clientPrice <= ENT_MRR) {
+    mrr = clientPrice * baseRate;
+  } else {
+    mrr = baseRate * clientPrice + 0.35 * (clientPrice - ENT_MRR);
+  }
+  return { mrr, setup, setupPct, mrrPct: founding ? 0.20 : mrrStd };
+}
+
+function runCalc() {
+  const founding = document.getElementById('calc-founding').value === 'founding';
+  const phaseN = Math.max(1, parseInt(document.getElementById('calc-phase-entities').value, 10) || 1);
+  const stdN = Math.max(1, parseInt(document.getElementById('calc-std-entities').value, 10) || 1);
+  const tierSel = document.getElementById('calc-tier');
+  const [cp, su] = tierSel.value.split('|').map(Number);
+  const hpcEl = document.getElementById('calc-hpc-billed');
+  const hpcRaw = (hpcEl && hpcEl.value.trim()) || '';
+  const hpcBilled = hpcRaw === '' ? 2000 : Math.max(0, parseFloat(hpcRaw) || 0);
+
+  const phaseName = phaseN <= 5 ? 'Provisional (1–5)' : phaseN <= 15 ? 'Franchise (6–15)' : 'Elite (16+)';
+  const perStdEntity = mrrSharePerClient(cp, su, phaseN, founding);
+  const netStd = stdN * cp;
+  const shareStd = stdN * perStdEntity.mrr;
+  const hpcSetup = Math.max(su, 1500);
+  const perHpc = mrrSharePerClient(hpcBilled, hpcSetup, phaseN, founding);
+  const shareHpc = perHpc.mrr;
+
+  const tierOpt = tierSel.options[tierSel.selectedIndex];
+  const tierRaw = (tierOpt && tierOpt.textContent) || 'List tier';
+  const tierShort = tierRaw.split('—')[0].trim();
+  const strategyStd = 'Standard — ' + tierShort;
+  const esc = _escHtml;
+
+  let logicStd;
+  if (founding) {
+    logicStd = '20% of $' + netStd.toLocaleString() + '/mo combined net billed (founding; entities on list MRR below Enterprise threshold).';
+  } else {
+    logicStd =
+      (perStdEntity.mrrPct * 100).toFixed(0) +
+      '% × $' +
+      cp +
+      '/mo × ' +
+      stdN +
+      ' entities (standard tier MRR on net billed; phase from book size).';
+  }
+
+  const aboveFloor = Math.max(0, hpcBilled - 1500);
+  let logicHpc;
+  if (hpcBilled <= 1500) {
+    logicHpc =
+      (founding ? '20%' : (perHpc.mrrPct * 100).toFixed(0) + '%') +
+      ' of $' +
+      hpcBilled.toLocaleString() +
+      '/mo net billed — no MRR Enhancement slice until billed MRR exceeds $1,500/mo (memo path).';
+  } else {
+    logicHpc =
+      '$1,500/mo at base MRR rate + 35% partner share on $' +
+      aboveFloor.toLocaleString() +
+      '/mo above the floor (Enterprise MRR Enhancement; memo-qualified). Billed example: $' +
+      hpcBilled.toLocaleString() +
+      '/mo.';
+  }
+
+  document.getElementById('calc-results').innerHTML =
+    `<strong>Focus: net billed MRR per billing entity</strong> — phase (Provisional / Franchise / Elite) comes from <strong>total entities on your book</strong>, not from whether you show one high-profile client or many list accounts in the comparison.<br><br>` +
+    `<strong>Book phase:</strong> ${phaseName} · <strong>${phaseN}</strong> billing entities on file<br>` +
+    `<strong>Setup % (phase):</strong> ${(perStdEntity.setupPct * 100).toFixed(0)}% on qualifying setup (after 31-day hold)<br>` +
+    `<strong>Enterprise MRR Enhancement:</strong> On memo-qualified accounts, partner share on MRR <strong>above $1,500/mo</strong> billed includes an extra <strong>35%</strong> on that excess (stacked with the base MRR rate on the portion at or below $1,500/mo per V11.3 / Bible).<br><br>` +
+    `<strong>Standard spread:</strong> ${stdN} entities × $${cp}/mo = <strong>$${netStd.toLocaleString()}/mo</strong> net billed → ~<strong>$${shareStd.toFixed(2)}/mo</strong> your MRR share.<br>` +
+    `<strong>Enterprise high-profile:</strong> 1 entity @ $${hpcBilled.toLocaleString()}/mo net billed → ~<strong>$${shareHpc.toFixed(2)}/mo</strong> your MRR share.`;
+
+  document.getElementById('calc-stats').innerHTML =
+    `<div class="stat-box"><div class="stat-val">${phaseN}</div><div class="stat-lbl">Phase · book entities</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${netStd.toLocaleString()}</div><div class="stat-lbl">Standard net billed / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${shareStd.toFixed(0)}</div><div class="stat-lbl">Standard share / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${shareHpc.toFixed(0)}</div><div class="stat-lbl">High-profile share / mo</div></div>`;
+
+  const hpcBody = document.getElementById('hpc-compare-body');
+  if (hpcBody) {
+    hpcBody.innerHTML =
+      '<tr><td>' +
+      esc(strategyStd) +
+      '</td><td>' +
+      stdN +
+      '</td><td>$' +
+      netStd.toLocaleString() +
+      '/mo</td><td><strong>$' +
+      shareStd.toFixed(2) +
+      '/mo</strong></td><td>' +
+      esc(logicStd) +
+      '</td></tr>' +
+      '<tr class="row-hpc"><td>' +
+      esc('Enterprise hybrid (1 high-profile client)') +
+      '</td><td>1</td><td>$' +
+      hpcBilled.toLocaleString() +
+      '/mo</td><td><strong>$' +
+      shareHpc.toFixed(2) +
+      '/mo</strong></td><td>' +
+      esc(logicHpc) +
+      '</td></tr>';
+  }
+
+  const deltaEl = document.getElementById('hpc-delta-line');
+  if (deltaEl) {
+    const delta = shareHpc - shareStd;
+    if (delta > 0.005) {
+      deltaEl.textContent =
+        'Delta: the single Enterprise high-profile client yields about $' +
+        delta.toFixed(2) +
+        '/mo more estimated MRR share than this spread list-tier scenario ($' +
+        shareHpc.toFixed(2) +
+        ' vs $' +
+        shareStd.toFixed(2) +
+        ').';
+    } else if (delta < -0.005) {
+      deltaEl.textContent =
+        'Delta: the spread standard scenario yields about $' +
+        Math.abs(delta).toFixed(2) +
+        '/mo more estimated share than the high-profile path — adjust net billed MRR or entity count to match your pipeline.';
+    } else {
+      deltaEl.textContent = 'Roughly the same estimated MRR share on these inputs — change billed MRR or the standard entity count to see separation.';
+    }
+  }
+
+  const yNet = netStd * 12;
+  const yShareStd = shareStd * 12;
+  const yShareHpc = shareHpc * 12;
+  const yDelta = yShareHpc - yShareStd;
+  const ySnap = document.getElementById('yearly-snapshot');
+  if (ySnap) {
+    ySnap.innerHTML =
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · client net billed / yr</div><div class="ys-val">$' +
+      Math.round(yNet).toLocaleString() +
+      '</div></div>' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · your MRR share / yr</div><div class="ys-val">$' +
+      Math.round(yShareStd).toLocaleString() +
+      '</div></div>' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">High-profile · your MRR share / yr</div><div class="ys-val">$' +
+      Math.round(yShareHpc).toLocaleString() +
+      '</div></div>' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">Share delta (high-profile − std) / yr</div><div class="ys-val">' +
+      (yDelta >= 0 ? '+' : '') +
+      '$' +
+      Math.round(yDelta).toLocaleString() +
+      '</div></div>';
+  }
+}
+
+function unlockDemo() {
+  localStorage.setItem(LS_DEMO, '1');
+  localStorage.setItem(LS_UNLOCK, '1');
+  document.getElementById('pricing-lock')?.classList.remove('locked');
+  document.getElementById('calc-demo-wrap')?.classList.remove('locked');
+  maskTierSelects();
+  dfMaskAllPricingNumbers();
+  applyEntFieldMask();
+  runCalc();
+  showToast('DEMO unlocked on this device', true);
+}
+function maskTierSelects() {
+  document.querySelectorAll('#calc-tier option').forEach(o => {
+    if (!o.dataset.full) o.dataset.full = o.textContent;
+    o.textContent = o.dataset.full;
+  });
+}
+
+function applyEntFieldMask() {
+  const lab = document.getElementById('calc-hpc-label');
+  if (lab) lab.textContent = 'Enterprise high-profile — net billed MRR ($/mo, memo path)';
+}
+
+function copyEl(id) {
+  const t = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(() => showToast('Copied', true));
+}
+
+function saveVaultMeet() {
+  localStorage.setItem(LS_MEET, document.getElementById('vault-meet').value);
+}
+function saveVaultFollow() {
+  localStorage.setItem(LS_FOLLOW, document.getElementById('vault-follow').value);
+}
+function loadVaultExtras() {
+  const m = document.getElementById('vault-meet');
+  const f = document.getElementById('vault-follow');
+  if (m) m.value = localStorage.getItem(LS_MEET) || '';
+  if (f) f.value = localStorage.getItem(LS_FOLLOW) || '';
+}
+
+let rolo = [];
+function loadRolo() {
+  try { rolo = JSON.parse(localStorage.getItem(LS_ROLO) || '[]'); } catch { rolo = []; }
+  renderRolo();
+}
+function saveRolo() {
+  localStorage.setItem(LS_ROLO, JSON.stringify(rolo));
+  renderRolo();
+}
+function renderRolo() {
+  const el = document.getElementById('rolo-list');
+  el.innerHTML = rolo.map((r, i) => `
+    <div class="rolo-item">
+      <strong>${escapeHtml(r.name)}</strong> · ${escapeHtml(r.company)}
+      <span style="color:var(--text3)">${escapeHtml(r.phone)} ${escapeHtml(r.email)}</span>
+      ${r.notes ? `<div style="width:100%;color:var(--text3);font-size:0.82rem">${escapeHtml(r.notes)}</div>` : ''}
+      <button type="button" onclick="roloDel(${i})">Remove</button>
+    </div>`).join('') || '<p style="color:var(--text3);font-size:0.88rem">No contacts yet.</p>';
+}
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+function roloAdd() {
+  const name = document.getElementById('ro-name').value.trim();
+  if (!name) { showToast('Name required'); return; }
+  rolo.push({
+    name,
+    company: document.getElementById('ro-co').value.trim(),
+    phone: document.getElementById('ro-ph').value.trim(),
+    email: document.getElementById('ro-em').value.trim(),
+    notes: document.getElementById('ro-no').value.trim()
+  });
+  document.getElementById('ro-name').value = '';
+  document.getElementById('ro-co').value = '';
+  document.getElementById('ro-ph').value = '';
+  document.getElementById('ro-em').value = '';
+  document.getElementById('ro-no').value = '';
+  saveRolo();
+  showToast('Saved locally', true);
+}
+function roloDel(i) {
+  rolo.splice(i, 1);
+  saveRolo();
+}
+
+function saveVaultGoals() {
+  localStorage.setItem(LS_GOAL, document.getElementById('vault-goal').value);
+  localStorage.setItem(LS_STRAT, document.getElementById('vault-strat').value);
+}
+function loadVaultGoals() {
+  document.getElementById('vault-goal').value = localStorage.getItem(LS_GOAL) || '';
+  document.getElementById('vault-strat').value = localStorage.getItem(LS_STRAT) || '';
+}
+
+function exportVaultCsv() {
+  let rows;
+  try { rows = JSON.parse(localStorage.getItem(LS_ROLO) || '[]'); } catch { rows = []; }
+  if (!rows.length) { showToast('Rolodex empty'); return; }
+  const header = 'name,company,phone,email,notes';
+  const lines = rows.map(r => [r.name, r.company, r.phone, r.email, r.notes].map(f => `"${String(f).replace(/"/g, '""')}"`).join(','));
+  const blob = new Blob([header + '\n' + lines.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'driftforge-vault-rolo.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('CSV downloaded', true);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadPartnerPortalTheme();
+  initLoginGate();
+  document.getElementById('partner-name').textContent = localStorage.getItem(LS_NAME) || 'PARTNER';
+  initCapacityReadout();
+  dfInitPulseBadge();
+  loadLedger();
+  loadBrief();
+  initIntakeTapHandlers();
+  document.getElementById('intake-handoff-form')?.addEventListener('submit', submitIntake);
+  document.getElementById('intake-handoff-form')?.addEventListener('input', saveIntakeDraft);
+  document.getElementById('intake-handoff-form')?.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'intake-stack') updateIntakeFrictionHint();
+    else updateIntakeStackOtherWrap();
+    saveIntakeDraft();
+  });
+  loadIntakeDraft();
+  updateIntakeFrictionHint();
+  onIntakeVerticalChange();
+  runScaleTracker();
+  renderLeakFrictionGrid();
+  renderClientBook();
+  runRetirement();
+  runLegacy();
+  maskTierSelects();
+  dfMaskAllPricingNumbers();
+  applyEntFieldMask();
+  loadRolo();
+  loadVaultGoals();
+  loadVaultExtras();
+  runCalc();
+});
+</script>
+</body>
+</html>
