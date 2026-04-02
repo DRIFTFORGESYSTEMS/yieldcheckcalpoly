@@ -63,21 +63,21 @@
       <a href="#" data-section="support">Support</a>
     </nav>
     <div class="header-actions">
-      <div class="partner-pill" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
+      <div class="header-actions-top">
+        <div class="header-capacity-cluster" id="capacity-bar" title="Fulfillment signal is set by DRIFTFORGE — check before quoting go-live dates">
+          <span class="traffic-label traffic-label--header">Fulfillment</span>
+          <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
+            <span class="traffic-dot green active" data-cap="green">G</span>
+            <span class="traffic-dot yellow" data-cap="yellow">Y</span>
+            <span class="traffic-dot red" data-cap="red">R</span>
+          </div>
+        </div>
+        <div class="partner-pill" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
+      </div>
+      <span class="traffic-caption traffic-caption--header" id="traffic-caption">3 business days — under 50% weekly capacity</span>
     </div>
   </div>
 </header>
-<div class="capacity-bar" id="capacity-bar" title="Fulfillment signal is set by DRIFTFORGE — check before quoting go-live dates">
-  <div class="capacity-bar-inner">
-    <span class="traffic-label">Fulfillment</span>
-    <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
-      <span class="traffic-dot green active" data-cap="green">G</span>
-      <span class="traffic-dot yellow" data-cap="yellow">Y</span>
-      <span class="traffic-dot red" data-cap="red">R</span>
-    </div>
-    <span class="traffic-caption" id="traffic-caption">3 business days — under 50% weekly capacity</span>
-  </div>
-</div>
 </div>
 
 <main>
@@ -167,7 +167,7 @@
   <div class="home-cap-scale-row">
     <div class="card home-capacity-panel">
       <div class="card-head"><h2 class="card-title">Fulfillment capacity</h2></div>
-      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px;line-height:1.55">The live signal sits in the <strong>strip below the navigation</strong> (read-only — set by DRIFTFORGE). Check it before you quote go-live timing.</p>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px;line-height:1.55">The live signal is <strong>next to your partner name</strong> in the header (read-only — set by DRIFTFORGE). Check it before you quote go-live timing.</p>
       <div class="table-wrap" style="margin-top:12px"><table class="data-table">
         <thead><tr><th>Signal</th><th>Load</th><th>SLA</th></tr></thead>
         <tbody>
@@ -500,12 +500,14 @@
       <tbody id="ledger-body"></tbody>
     </table></div>
     <p style="font-size:0.8rem;color:var(--text3);margin-top:10px">“Released” = day 31 passed since go-live; amounts are illustrative until wired to payouts.</p>
-    <div class="form-grid" style="margin-top:14px">
-      <div class="form-group"><label class="form-label">Add client label</label><input type="text" id="led-name" class="form-input" placeholder="Acme HVAC"></div>
-      <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="697"></div>
-      <div class="form-group"><label class="form-label">Go-live date</label><input type="date" id="led-live" class="form-input"></div>
+    <div class="ledger-add-stack">
+      <div class="form-grid ledger-form-grid">
+        <div class="form-group"><label class="form-label">Add client label</label><input type="text" id="led-name" class="form-input" placeholder="Acme HVAC"></div>
+        <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="697"></div>
+        <div class="form-group"><label class="form-label">Go-live date</label><input type="date" id="led-live" class="form-input"></div>
+      </div>
+      <button type="button" class="btn-primary btn-ledger-add" onclick="ledgerAddRow()">Add to ledger</button>
     </div>
-    <button type="button" class="btn-primary" onclick="ledgerAddRow()">Add to ledger</button>
   </div>
 
   <div class="card card-purple">
