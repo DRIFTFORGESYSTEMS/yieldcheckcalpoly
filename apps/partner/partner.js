@@ -113,6 +113,7 @@ const LS_MEET = 'pp_vault_meet';
 const LS_FOLLOW = 'pp_vault_follow';
 
 const LS_NAME = 'pp_partner_name';
+const LS_DISPLAY_NAME = 'pp_partner_display_name';
 const LS_PARTNER_EMAIL = 'pp_partner_email';
 const LS_CAP = 'pp_capacity_signal';
 const LS_LOGIN_UNTIL = 'pp_login_until';
@@ -313,14 +314,18 @@ async function restoreSupabaseSessionUi() {
   localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
 }
 
-function goToLegacyStreamDashboard() {
-  go('wealth');
-  if (typeof location !== 'undefined') {
-    location.hash = 'legacy-stream';
+function goToHomeAfterLogin() {
+  go('home');
+  try {
+    if (typeof history !== 'undefined' && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
+    } else if (typeof location !== 'undefined') {
+      location.hash = '';
+    }
+  } catch {
+    if (typeof location !== 'undefined') location.hash = '';
   }
-  requestAnimationFrame(() => {
-    document.getElementById('legacy-stream')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
+  window.scrollTo(0, 0);
 }
 
 function setLoginAuthError(visible, message) {
@@ -343,9 +348,108 @@ function getPartnerDisplayEmail() {
   );
 }
 
+function getPartnerHeaderText() {
+  const display = (localStorage.getItem(LS_DISPLAY_NAME) || '').trim();
+  if (display) return display;
+  return getPartnerDisplayEmail();
+}
+
+/** Name used on deal memo “Partner:” line — memo name, else header text. */
+function getPartnerMemoName() {
+  const memo = (localStorage.getItem(LS_NAME) || '').trim();
+  if (memo) return memo;
+  return getPartnerHeaderText();
+}
+
 function setPartnerHeaderLabel() {
   const el = document.getElementById('partner-name');
-  if (el) el.textContent = getPartnerDisplayEmail();
+  if (el) el.textContent = getPartnerHeaderText();
+}
+
+function closePartnerMenu() {
+  const menu = document.getElementById('partner-menu');
+  const trigger = document.getElementById('partner-menu-trigger');
+  if (menu) menu.hidden = true;
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function openPartnerMenu() {
+  const menu = document.getElementById('partner-menu');
+  const trigger = document.getElementById('partner-menu-trigger');
+  if (menu) menu.hidden = false;
+  if (trigger) trigger.setAttribute('aria-expanded', 'true');
+}
+
+async function partnerLogout() {
+  closePartnerMenu();
+  const sb = getSupabaseClient();
+  if (sb) {
+    try {
+      await sb.auth.signOut();
+    } catch {
+      /* ignore */
+    }
+  }
+  localStorage.removeItem(LS_LOGIN_UNTIL);
+  const gate = document.getElementById('login-gate');
+  if (gate) gate.hidden = false;
+  showToast('Signed out', true);
+}
+
+function initPartnerAccountMenu() {
+  const wrap = document.getElementById('partner-menu-wrap');
+  const trigger = document.getElementById('partner-menu-trigger');
+  const menu = document.getElementById('partner-menu');
+  if (!wrap || !trigger || !menu) return;
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (menu.hidden) openPartnerMenu();
+    else closePartnerMenu();
+  });
+  menu.querySelectorAll('[data-partner-action]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const act = btn.getAttribute('data-partner-action');
+      closePartnerMenu();
+      if (act === 'display-name') {
+        const cur = (localStorage.getItem(LS_DISPLAY_NAME) || '').trim() || getPartnerHeaderText();
+        const n = prompt('Display name (shown in header):', cur);
+        if (n != null) {
+          const t = n.trim();
+          if (t) {
+            localStorage.setItem(LS_DISPLAY_NAME, t);
+            setPartnerHeaderLabel();
+            showToast('Display name saved', true);
+          } else {
+            localStorage.removeItem(LS_DISPLAY_NAME);
+            setPartnerHeaderLabel();
+            showToast('Using account email in header', true);
+          }
+        }
+      } else if (act === 'memo-name') {
+        const cur = (localStorage.getItem(LS_NAME) || '').trim() || getPartnerMemoName();
+        const n = prompt('Name for deal memos (Partner: line):', cur);
+        if (n != null) {
+          const t = n.trim();
+          if (t) {
+            localStorage.setItem(LS_NAME, t);
+            showToast('Memo name saved', true);
+          } else {
+            localStorage.removeItem(LS_NAME);
+            showToast('Memo name cleared', true);
+          }
+        }
+      } else if (act === 'logout') {
+        void partnerLogout();
+      }
+    });
+  });
+  document.addEventListener('click', () => {
+    if (!menu.hidden) closePartnerMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) closePartnerMenu();
+  });
 }
 function initLoginGate() {
   const gate = document.getElementById('login-gate');
@@ -385,7 +489,7 @@ function initLoginGate() {
       setPartnerHeaderLabel();
       gate.hidden = true;
       showToast('Signed in', true);
-      goToLegacyStreamDashboard();
+      goToHomeAfterLogin();
       return;
     }
     if (tsEl) {
@@ -397,7 +501,7 @@ function initLoginGate() {
     setPartnerHeaderLabel();
     gate.hidden = true;
     showToast('Partner session active (24h)', true);
-    goToLegacyStreamDashboard();
+    goToHomeAfterLogin();
   });
 }
 
@@ -507,11 +611,11 @@ function renderLedger() {
   tb.innerHTML = ledgerRows.map((r, i) => {
     const st = holdStatus(r.live);
     return `<tr>
-      <td>${escapeHtml(r.name)} <button type="button" class="res-link" style="margin-left:6px;padding:4px 8px;font-size:0.6rem" onclick="ledgerDel(${i})">×</button></td>
-      <td>$${Number(r.mrr).toFixed(0)}</td>
-      <td>$${Number(r.share).toFixed(2)}</td>
-      <td>${escapeHtml(r.live)}</td>
-      <td><span class="hold-pill ${st.cls}">${st.text}</span></td>
+      <td data-label="Client">${escapeHtml(r.name)} <button type="button" class="res-link" style="margin-left:6px;padding:4px 8px;font-size:0.6rem" onclick="ledgerDel(${i})">×</button></td>
+      <td data-label="Tier MRR ($)">$${Number(r.mrr).toFixed(0)}</td>
+      <td data-label="Your est. share/mo">$${Number(r.share).toFixed(2)}</td>
+      <td data-label="Go-live">${escapeHtml(r.live)}</td>
+      <td data-label="Setup hold (31d)"><span class="hold-pill ${st.cls}">${st.text}</span></td>
     </tr>`;
   }).join('');
 }
@@ -551,7 +655,7 @@ Commercial summary (internal): ${terms}
 
 Attestation: Pricing was not shown to the client prior to this memo route.
 Enterprise MRR threshold: $1,500/mo billed (V11.3 §2–3).
-Partner: ${getPartnerDisplayEmail()}
+Partner: ${getPartnerMemoName()}
 Prepared: ${new Date().toISOString()}
 
 Signatures: Partner _________________  DRIFTFORGE _________________
@@ -865,21 +969,6 @@ function supportResetClientBook() {
   showToast('Demo client list reset', true);
 }
 
-function editName() {
-  const cur = getPartnerDisplayEmail();
-  const n = prompt('Partner email (shown in header):', cur);
-  if (n && n.trim()) {
-    const e = n.trim();
-    if (!e.includes('@')) {
-      showToast('Enter a valid email');
-      return;
-    }
-    localStorage.setItem(LS_PARTNER_EMAIL, e);
-    setPartnerHeaderLabel();
-    showToast('Display email saved', true);
-  }
-}
-
 function phaseRates(n) {
   let setupPct, mrrStd;
   if (n <= 5) { setupPct = 0.20; mrrStd = 0.15; }
@@ -1168,6 +1257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadPartnerPortalTheme();
   await restoreSupabaseSessionUi();
   initLoginGate();
+  initPartnerAccountMenu();
   setPartnerHeaderLabel();
   initCapacityReadout();
   loadLedger();

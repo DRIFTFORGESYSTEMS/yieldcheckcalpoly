@@ -37,7 +37,9 @@
       </label>
     </div>
     <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
-    <div id="login-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
+    <div class="login-auth-error-wrap">
+      <div id="login-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
+    </div>
     <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
     <p class="login-note">Sign in with your partner Supabase account. Attestation required. Session is stored on this device.</p>
   </div>
@@ -70,7 +72,16 @@
               <span class="traffic-dot red" data-cap="red">R</span>
             </div>
           </div>
-          <div class="partner-pill partner-pill--inline" onclick="editName()" title="Click to change display email"><span class="partner-name" id="partner-name">Partner</span></div>
+          <div class="partner-menu-wrap" id="partner-menu-wrap">
+            <button type="button" class="partner-pill partner-pill--inline" id="partner-menu-trigger" aria-expanded="false" aria-haspopup="true" aria-controls="partner-menu" title="Account menu">
+              <span class="partner-name" id="partner-name">Partner</span>
+            </button>
+            <div id="partner-menu" class="partner-menu" role="menu" hidden>
+              <button type="button" class="partner-menu-item" role="menuitem" data-partner-action="display-name">Change display name</button>
+              <button type="button" class="partner-menu-item" role="menuitem" data-partner-action="memo-name">Change name</button>
+              <button type="button" class="partner-menu-item partner-menu-item--danger" role="menuitem" data-partner-action="logout">Log out</button>
+            </div>
+          </div>
         </div>
       </div>
       <span class="traffic-caption traffic-caption--header" id="traffic-caption">3 business days — under 50% weekly capacity</span>
@@ -491,7 +502,7 @@
   <div class="card">
     <div class="card-head"><h2 class="card-title">Commission ledger (demo)</h2></div>
     <p style="color:var(--text3);font-size:0.85rem;margin:0 0 12px;line-height:1.55">Illustrative active book, MRR, and <strong>31-day setup hold</strong> from each client’s <strong>Go-Live</strong> (Agreement V11.3 — confirmation date, not submission). Data stays on this device.</p>
-    <div class="table-wrap"><table class="data-table">
+    <div class="table-wrap table-wrap--ledger"><table class="data-table ledger-table">
       <thead><tr><th>Client</th><th>Tier MRR ($)</th><th>Your est. share/mo</th><th>Go-live</th><th>Setup hold (31d)</th></tr></thead>
       <tbody id="ledger-body"></tbody>
     </table></div>
