@@ -1,14 +1,675 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0;url=partner.html">
-  <link rel="canonical" href="partner.html">
-  <title>Partner Command Center — DRIFTFORGE</title>
-  <script>location.replace('partner.html');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Command Center — DRIFTFORGE</title>
+<link rel="canonical" href="/">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./partner.css">
 </head>
-<body>
-  <p><a href="partner.html">Open Partner Command Center</a></p>
+<body
+  data-partner-api-base=""
+  data-supabase-url=""
+  data-supabase-anon-key=""
+  data-enable-supabase-intake="false"
+  data-supabase-intake-table="partner_intake_handoffs"
+>
+<div class="fx-aurora" aria-hidden="true"></div>
+
+<div id="login-gate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-card">
+    <div class="logo-mark">DF</div>
+    <h1 id="login-title">Partner access</h1>
+    <p class="login-sub">DRIFTFORGE Partner Command Center — authorized partners only.</p>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Partner email</label>
+      <input type="email" id="login-email" class="form-input" placeholder="you@company.com" autocomplete="username">
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Access code</label>
+      <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="login-ack-box">
+      <label>
+        <input type="checkbox" id="login-ack-partner">
+        <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
+      </label>
+    </div>
+    <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
+    <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
+    <p class="login-note">Prototype gate: check the box, then use any email and an access code of 6+ characters. Session is remembered 24h on this device.</p>
+  </div>
+</div>
+
+<div class="sticky-site-header">
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-brand">
+        <div class="logo-mark">DF</div>
+        <div class="logo-text">DRIFTFORGE <span>Partner</span></div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="active" data-section="home">Home</a>
+      <a href="/" data-section="wealth">Wealth / Pricing</a>
+      <a href="/" data-section="intake">Intake</a>
+      <a href="/" class="vault-link" data-section="vault" title="Ledger, deal memo stubs, Rolodex & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
+      <a href="/" data-section="support">Support</a>
+    </nav>
+    <div class="header-actions">
+      <div class="header-actions-top">
+        <div class="header-capacity-cluster" id="capacity-bar" title="Fulfillment signal is set by DRIFTFORGE — check before quoting go-live dates">
+          <div class="header-capacity-left">
+            <span class="traffic-label traffic-label--header">Fulfillment</span>
+            <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
+              <span class="traffic-dot green active" data-cap="green">G</span>
+              <span class="traffic-dot yellow" data-cap="yellow">Y</span>
+              <span class="traffic-dot red" data-cap="red">R</span>
+            </div>
+          </div>
+          <div class="partner-pill partner-pill--inline" onclick="editName()"><span class="partner-name" id="partner-name">PARTNER</span></div>
+        </div>
+      </div>
+      <span class="traffic-caption traffic-caption--header" id="traffic-caption">3 business days — under 50% weekly capacity</span>
+    </div>
+  </div>
+</header>
+  <div class="df-pulse-row" id="df-pulse-row" aria-hidden="false">
+    <div class="df-pulse-row-inner">
+      <div class="df-pulse-badge" id="df-pulse-badge" aria-live="polite">
+        <span class="df-pulse-dot" id="df-pulse-dot"></span>
+        <span id="df-pulse-text">SYSTEM STATUS: CAPACITY GREEN</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section id="sec-home" class="section active">
+  <div class="pg-eyebrow">Partner Command Center</div>
+  <h1 class="pg-title">Welcome back</h1>
+  <p class="pg-sub">Your book. Your share. Green capacity = three business days. Bible v1.5 · Agreement V11.3.</p>
+
+  <div class="df-ticker" style="margin-bottom:1.25rem">
+    <div class="df-ticker-inner">
+      <span class="df-live-pill">LIVE</span>
+      <div class="df-marquee" role="img" aria-label="Live partner operations ticker">
+        <div class="df-marquee-inner" aria-hidden="true">
+          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS TO GO-LIVE  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
+          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS TO GO-LIVE  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-wealth-quick-row">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Wealth snapshot — Scale vs Enterprise</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Founding math. Full grid: <strong>Wealth / Pricing</strong>.</p>
+    <div class="tier-showcase-grid">
+      <article class="tier-showcase-card tier-showcase-scale" aria-label="Scale tier economics">
+        <div class="tier-showcase-eyebrow">Scale tier · published list</div>
+        <div class="tier-mega-row">
+          <div><span class="tier-mega-num">$697</span><span class="tier-mega-suffix">/mo</span></div>
+          <span class="tier-mega-divider">+</span>
+          <div><span class="tier-mega-num tier-mega-sm">$1,000</span><span class="tier-mega-suffix">setup</span></div>
+        </div>
+        <div class="tier-stat-line">
+          <span class="tier-pill-stat"><span class="tier-pill-num">$139.40</span><span class="tier-pill-lbl">Est. MRR share / client</span></span>
+          <span class="tier-pill-meta">@ 20% founding</span>
+        </div>
+        <p class="tier-showcase-foot">Setup share ladders <strong>20% → 30% → 35%</strong> by Provisional → Franchise → Elite book phase (after 31-day hold from Go-Live).</p>
+      </article>
+      <article class="tier-showcase-card tier-showcase-enterprise" aria-label="Enterprise tier economics">
+        <div class="tier-showcase-eyebrow">Enterprise · Deal Memo path</div>
+        <div class="tier-mega-row">
+          <div><span class="tier-mega-num tier-mega-ent">$1,500</span><span class="tier-mega-suffix">/mo floor</span></div>
+        </div>
+        <p class="tier-showcase-foot" style="margin-bottom:10px">List SKUs cap at Commercial. Enterprise billing starts at <strong>$1,500/mo</strong> with a signed Deal Memo <strong>before</strong> the client sees pricing.</p>
+        <div class="tier-example-box">
+          <span class="tier-example-label">Founding math example</span>
+          <strong>$1,800</strong>/mo billed → <span class="tier-mega-num tier-mega-sm tier-mega-highlight">$465</span><span class="tier-mega-suffix">/mo</span> partner share <span style="opacity:0.85">($360 + $105 over-threshold)</span>
+        </div>
+        <p class="tier-showcase-foot" style="margin-top:12px">Progressive setup % on base + <strong>35%</strong> partner share on setup <strong>above the $1,500</strong> commercial setup floor.</p>
+      </article>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text2);margin-top:14px;line-height:1.5;padding:12px;background:var(--bg1);border-radius:10px;border:1px solid rgba(245,158,11,0.2)"><strong>Above threshold:</strong> Memo enterprise deals keep base rates. Extra MRR and setup over the floors add <strong>35% partner split</strong> on the overage.</p>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Tools</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:4px">Shortcuts.</p>
+    <div class="home-tools-grid">
+      <button type="button" class="home-tool" onclick="go('wealth')">
+        <span class="home-tool-icon">📊</span>
+        <h3>Wealth simulator</h3>
+        <p>Book growth, published pricing, and share by phase.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('vault')">
+        <span class="home-tool-icon">📄</span>
+        <h3>Deal memo &amp; documents</h3>
+        <p>Enterprise memo draft, W-9 / agreement stubs — in Vault.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('vault')">
+        <span class="home-tool-icon">🔒</span>
+        <h3>Private vault</h3>
+        <p>Ledger, Rolodex, logic briefs — local only.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('support')">
+        <span class="home-tool-icon">📜</span>
+        <h3>Support & scripts</h3>
+        <p>Redirect script, onboarding email, contacts.</p>
+      </button>
+      <button type="button" class="home-tool" onclick="go('wealth')">
+        <span class="home-tool-icon">💰</span>
+        <h3>Tier economics</h3>
+        <p>List tiers and your share.</p>
+      </button>
+    </div>
+  </div>
+  </div>
+  <div class="home-cap-scale-row">
+    <div class="card home-capacity-panel">
+      <div class="card-head"><h2 class="card-title">Fulfillment capacity</h2></div>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px;line-height:1.55">The live signal is <strong>next to your partner name</strong> in the header (read-only — set by DRIFTFORGE). Check it before you quote go-live timing.</p>
+      <div class="table-wrap" style="margin-top:12px"><table class="data-table">
+        <thead><tr><th>Signal</th><th>Load</th><th>SLA</th></tr></thead>
+        <tbody>
+          <tr><td><strong style="color:var(--capacity-green)">GREEN</strong></td><td>&lt;50% capacity</td><td>3 business days</td></tr>
+          <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>50–80%</td><td>5 business days</td></tr>
+          <tr><td><strong style="color:var(--red)">RED</strong></td><td>&gt;80% queue</td><td>Named date</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card home-scale-panel">
+      <div class="card-head"><h2 class="card-title">Scaling multiplier (setup fee share)</h2></div>
+      <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">This ladder is <strong>setup fee share only</strong> (after the 31-day go-live hold): <strong>20%</strong> (1–5 active) → <strong>30%</strong> (6–15) → <strong>35%</strong> (16+). MRR share follows the commission table in <strong>Wealth / Pricing</strong> — separate from these setup percentages.</p>
+      <div class="form-group" style="max-width:280px;margin-bottom:8px">
+        <label class="form-label">Simulated active clients</label>
+        <input type="number" id="scale-clients" class="form-input" min="0" value="8" oninput="runScaleTracker()">
+      </div>
+      <div class="setup-phase-visual" aria-hidden="true">
+        <div class="setup-phase-card" id="phase-card-prov"><span class="phase-pct">20%</span><div class="phase-name">Provisional</div><div class="phase-range">1–5 actives</div></div>
+        <div class="setup-phase-card" id="phase-card-fran"><span class="phase-pct">30%</span><div class="phase-name">Franchise</div><div class="phase-range">6–15 actives</div></div>
+        <div class="setup-phase-card" id="phase-card-elite"><span class="phase-pct">35%</span><div class="phase-name">Elite</div><div class="phase-range">16+ actives</div></div>
+      </div>
+      <div class="scale-track"><div class="scale-fill" id="scale-fill" style="width:33%"></div></div>
+      <div class="scale-markers"><span>20% · Prov.</span><span>30% · Fran.</span><span>35% · Elite</span></div>
+      <p id="scale-status" style="font-size:0.88rem;color:var(--teal);margin-top:10px">Franchise phase — next tier at 16+ actives.</p>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Client-facing benefits (use in proposals)</h2></div>
+    <ul class="benefits-list">
+      <li><span class="benefit-num" aria-hidden="true">01</span><div class="benefit-body"><strong>Three-layer data security</strong><p>Technical, organizational, and access controls built for field documentation and client comms — your client’s story stays structured and auditable.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">02</span><div class="benefit-body"><strong>Audit log &amp; operations dashboard</strong><p>Clients get a clear audit trail of field activity plus a dashboard tuned to <em>operations</em> — metrics and workload in one place so owners see how the business is running, not just static paperwork.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">03</span><div class="benefit-body"><strong>Always-on reference</strong><p>Truth lives on our site and inside the product — no “lost PDF” drift when you align on scope.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">04</span><div class="benefit-body"><strong>In the app + inbox</strong><p>Continuity in DRIFTFORGE apps, with optional weekly email digests so nothing slips between trades — pair with your fulfillment go-live plan.</p></div></li>
+      <li><span class="benefit-num" aria-hidden="true">05</span><div class="benefit-body"><strong>Branded entry on their site</strong><p>We can provide a custom URL on the client’s domain (e.g. <code>www.tools.theircompany.com</code>) so tools feel native to their brand — only per fulfillment / scope guidance.</p></div></li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div><strong>SLA:</strong> Three business days from deal submission to client go-live. Fulfillment will confirm a <strong>go-live date</strong> after you submit — never promise dates until you check capacity in the portal.</div>
+  </div>
+</section>
+
+<section id="sec-wealth" class="section wealth-section">
+  <div class="wealth-hero">
+    <div class="pg-eyebrow">Bible-aligned economics</div>
+    <h1 class="pg-title">Wealth &amp; published pricing</h1>
+    <p class="pg-sub">Published tiers, <strong>Enterprise MRR Enhancement</strong> (net billed above $1,500/mo), and setup ladders in one view. Model revenue on <strong>net billed MRR per billing entity</strong> — not headcount for its own sake. Enterprise = Deal Memo path (Bible v1.5 / V11.3).</p>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;border:none;background:transparent">
+    <div id="pricing-lock" class="pricing-lock">
+      <div class="pricing-blur">
+        <div class="pricing-shell">
+          <p class="pricing-tier-pill" style="margin:0 0 2px 4px">Tiers & your revenue share</p>
+          <h2 style="font-family:'Rajdhani',sans-serif;font-size:1.35rem;color:var(--white);margin:0 0 12px 4px;letter-spacing:0.04em">Published pricing</h2>
+          <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Tier</th><th>Client pays</th><th>Setup</th><th>Your setup (Prov→Fran→Elite)</th><th>MRR founding</th><th>MRR standard*</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Starter</strong></td><td>$197/mo</td><td>$250</td><td>$50 → $75 → $87.50</td><td>$39.40/mo</td><td>$29.55 → $35.46 → $39.40</td></tr>
+            <tr><td><strong>Growth</strong></td><td>$397/mo</td><td>$500</td><td>$100 → $150 → $175</td><td>$79.40/mo</td><td>$59.55 → $71.46 → $79.40</td></tr>
+            <tr><td><strong>Scale</strong></td><td>$697/mo</td><td>$1,000</td><td>$200 → $300 → $350</td><td>$139.40/mo</td><td>$104.55 → $125.46 → $139.40</td></tr>
+            <tr><td><strong>Commercial</strong></td><td>$997/mo</td><td>$1,500</td><td>$300 → $450 → $525</td><td>$199.40/mo</td><td>$149.55 → $179.46 → $199.40</td></tr>
+            <tr><td><strong>Enterprise</strong></td><td><strong>from $1,500/mo</strong></td><td><strong>from $1,500+</strong></td><td>Prov→Elite % on base + <strong>35% setup delta</strong> †</td><td>20% billed + 35% &gt;$1.5k †</td><td>Tiered % + 35% &gt;$1.5k †</td></tr>
+          </tbody>
+        </table></div>
+        <div class="pricing-notes"><strong>Published list SKUs</strong> run Starter → Commercial (<strong>$997/mo</strong> cap on list). <strong>Enterprise offers start at $1,500/mo</strong> billed subscription (Deal Memo before pricing). <strong>Standard MRR</strong> scales with your book: 15% (1–5) → 18% (6–15) → 20% (16+). <strong>Founding Enterprise MRR Enhancement:</strong> 20% of billed MRR + 35% of MRR <strong>in excess of $1,500/mo</strong> (e.g. $1,800/mo → <strong>$465/mo</strong>). <strong>Setup overage:</strong> 35% of setup <strong>above the $1,500</strong> commercial setup floor, plus your progressive setup % on the base. <strong>Anything above those Enterprise thresholds</strong> continues to follow the same <strong>35% partner split on MRR and setup overage</strong> — there is no hidden dilution on incremental dollars once memo-qualified.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Calculator · net billed MRR &amp; Enterprise enhancement</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Use <strong>billing entities</strong> only to set your <strong>book phase</strong> (Provisional / Franchise / Elite) for setup % and standard MRR tiers. Compare “many list accounts” vs one <strong>memo-qualified high-profile client</strong> using the same phase.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Partner type</label>
+        <select id="calc-founding" class="form-input" onchange="runCalc()">
+          <option value="founding" selected>Founding — 20% MRR (≤$1.5k path) + Enhancement</option>
+          <option value="standard">Standard — progressive MRR + Enhancement</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Book phase — total billing entities</label>
+        <input type="number" id="calc-phase-entities" class="form-input" min="1" value="12" oninput="runCalc()" title="Total accounts on your book; drives setup % and standard MRR tier only">
+      </div>
+      <div class="form-group">
+        <label class="form-label">List tier (net billed per entity, $/mo)</label>
+        <select id="calc-tier" class="form-input" onchange="runCalc()">
+          <option value="197|250" data-full="Starter — $197/mo · $250 setup">Starter — $197/mo / entity</option>
+          <option value="397|500" data-full="Growth — $397/mo · $500 setup">Growth — $397/mo / entity</option>
+          <option value="697|1000" selected data-full="Scale — $697/mo · $1,000 setup">Scale — $697/mo / entity</option>
+          <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial — $997/mo / entity</option>
+        </select>
+      </div>
+      <div class="calc-pair-row">
+        <div class="form-group">
+          <label class="form-label">Standard scenario — billing entities at that tier</label>
+          <input type="number" id="calc-std-entities" class="form-input" min="1" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="calc-hpc-label">Enterprise high-profile — net billed MRR ($/mo)</label>
+          <input type="number" id="calc-hpc-billed" class="form-input" min="0" value="2000" step="1" oninput="runCalc()" placeholder="e.g. 2000" title="One memo-qualified high-profile account; MRR Enhancement applies above $1,500/mo">
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn-primary" onclick="runCalc()" style="margin-top:1rem">Recalculate</button>
+  </div>
+
+  <div class="card" style="position:relative">
+    <div class="card-head"><h2 class="card-title">Results</h2></div>
+    <div id="calc-demo-wrap" class="demo-cover-wrap">
+      <div class="demo-blur">
+        <div class="calc-results-split">
+          <div class="calc-results-left">
+            <div id="calc-results" class="calc-out"></div>
+            <div class="sec-head">Monthly snapshot (current book)</div>
+            <div class="stats-grid" id="calc-stats"></div>
+            <div class="sec-head" style="margin-top:1.25rem">Annualized illustration (MRR × 12)</div>
+            <div id="yearly-snapshot" class="yearly-snapshot-grid"></div>
+          </div>
+          <div class="calc-results-right">
+            <div class="sec-head">High profile clients</div>
+            <div class="hpc-compare-wrap">
+              <p class="hpc-compare-intro">Side-by-side: the same total <strong>net billed</strong> discipline, but route A spreads list MRR across many entities; route B is one <strong>hardened Enterprise</strong> bill above the $1,500/mo floor (memo-qualified). Enhancement: <strong>35% partner share on MRR above $1,500/mo</strong> (plus base rate on the portion at or below the floor when founding/standard rules apply).</p>
+              <div class="table-wrap hpc-table-scroll"><table class="data-table hpc-compare-table">
+                <thead><tr><th>Strategy</th><th>Billing entities</th><th>Net billed (client MRR)</th><th>Est. your MRR share</th><th>Logic (summary)</th></tr></thead>
+                <tbody id="hpc-compare-body"></tbody>
+              </table></div>
+              <p class="hpc-delta-line" id="hpc-delta-line"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Retirement build (illustrative)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px">Long-horizon savings from recurring share — not tax or investment advice. Uses plain FV of monthly contributions.</p>
+    <div class="ret-row-4">
+      <div class="form-group"><label class="form-label">Current investable ($)</label><input type="number" id="ret-cur" class="form-input" min="0" value="25000" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Monthly add ($)</label><input type="number" id="ret-add" class="form-input" min="0" value="1500" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Years to retirement</label><input type="number" id="ret-yrs" class="form-input" min="1" value="20" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Annual return % (nominal)</label><input type="number" id="ret-rate" class="form-input" min="0" step="0.1" value="7" oninput="runRetirement()"></div>
+    </div>
+    <div id="ret-out" class="calc-out" style="margin-top:12px"></div>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Legacy value (estate lens)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px">Simple “what’s left on the table” if the book pays for <strong>heirs / succession</strong> — PV of N years of assumed residual at a discount rate.</p>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Monthly residual you keep ($)</label><input type="number" id="leg-month" class="form-input" min="0" value="3500" oninput="runLegacy()"></div>
+      <div class="form-group"><label class="form-label">Years to model</label><input type="number" id="leg-yrs" class="form-input" min="1" value="25" oninput="runLegacy()"></div>
+      <div class="form-group"><label class="form-label">Annual discount %</label><input type="number" id="leg-disc" class="form-input" min="0" step="0.1" value="8" oninput="runLegacy()"></div>
+    </div>
+    <div id="leg-out" class="calc-out" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card marketplace-card">
+    <div class="card-head"><h2 class="card-title">Client marketplace (in development)</h2></div>
+    <p style="color:var(--text2);font-size:0.9rem;line-height:1.65">We are building a <strong>client-facing marketplace</strong> inside the product so new tools and features can be <strong>surfaced and upsold automatically</strong> to your accounts — deeper adoption without you running a manual resale loop for every add-on. When this is live, qualifying marketplace items are expected to follow published partner economics (MRR share, holds, and churn rules per Agreement / Bible). Use this in conversations as a <strong>roadmap signal</strong>: clients get a structured upgrade path; your book can compound as they turn capabilities on.</p>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:12px;line-height:1.5">Do not promise a live date or specific SKUs until fulfillment publishes them — keep language directional unless a feature is already in the client contract.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Commission rules — non-negotiable</h2></div>
+    <ul style="list-style:none;color:var(--text2);line-height:1.95;font-size:0.88rem">
+      <li>1. Setup revenue share held <strong>31 days from client GO-LIVE</strong> (not submission).</li>
+      <li>2. Churn or chargeback before Day 31 → setup share voided.</li>
+      <li>3. MRR pays on active clients only. Churn = that month stops.</li>
+      <li>4. Payout (V11.3): calculated on the <strong>1st</strong> for active clients as of that date; disbursement on the <strong>15th</strong> (outside date &amp; late-amount rules per Agreement).</li>
+      <li>5. Enterprise deals at or above <strong>$1,500/mo</strong> billed subscription — signed <strong>Enterprise Deal Memo</strong> before the client sees pricing (Agreement V11.3 / Bible v1.5).</li>
+      <li>6. Reversed/charged-back payments may be offset against future payouts.</li>
+      <li>7. <strong>Enterprise overage:</strong> MRR billed <strong>above $1,500/mo</strong> (memo-qualified) earns an extra <strong>35% partner share on that excess</strong>; setup <strong>above the $1,500</strong> commercial setup floor earns <strong>35% of the setup delta</strong>, in addition to base rates.</li>
+    </ul>
+  </div>
+  <div class="callout">
+    <div><strong>Pricing change policy:</strong> Existing clients keep grandfathered tier pricing. Your share on those clients uses the price they pay. New clients use current list price. Tier changes communicated <strong>30 days</strong> minimum to partners.</div>
+  </div>
+</section>
+
+<section id="sec-intake" class="section">
+  <div class="pg-eyebrow">Constrained intake</div>
+  <h1 class="pg-title">Constrained intake vault</h1>
+  <p class="pg-sub">Handoff to fulfillment. Attest: no rogue promises. Bible timelines only.</p>
+
+  <div class="card" style="border-color:rgba(245,158,11,0.35)">
+    <div class="card-head"><h2 class="card-title">Lead submission · strategic gates</h2></div>
+    <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Qualified vertical. Edge cases → optional notes only.</p>
+    <form id="intake-handoff-form" action="javascript:void(0)" style="position:relative">
+    <div class="intake-native-slot" aria-hidden="true">
+      <input type="radio" name="intake-literacy" value="high" required>
+      <input type="radio" name="intake-literacy" value="low">
+      <input type="radio" name="intake-internet" value="always" required>
+      <input type="radio" name="intake-internet" value="intermittent">
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Prospect company</label><input type="text" id="intake-co" class="form-input" required placeholder="Legal entity name"></div>
+      <div class="form-group"><label class="form-label">Primary contact</label><input type="text" id="intake-name" class="form-input" placeholder="Name + title"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" id="intake-em" class="form-input" placeholder="contact@"></div>
+      <div class="form-group"><label class="form-label">Target tier (estimate)</label>
+        <select id="intake-tier" class="form-input">
+          <option>Starter</option><option>Growth</option><option>Scale</option><option>Commercial</option><option>Enterprise from $1,500/mo (memo)</option>
+        </select>
+      </div>
+
+      <h3 class="intake-strategic-h2">Where are you leaking? (tap to flag)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <p style="color:var(--text3);font-size:0.88rem;margin:0 0 8px;line-height:1.5">Tap a row to mark friction you see in the field. Saved on this device only — included in your handoff payload.</p>
+        <div class="leak-grid intake-leak-grid" id="intake-leak-grid"></div>
+      </div>
+
+      <h3 class="intake-strategic-h2">1 · Industry gate (qualified verticals)</h3>
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label" for="intake-vertical">Vertical qualification</label>
+        <select id="intake-vertical" class="form-input" required onchange="onIntakeVerticalChange()">
+          <option value="">Select vertical…</option>
+          <option value="hvac">HVAC</option>
+          <option value="plumbing">Plumbing</option>
+          <option value="roofing">Roofing</option>
+          <option value="auto-repair">Auto repair</option>
+          <option value="dealership-service">Dealership service</option>
+          <option value="property-management">Property management</option>
+          <option value="pest-control">Pest control</option>
+          <option value="it-field-service">IT field service</option>
+          <option value="electrical">Electrical</option>
+          <option value="landscaping">Landscaping / grounds</option>
+          <option value="cleaning-commercial">Commercial cleaning</option>
+          <option value="pool-spa">Pool &amp; spa service</option>
+          <option value="other-review">Other (requires founder review)</option>
+        </select>
+        <div id="intake-founder-flag" class="intake-founder-flag" role="status">Founder review triggered — fulfillment will confirm platform fit before quoting.</div>
+      </div>
+
+      <h3 class="intake-strategic-h2">2 · Technical constraints</h3>
+      <div class="intake-tech-layout">
+        <div class="intake-tech-duo">
+          <div class="form-group">
+            <label class="form-label" for="intake-tech-count">Tech count (field)</label>
+            <select id="intake-tech-count" class="form-input" required>
+              <option value="">Select range…</option>
+              <option value="1">1 technician</option>
+              <option value="2-3">2–3 technicians</option>
+              <option value="4-5">4–5 technicians</option>
+              <option value="6-8">6–8 technicians</option>
+              <option value="9-12">9–12 technicians</option>
+              <option value="13-20">13–20 technicians</option>
+              <option value="21-35">21–35 technicians</option>
+              <option value="36-60">36–60 technicians</option>
+              <option value="61-100">61–100 technicians</option>
+              <option value="101+">101+ technicians</option>
+              <option value="unknown">Unknown / varies by season</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="intake-stack">Current software (competitor friction index)</label>
+            <select id="intake-stack" class="form-input" required>
+              <option value="">Select platform…</option>
+              <option value="jobber">Jobber</option>
+              <option value="servicetitan">ServiceTitan</option>
+              <option value="housecall">Housecall Pro</option>
+              <option value="fieldpulse">FieldPulse</option>
+              <option value="workiz">Workiz</option>
+              <option value="jobnimbus">JobNimbus</option>
+              <option value="simpro">Simpro</option>
+              <option value="none-paper">None / paper / spreadsheets</option>
+              <option value="other-stack">Other / mixed stack</option>
+            </select>
+            <p id="intake-friction-hint" class="intake-friction-hint" aria-live="polite">Pick a platform for friction preview.</p>
+            <div id="intake-stack-other-wrap" class="intake-stack-other-wrap">
+              <label class="form-label" for="intake-stack-other">List platforms or stack (other / mixed)</label>
+              <textarea id="intake-stack-other" class="form-input form-textarea" style="min-height:72px" placeholder="e.g. QuickBooks + custom internal tool + Slack for dispatch"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="intake-tech-radio-rows">
+          <div class="form-group">
+            <span class="form-label">Field staff technical literacy <span style="font-weight:600;color:var(--text3)">· tap one</span></span>
+            <div class="intake-tap-grid" role="radiogroup" aria-label="Field literacy">
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-literacy" data-intake-radio-value="high" aria-pressed="false"><span class="leak-name">High literacy</span><span class="leak-desc">Digital-native field staff.</span></button>
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-literacy" data-intake-radio-value="low" aria-pressed="false"><span class="leak-name">Low literacy</span><span class="leak-desc">Needs one-button, guided UI.</span></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <span class="form-label">Internet at site <span style="font-weight:600;color:var(--text3)">· tap one</span></span>
+            <div class="intake-tap-grid" role="radiogroup" aria-label="Site internet">
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-internet" data-intake-radio-value="always" aria-pressed="false"><span class="leak-name">Always on</span><span class="leak-desc">Reliable LTE / 5G at site.</span></button>
+              <button type="button" class="leak-tile intake-tap-btn" data-intake-radio="intake-internet" data-intake-radio-value="intermittent" aria-pressed="false"><span class="leak-name">Intermittent</span><span class="leak-desc">Offline-capable workflows required.</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Optional notes (no client pricing promises)</label>
+        <textarea id="intake-notes" class="form-input form-textarea" placeholder="Edge cases only — stack details, competitor names, or constraints not covered above."></textarea>
+      </div>
+    </div>
+    <div class="login-ack-box" style="margin-top:1rem;border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06)">
+      <label>
+        <input type="checkbox" id="intake-ack-scope">
+        <span>I acknowledge that I have <strong>not</strong> promised unauthorized scope, custom deliverables outside published materials, or timelines beyond current fulfillment capacity and Company Bible language. I confirm capacity was checked if I referenced go-live timing.</span>
+      </label>
+      <div id="intake-ack-stamp" class="login-ack-ts"></div>
+    </div>
+    <div id="intake-err" class="intake-error">Complete strategic gates and attestation to submit.</div>
+    <button type="submit" class="btn-primary intake-submit-btn">Submit fulfillment handoff</button>
+    </form>
+  </div>
+</section>
+
+<section id="sec-vault" class="section" data-vault-local-only="true" aria-describedby="vault-privacy-lead">
+  <div class="pg-eyebrow">Private zone</div>
+  <h1 class="pg-title">My Vault</h1>
+  <p class="pg-sub">Ledger, deal memo drafts, document stubs, relationship intel, and <strong>logic briefs</strong> stay in your browser. <strong>DRIFTFORGE does not receive, store, access, or review</strong> this vault — 100% local. Clearing site data will delete it — export CSV periodically if you need a backup.</p>
+
+  <p id="vault-privacy-lead" class="sr-only">Vault stores data only in this browser. It is not uploaded to DRIFTFORGE or Supabase.</p>
+  <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Commission ledger (demo)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin:0 0 12px;line-height:1.55">Illustrative active book, MRR, and <strong>31-day setup hold</strong> from each client’s <strong>Go-Live</strong> (Agreement V11.3 — confirmation date, not submission). Data stays on this device.</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Tier MRR ($)</th><th>Your est. share/mo</th><th>Go-live</th><th>Setup hold (31d)</th></tr></thead>
+      <tbody id="ledger-body"></tbody>
+    </table></div>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:10px">“Released” = day 31 passed since go-live; amounts are illustrative until wired to payouts.</p>
+    <div class="ledger-add-stack">
+      <div class="form-grid ledger-form-grid">
+        <div class="form-group"><label class="form-label">Add client label</label><input type="text" id="led-name" class="form-input" placeholder="Acme HVAC"></div>
+        <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="697"></div>
+        <div class="form-group"><label class="form-label">Go-live date</label><input type="date" id="led-live" class="form-input"></div>
+      </div>
+      <button type="button" class="btn-primary btn-ledger-add" onclick="ledgerAddRow()">Add to ledger</button>
+    </div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Enterprise deal memo</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">A signed Enterprise Deal Memo is required for any deal at or above <strong>$1,500/mo</strong> before the client sees pricing (V11.3 §2). Fill and copy — store executed PDFs offline.</p>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Account name</label><input type="text" id="memo-acc" class="form-input" placeholder="Entity"></div>
+      <div class="form-group"><label class="form-label">Threshold path</label><input type="text" id="memo-path" class="form-input" placeholder="e.g. Commercial floor + custom seats"></div>
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">Commercial terms (internal)</label><textarea id="memo-terms" class="form-input form-textarea" placeholder="Seats, integrations, compliance notes"></textarea></div>
+    </div>
+    <button type="button" class="btn-primary btn-purple" onclick="buildMemo()">Build memo draft</button>
+    <pre id="memo-out" class="memo-preview" style="margin-top:12px;display:none"></pre>
+    <button type="button" class="res-link" onclick="copyEl('memo-out')" style="margin-top:8px">Copy memo</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Documents (request stubs)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Placeholders — request executed copies from <strong>partners@driftforgesystems.com</strong>. Downloads are local stub text for your filing system.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" class="res-link" onclick="downloadStub('w9','W9-checklist.txt')">W-9 checklist (txt)</button>
+      <button type="button" class="res-link" onclick="downloadStub('agreement','Partner-agreement-outline.txt')">Partner agreement outline (txt)</button>
+      <button type="button" class="res-link" onclick="downloadStub('memo','Deal-memo-shell.txt')">Deal memo shell (txt)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Export vault contacts (CSV)</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:10px">Downloads Rolodex from this Vault as a CSV file. Still private — file saves to your machine only.</p>
+    <button type="button" class="btn-primary" onclick="exportVaultCsv()">Download CSV</button>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Rolodex</h2></div>
+    <div class="rolo-row">
+      <div class="form-group"><label class="form-label">Name</label><input type="text" id="ro-name" class="form-input" placeholder="Contact name"></div>
+      <div class="form-group"><label class="form-label">Company</label><input type="text" id="ro-co" class="form-input" placeholder="Business"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" id="ro-ph" class="form-input" placeholder="555…"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="text" id="ro-em" class="form-input" placeholder="email"></div>
+      <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn-primary btn-purple" onclick="roloAdd()">Add</button></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><input type="text" id="ro-no" class="form-input" placeholder="Relationship notes, warm intro angle…"></div>
+    <div class="rolo-list" id="rolo-list"></div>
+    <p class="vault-privacy-hint">Everything in this vault stays on <strong>your device</strong> — DRIFTFORGE does not see it. These tools are <strong>optional</strong>; use them only if they make your workflow easier.</p>
+    <div class="vault-scratch-card" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(168,85,247,0.22)">
+      <div class="form-group">
+        <label class="form-label">Meeting prep (private scratch)</label>
+        <textarea id="vault-meet" class="form-input form-textarea" placeholder="Agenda, names, objections to watch — stays on this device." oninput="saveVaultMeet()" style="min-height:100px"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Follow-up checklist (local)</label>
+        <textarea id="vault-follow" class="form-input form-textarea" placeholder="Day 0 → Day 7+ — your own tick list." oninput="saveVaultFollow()" style="min-height:72px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Income goal & strategy</h2></div>
+    <div class="form-group"><label class="form-label">Monthly revenue share target ($)</label><input type="text" id="vault-goal" class="form-input" placeholder="e.g. 5000" oninput="saveVaultGoals()"></div>
+    <div class="form-group"><label class="form-label">Strategy notes (draft pitches, vertical focus)</label><textarea id="vault-strat" class="form-input form-textarea" placeholder="Private notes — not sent anywhere." oninput="saveVaultGoals()"></textarea></div>
+  </div>
+
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Logic brief workspace</h2></div>
+    <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px;line-height:1.55">Capture <strong>logic leaks</strong> by vertical (municipal, GC, etc.) for your own review or to bundle for partner success — stored only in this browser.</p>
+    <div class="form-group"><label class="form-label">Vertical</label>
+      <select id="brief-vert" class="form-input">
+        <option>Municipal / public sector</option>
+        <option>Construction / GC</option>
+        <option>HVAC</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Property management</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Logic leak / pattern</label><textarea id="brief-body" class="form-input form-textarea" style="min-height:120px" placeholder="What breaks today? What would DRIFTFORGE change in positioning or product language?"></textarea></div>
+    <button type="button" class="btn-primary btn-purple btn-brief-queue" onclick="briefAdd()">Add to queue (local)</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Logic brief — review queue</h2></div>
+    <div id="brief-queue" class="brief-queue"></div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">Export or email a bundle to your partner success contact when ready — nothing syncs automatically here.</p>
+  </div>
+
+  <div class="callout purple">
+    <div><strong>Why this exists:</strong> The Bible positions the Vault as trust architecture — your Rolodex and notes are yours. This prototype stores JSON in <code style="color:var(--purple)">localStorage</code> only. When the portal moves to a backend, a true private vault would use client-side encryption or explicit partner-held keys.</div>
+  </div>
+</section>
+
+<section id="sec-support" class="section">
+  <div class="pg-eyebrow">Help</div>
+  <h1 class="pg-title">Support</h1>
+  <p class="pg-sub">Send clients to support. You will never have to be tier-1 IT.</p>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Urgent / production issues</h2></div>
+    <p style="color:var(--text2);font-size:0.9rem;line-height:1.6">For production-down, billing, or client-facing outages, email <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a> with a clear subject line. Do not commit to resolution timelines beyond Agreement and Bible language.</p>
+  </div>
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Contacts</h2></div>
+    <p style="color:var(--text2);line-height:2">
+      <strong>Technical / ops:</strong> <a href="mailto:ops@driftforgesystems.com" style="color:var(--teal)">ops@driftforgesystems.com</a><br>
+      <strong>Partners / payouts:</strong> <a href="mailto:partners@driftforgesystems.com" style="color:var(--teal)">partners@driftforgesystems.com</a><br>
+      <strong>Technical support:</strong> <a href="mailto:support@driftforge.com" style="color:var(--teal)">support@driftforge.com</a>
+    </p>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Support redirect (use verbatim)</h2></div>
+    <div class="quote-box" style="font-style:normal">"For anything technical, the fastest path is through support@driftforge.com. They have direct access to your account and will work it on business days. I'll follow up to confirm it's done."</div>
+    <p style="font-size:0.8rem;color:var(--text3);margin-top:8px"><strong>Never say:</strong> "Let me look into that" / "I'll get DRIFTFORGE to fix that" / "That shouldn't be happening."</p>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-head"><h2 class="card-title">Your book — client overview (mock)</h2></div>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Mock book: plan, tier, your share. Real math → <strong>Vault</strong> (commission ledger).</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Client</th><th>Tier</th><th>Plan</th><th>Client MRR</th><th>Setup paid</th><th>Your est. share/mo</th><th>Go-live</th></tr></thead>
+      <tbody id="client-book-body"></tbody>
+    </table></div>
+    <button type="button" class="res-link" onclick="supportResetClientBook()">Reset demo clients</button>
+    <p class="client-book-note">Figures assume founding Scale tier illustration; not a billing system of record.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Language (Bible)</h2></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Say</th><th>Never say</th></tr></thead>
+      <tbody>
+        <tr><td>Partners</td><td>Salespeople / employees</td></tr>
+        <tr><td>Revenue share on your book</td><td>Commission (in client-facing copy)</td></tr>
+        <tr><td>Fulfillment handoff</td><td>Submitting a lead</td></tr>
+        <tr><td>Account manager (to clients)</td><td>Salesperson</td></tr>
+        <tr><td>Three business days</td><td>Unconfirmed promises</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">Client onboarding email (send within 24h of go-live)</h2></div>
+    <div class="support-onboard-block">
+    <pre id="onboard-tpl" class="support-onboard-pre">Subject: Your DRIFTFORGE platform is live
+
+Hi [Client Name],
+
+Your platform is live at [URL]. Credentials attached.
+
+Two contacts:
+• [Partner name] — business questions
+• DRIFTFORGE Support — support@driftforge.com — technical issues (fastest path; they have platform access I don't.)
+
+[Partner name] | DRIFTFORGE Authorized Partner</pre>
+    <button type="button" class="res-link res-link--block" onclick="copyEl('onboard-tpl')">Copy template</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="toast"></div>
+  <!-- Optional: <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> then partner-runtime.js — see README.md -->
+  <script src="./index.js"></script>
+  <script src="./partner.js" defer></script>
 </body>
 </html>

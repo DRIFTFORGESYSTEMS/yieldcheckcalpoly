@@ -1,6 +1,6 @@
 # Partner Command Center (static)
 
-`partner.html` + `partner.css` + `partner.js` — same UX as the former single-file build. `index.html` redirects to `partner.html` for hosts that default to `/`. Regenerate from a monolith with `node scripts/split-partner.mjs` if you temporarily merge files again.
+`index.html` + `index.js` (entry log) + `partner.css` + `partner.js` — the live app. `/` serves `index.html`. Legacy `partner.html` redirects to `/`. `scripts/split-partner.mjs` only runs if you restore a monolithic HTML file with inline `<style>` blocks.
 
 ## Vault (purple UI)
 
@@ -35,6 +35,6 @@ Add policies so partners can only insert/read their own rows (e.g. `auth.uid()`)
 ## DigitalOcean
 
 - **App Platform (static site):** set the site root to `apps/partner` (or copy these three assets into your build output). Configure environment-specific `data-partner-api-base` / Supabase attributes in the HTML template or inject `partner-runtime.js` from a build step.
-- **Spaces + CDN or Droplet + Nginx:** serve `partner.html`, `partner.css`, and `partner.js` with the same path prefix; keep relative URLs as-is.
+- **Spaces + CDN or Droplet + Nginx:** serve `index.html` as the default document together with `index.js`, `partner.css`, and `partner.js` under the same path prefix.
 
 Theme endpoint: see `docs/CONTRACTS.md` (`GET /api/v1/partner-portal/theme`).

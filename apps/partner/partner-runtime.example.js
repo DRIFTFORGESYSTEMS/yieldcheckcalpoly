@@ -1,5 +1,5 @@
 /**
- * Copy to partner-runtime.js (see .gitignore) and add BEFORE partner.js in partner.html:
+ * Copy to partner-runtime.js (see .gitignore) and add BEFORE partner.js in index.html:
  *   <script src="partner-runtime.js"></script>
  *   <script src="partner.js" defer></script>
  *
