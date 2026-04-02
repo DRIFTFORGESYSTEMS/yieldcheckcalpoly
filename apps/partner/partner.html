@@ -278,6 +278,9 @@ header{
 .partner-pill:hover{transform:scale(1.02);box-shadow:0 0 28px rgba(245,158,11,0.22);}
 .partner-name{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;color:var(--amber);text-transform:uppercase}
 main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 1.35rem 5rem}
+@media(max-width:480px){
+  main{padding:1.65rem 1rem 4rem}
+}
 .section{display:none}
 .section.active{display:block;animation:fadeUp 0.45s var(--ease-out) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
@@ -383,8 +386,9 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
 .pricing-notes strong{color:#5eead4;font-weight:600}
 .pricing-tier-pill{display:inline-block;font-size:0.65rem;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);margin-bottom:4px}
 @media(max-width:1100px){.header-left{flex-wrap:wrap}.header-actions{justify-self:end}.traffic-wrap{max-width:100%}}
-.demo-cover-wrap{position:relative;border-radius:12px;min-height:80px}
+.demo-cover-wrap{position:relative;border-radius:12px;min-height:80px;overflow:visible}
 .demo-cover-wrap.locked .demo-blur{filter:blur(10px);user-select:none;pointer-events:none;opacity:0.35}
+.demo-blur{overflow:visible}
 .demo-cover-wrap.locked::after{content:'';position:absolute;inset:0;background:rgba(8,10,15,0.72);z-index:1;border-radius:12px}
 .demo-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:1.25rem;text-align:center}
 .demo-overlay h3{font-family:'Rajdhani',sans-serif;font-size:1rem;color:var(--white);letter-spacing:0.08em;text-transform:uppercase}
@@ -458,6 +462,76 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
 .calc-results-right .sec-head{margin-bottom:10px}
 .hpc-compare-table.data-table th,
 .hpc-compare-table.data-table td{padding:12px 14px;font-size:0.8rem;line-height:1.45}
+.hpc-table-scroll{
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+}
+.hpc-compare-table{min-width:640px}
+@media(max-width:700px){
+  .hpc-compare-table{min-width:0;width:100%}
+  .hpc-compare-table thead{display:none}
+  .hpc-compare-table tbody tr{
+    display:block;
+    margin-bottom:1rem;
+    padding:14px 16px;
+    border-radius:var(--radius-md);
+    border:1px solid rgba(245,158,11,0.28);
+    background:rgba(8,10,18,0.65);
+    box-shadow:0 4px 16px rgba(0,0,0,.2);
+  }
+  .hpc-compare-table tbody tr.row-hpc{
+    border-color:rgba(168,85,247,0.4);
+    background:rgba(168,85,247,0.1);
+  }
+  .hpc-compare-table tbody td{
+    display:block;
+    padding:12px 0;
+    border:none;
+    text-align:left;
+    width:100%;
+  }
+  .hpc-compare-table tbody td:not(:last-child){
+    border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+  .hpc-compare-table tbody td::before{
+    content:attr(data-label);
+    display:block;
+    font-size:0.62rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:rgba(251,191,36,0.92);
+    margin-bottom:8px;
+    font-family:'JetBrains Mono',monospace;
+    line-height:1.3;
+  }
+  .hpc-table-scroll{
+    overflow-x:visible;
+    border:none;
+    box-shadow:none;
+    background:transparent;
+    padding:0;
+  }
+  .hpc-compare-wrap .table-wrap{
+    overflow-x:visible;
+    border:none;
+    box-shadow:none;
+    background:transparent;
+  }
+}
+.calc-pair-row{
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.25rem 1.35rem;
+  align-items:end;
+}
+@media(max-width:560px){
+  .calc-pair-row{grid-template-columns:1fr}
+}
+.calc-pair-row .form-group{margin-bottom:0}
 .ret-row-4{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -1260,8 +1334,8 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
       <span class="df-live-pill">LIVE</span>
       <div class="df-marquee" role="img" aria-label="Live partner operations ticker">
         <div class="df-marquee-inner" aria-hidden="true">
-          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
-          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN: 4  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS — CONFIRMED WITHIN 4 HOURS  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
+          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS TO GO-LIVE  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
+          <span class="df-marquee-seg">PARTNER PORTAL LIVE  ·  APRIL BUILD QUEUE: 78% COMMITTED  ·  HIGH-PROFILE CLIENT SLOTS OPEN  ·  NEXT CAPACITY REVIEW: MONDAY 0800  ·  SLA: 3 BUSINESS DAYS TO GO-LIVE  ·  FOUNDING PARTNER SLOTS: LIMITED  ·  ENTERPRISE MEMO PATH ACTIVE  ·  VAULT DATA STAYS LOCAL ON DEVICE  ·  </span>
         </div>
       </div>
     </div>
@@ -1320,7 +1394,7 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
         <p>Ledger, Rolodex, logic briefs — local only.</p>
       </button>
       <button type="button" class="home-tool" onclick="go('support')">
-        <span class="home-tool-icon">🛟</span>
+        <span class="home-tool-icon">📜</span>
         <h3>Support & scripts</h3>
         <p>Redirect script, onboarding email, contacts.</p>
       </button>
@@ -1375,7 +1449,7 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   </div>
 
   <div class="callout">
-    <div><strong>SLA:</strong> Three business days from deal submission to client go-live. You receive a <strong>confirmed go-live date within four business hours</strong> of submission. Never promise dates until you check capacity.</div>
+    <div><strong>SLA:</strong> Three business days from deal submission to client go-live. Fulfillment will confirm a <strong>go-live date</strong> after you submit — never promise dates until you check capacity in the portal.</div>
   </div>
 </section>
 
@@ -1432,13 +1506,15 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
           <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial — $997/mo / entity</option>
         </select>
       </div>
-      <div class="form-group">
-        <label class="form-label">Standard scenario — billing entities at that tier</label>
-        <input type="number" id="calc-std-entities" class="form-input" min="1" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
-      </div>
-      <div class="form-group">
-        <label class="form-label" id="calc-hpc-label">Enterprise high-profile — net billed MRR ($/mo)</label>
-        <input type="number" id="calc-hpc-billed" class="form-input" min="0" value="2000" step="1" oninput="runCalc()" placeholder="e.g. 2000" title="One memo-qualified high-profile account; MRR Enhancement applies above $1,500/mo">
+      <div class="calc-pair-row">
+        <div class="form-group">
+          <label class="form-label">Standard scenario — billing entities at that tier</label>
+          <input type="number" id="calc-std-entities" class="form-input" min="1" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="calc-hpc-label">Enterprise high-profile — net billed MRR ($/mo)</label>
+          <input type="number" id="calc-hpc-billed" class="form-input" min="0" value="2000" step="1" oninput="runCalc()" placeholder="e.g. 2000" title="One memo-qualified high-profile account; MRR Enhancement applies above $1,500/mo">
+        </div>
       </div>
     </div>
     <button type="button" class="btn-primary" onclick="runCalc()" style="margin-top:1rem">Recalculate</button>
@@ -1460,7 +1536,7 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
             <div class="sec-head">High profile clients</div>
             <div class="hpc-compare-wrap">
               <p class="hpc-compare-intro">Side-by-side: the same total <strong>net billed</strong> discipline, but route A spreads list MRR across many entities; route B is one <strong>hardened Enterprise</strong> bill above the $1,500/mo floor (memo-qualified). Enhancement: <strong>35% partner share on MRR above $1,500/mo</strong> (plus base rate on the portion at or below the floor when founding/standard rules apply).</p>
-              <div class="table-wrap"><table class="data-table hpc-compare-table">
+              <div class="table-wrap hpc-table-scroll"><table class="data-table hpc-compare-table">
                 <thead><tr><th>Strategy</th><th>Billing entities</th><th>Net billed (client MRR)</th><th>Est. your MRR share</th><th>Logic (summary)</th></tr></thead>
                 <tbody id="hpc-compare-body"></tbody>
               </table></div>
@@ -1524,12 +1600,9 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
 
   <div class="card" style="border-color:rgba(245,158,11,0.35)">
     <div class="card-head"><h2 class="card-title">Lead submission · strategic gates</h2></div>
-    <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Qualified vertical. Gap matrix. Edge cases → optional notes only.</p>
+    <p style="color:var(--text2);font-size:0.88rem;margin-bottom:12px;line-height:1.5">Qualified vertical. Edge cases → optional notes only.</p>
     <form id="intake-handoff-form" action="javascript:void(0)" style="position:relative">
     <div class="intake-native-slot" aria-hidden="true">
-      <input type="checkbox" id="intake-gap-noterelay" value="noterelay">
-      <input type="checkbox" id="intake-gap-closedoc" value="closedoc">
-      <input type="checkbox" id="intake-gap-photosig" value="photosig">
       <input type="radio" name="intake-literacy" value="high" required>
       <input type="radio" name="intake-literacy" value="low">
       <input type="radio" name="intake-internet" value="always" required>
@@ -1573,17 +1646,7 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
         <div id="intake-founder-flag" class="intake-founder-flag" role="status">Founder review triggered — fulfillment will confirm platform fit before quoting.</div>
       </div>
 
-      <h3 class="intake-strategic-h2">2 · Operational diagnostic (gap matrix)</h3>
-      <div class="form-group" style="grid-column:1/-1">
-        <span class="form-label">Documented friction points identified <span style="font-weight:600;color:var(--text3)">· tap to flag</span></span>
-        <div class="intake-tap-grid" role="group" aria-label="Gap matrix friction">
-          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-noterelay" aria-pressed="false"><span class="leak-name">Post-visit summaries</span><span class="leak-desc">Missing client-facing summaries after visits (NoteRelay-style gap).</span></button>
-          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-closedoc" aria-pressed="false"><span class="leak-name">Branded closeouts</span><span class="leak-desc">No standardized branded closeout PDFs (CloseDoc-style gap).</span></button>
-          <button type="button" class="leak-tile intake-tap-btn" data-intake-toggle="intake-gap-photosig" aria-pressed="false"><span class="leak-name">Photo / sign-off</span><span class="leak-desc">Photo, signature capture, or liability documentation gaps.</span></button>
-        </div>
-      </div>
-
-      <h3 class="intake-strategic-h2">3 · Technical constraints</h3>
+      <h3 class="intake-strategic-h2">2 · Technical constraints</h3>
       <div class="intake-tech-layout">
         <div class="intake-tech-duo">
           <div class="form-group">
@@ -1791,7 +1854,7 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   </div>
   <div class="card">
     <div class="card-head"><h2 class="card-title">Support redirect (use verbatim)</h2></div>
-    <div class="quote-box" style="font-style:normal">"For anything technical, the fastest path is through support@driftforge.com. They have direct access to your account and will resolve it within four hours on business days. I'll follow up to confirm it's done."</div>
+    <div class="quote-box" style="font-style:normal">"For anything technical, the fastest path is through support@driftforge.com. They have direct access to your account and will work it on business days. I'll follow up to confirm it's done."</div>
     <p style="font-size:0.8rem;color:var(--text3);margin-top:8px"><strong>Never say:</strong> "Let me look into that" / "I'll get DRIFTFORGE to fix that" / "That shouldn't be happening."</p>
   </div>
 
@@ -1859,8 +1922,8 @@ const LS_LEDGER = 'pp_ledger_v1';
 const LS_BRIEF = 'pp_logic_briefs';
 const LS_CLIENT_BOOK = 'pp_client_book_mock';
 const LS_LEAK_FRICTION = 'pp_leak_friction_v1';
-const LS_INTAKE_DRAFT = 'pp_intake_draft_v3';
-const INTAKE_CB_IDS = ['intake-gap-noterelay', 'intake-gap-closedoc', 'intake-gap-photosig'];
+const LS_INTAKE_DRAFT = 'pp_intake_draft_v4';
+const INTAKE_CB_IDS = [];
 const INTAKE_RADIO_NAMES = ['intake-literacy', 'intake-internet'];
 
 const LEAK_ITEMS = [
@@ -2101,9 +2164,9 @@ function submitIntake(ev) {
       vertical,
       founderReviewRequired: vertical === 'other-review',
       gapMatrix: {
-        missingPostVisitSummaries: !!document.getElementById('intake-gap-noterelay')?.checked,
-        noBrandedCloseoutPdfs: !!document.getElementById('intake-gap-closedoc')?.checked,
-        photoSignatureGaps: !!document.getElementById('intake-gap-photosig')?.checked
+        missingPostVisitSummaries: false,
+        noBrandedCloseoutPdfs: false,
+        photoSignatureGaps: false
       },
       technical: {
         techCountBand: document.getElementById('intake-tech-count')?.value,
@@ -2669,24 +2732,34 @@ function runCalc() {
   const hpcBody = document.getElementById('hpc-compare-body');
   if (hpcBody) {
     hpcBody.innerHTML =
-      '<tr><td>' +
+      '<tr>' +
+      '<td data-label="Strategy">' +
       esc(strategyStd) +
-      '</td><td>' +
+      '</td>' +
+      '<td data-label="Billing entities">' +
       stdN +
-      '</td><td>$' +
+      '</td>' +
+      '<td data-label="Net billed (client MRR)">$' +
       netStd.toLocaleString() +
-      '/mo</td><td><strong>$' +
+      '/mo</td>' +
+      '<td data-label="Est. your MRR share"><strong>$' +
       shareStd.toFixed(2) +
-      '/mo</strong></td><td>' +
+      '/mo</strong></td>' +
+      '<td data-label="Logic (summary)">' +
       esc(logicStd) +
       '</td></tr>' +
-      '<tr class="row-hpc"><td>' +
+      '<tr class="row-hpc">' +
+      '<td data-label="Strategy">' +
       esc('Enterprise hybrid (1 high-profile client)') +
-      '</td><td>1</td><td>$' +
+      '</td>' +
+      '<td data-label="Billing entities">1</td>' +
+      '<td data-label="Net billed (client MRR)">$' +
       hpcBilled.toLocaleString() +
-      '/mo</td><td><strong>$' +
+      '/mo</td>' +
+      '<td data-label="Est. your MRR share"><strong>$' +
       shareHpc.toFixed(2) +
-      '/mo</strong></td><td>' +
+      '/mo</strong></td>' +
+      '<td data-label="Logic (summary)">' +
       esc(logicHpc) +
       '</td></tr>';
   }
