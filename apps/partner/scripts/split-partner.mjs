@@ -24,7 +24,7 @@ const html =
   head +
   '\n    <link rel="stylesheet" href="./partner.css">\n' +
   mid +
-  '\n    <script src="./index.js"></script>\n    <script src="./partner.js" defer></script>\n</body>\n</html>\n';
+  '\n    <script src="index.js"></script>\n    <script src="./partner.js" defer></script>\n</body>\n</html>\n';
 
 fs.writeFileSync(path.join(root, 'partner.css'), css, 'utf8');
 fs.writeFileSync(path.join(root, 'partner.js'), js, 'utf8');

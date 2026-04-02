@@ -1,6 +1,6 @@
 # Partner Command Center (static)
 
-`index.html` + `index.js` (entry log) + `partner.css` + `partner.js` — the live app. `/` serves `index.html`. Legacy `partner.html` redirects to `/`. `scripts/split-partner.mjs` only runs if you restore a monolithic HTML file with inline `<style>` blocks.
+`index.html` + `index.js` (entry log) + `partner.css` + `partner.js` — the live app. `/` serves `index.html` only (no duplicate HTML entry file). `scripts/split-partner.mjs` only runs if you restore a monolithic HTML file with inline `<style>` blocks.
 
 ## Vault (purple UI)
 
