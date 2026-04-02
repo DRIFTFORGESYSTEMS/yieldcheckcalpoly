@@ -802,7 +802,7 @@ function phaseRates(n) {
   return { setupPct, mrrStd };
 }
 
-/** Agreement V11.3 / Bible v1.5: Enterprise MRR threshold $1,500/mo; Enhancement = rate×billed + 35%×(billed−$1,500). */
+/** Agreement V11.3 / Bible v1.5: Enterprise MRR threshold $1,500/mo; Enhancement applies only above the floor — base MRR rate on billed MRR up to $1,500, plus 35% on the excess. */
 function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
   const { setupPct, mrrStd } = phaseRates(activeCount);
   const setup = setupFee * setupPct;
@@ -812,7 +812,7 @@ function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
   if (clientPrice <= ENT_MRR) {
     mrr = clientPrice * baseRate;
   } else {
-    mrr = baseRate * clientPrice + 0.35 * (clientPrice - ENT_MRR);
+    mrr = baseRate * ENT_MRR + 0.35 * (clientPrice - ENT_MRR);
   }
   return { mrr, setup, setupPct, mrrPct: founding ? 0.20 : mrrStd };
 }
@@ -882,8 +882,8 @@ function runCalc() {
   document.getElementById('calc-stats').innerHTML =
     `<div class="stat-box"><div class="stat-val">${phaseN}</div><div class="stat-lbl">Phase · book entities</div></div>` +
     `<div class="stat-box"><div class="stat-val">$${netStd.toLocaleString()}</div><div class="stat-lbl">Standard net billed / mo</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${shareStd.toFixed(0)}</div><div class="stat-lbl">Standard share / mo</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${shareHpc.toFixed(0)}</div><div class="stat-lbl">High-profile share / mo</div></div>`;
+    `<div class="stat-box"><div class="stat-val">$${shareStd.toFixed(2)}</div><div class="stat-lbl">Standard share / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${shareHpc.toFixed(2)}</div><div class="stat-lbl">High-profile share / mo</div></div>`;
 
   const hpcBody = document.getElementById('hpc-compare-body');
   if (hpcBody) {

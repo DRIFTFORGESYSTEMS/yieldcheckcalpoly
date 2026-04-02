@@ -358,7 +358,8 @@ header{
   .header-capacity-left{
     gap:6px 8px;
     min-width:0;
-    overflow:hidden;
+    overflow:visible;
+    flex-shrink:1;
   }
   .header-capacity-cluster .traffic-dot{
     width:24px;
@@ -782,15 +783,22 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
   gap:10px;
   margin-top:14px;
 }
-.ledger-form-grid{margin-top:0}
+.ledger-form-grid{
+  margin-top:0;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
 .btn-ledger-add{align-self:flex-start}
 @media(max-width:640px){
-  .ledger-add-stack{gap:8px;margin-top:12px}
+  .ledger-form-grid{grid-template-columns:1fr;gap:1rem}
+  .ledger-form-grid .form-group{min-width:0}
+  .ledger-form-grid input[type=date]{min-width:0;max-width:100%}
+  .ledger-add-stack{gap:16px;margin-top:16px}
   .btn-ledger-add{
     align-self:stretch;
     width:100%;
     padding:11px 16px;
     font-size:0.88rem;
+    margin-top:2px;
   }
   .card{
     padding:1.4rem 1.15rem;
@@ -937,14 +945,34 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
 #toast.show{transform:translateX(-50%) translateY(0)}
 
 /* --- Added modules (scoped; no collisions) --- */
+.df-pulse-row{display:none}
+@media(min-width:769px){
+  .df-pulse-row{
+    display:block;
+    border-top:1px solid rgba(255,255,255,0.06);
+    padding:6px 0 10px;
+  }
+  .df-pulse-row-inner{
+    max-width:1240px;
+    margin:0 auto;
+    padding:0 max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right));
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+  }
+}
+@media(max-width:768px){
+  .df-pulse-row{display:none!important}
+}
 .df-pulse-badge{
-  position:fixed;
-  top:max(0.5rem, env(safe-area-inset-top));
-  right:max(0.75rem, env(safe-area-inset-right));
+  position:relative;
+  top:auto;
+  right:auto;
   left:auto;
-  z-index:999;
+  z-index:1;
   background:linear-gradient(135deg,rgba(8,12,10,0.97),rgba(4,8,6,0.99));
   backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
   border:1px solid rgba(0,255,65,0.45);
   border-radius:12px;
   padding:11px 14px;
@@ -953,7 +981,7 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   letter-spacing:0.14em;
   color:#00FF41;
   text-transform:uppercase;
-  display:flex;
+  display:inline-flex;
   align-items:center;
   gap:11px;
   box-shadow:
@@ -971,10 +999,6 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   animation:df-pulseGlow 2s infinite;
 }
 @keyframes df-pulseGlow{0%{box-shadow:0 0 0 0 rgba(0,255,65,0.55),0 0 18px rgba(0,255,65,0.28)}70%{box-shadow:0 0 0 12px rgba(0,255,65,0),0 0 28px rgba(0,255,65,0.12)}100%{box-shadow:0 0 0 0 rgba(0,255,65,0),0 0 18px rgba(0,255,65,0.2)}}
-
-@media(max-width:768px){
-  .df-pulse-badge{display:none!important}
-}
 
 .df-ticker{
   width:100%;
@@ -1268,15 +1292,36 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   border-radius:10px;
 }
 .intake-founder-flag.show{display:block}
-.intake-infra-note{
+#intake-handoff-form .login-ack-box{margin-top:1.1rem;margin-bottom:2px}
+.intake-submit-btn{margin-top:1.35rem}
+.support-onboard-block{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.support-onboard-pre{
+  background:var(--bg1);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
   font-size:0.78rem;
+  white-space:pre-wrap;
   color:var(--text2);
-  line-height:1.55;
-  margin-top:12px;
-  padding:12px 14px;
-  border-radius:var(--radius-md);
-  border:1px solid rgba(56,189,248,0.25);
-  background:rgba(56,189,248,0.06);
+  line-height:1.7;
+  margin:0;
+  min-width:0;
+}
+.res-link--block{
+  width:100%;
+  justify-content:center;
+  box-sizing:border-box;
+}
+@media(min-width:640px){
+  .res-link--block{width:auto;align-self:flex-start}
+}
+@media(max-width:639px){
+  .btn-brief-queue{
+    width:100%;
+    justify-content:center;
+    box-sizing:border-box;
+    margin-top:2px;
+  }
 }
 
 .fclock-card{
