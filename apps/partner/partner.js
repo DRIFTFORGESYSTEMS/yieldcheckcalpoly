@@ -70,6 +70,7 @@ const LS_MEET = 'pp_vault_meet';
 const LS_FOLLOW = 'pp_vault_follow';
 
 const LS_NAME = 'pp_partner_name';
+const LS_PARTNER_EMAIL = 'pp_partner_email';
 const LS_CAP = 'pp_capacity_signal';
 const LS_LOGIN_UNTIL = 'pp_login_until';
 const LS_LEDGER = 'pp_ledger_v1';
@@ -255,6 +256,19 @@ function isLoggedIn() {
   const t = parseInt(localStorage.getItem(LS_LOGIN_UNTIL) || '0', 10);
   return t > Date.now();
 }
+
+function getPartnerDisplayEmail() {
+  return (
+    localStorage.getItem(LS_PARTNER_EMAIL) ||
+    localStorage.getItem(LS_NAME) ||
+    'Partner'
+  );
+}
+
+function setPartnerHeaderLabel() {
+  const el = document.getElementById('partner-name');
+  if (el) el.textContent = getPartnerDisplayEmail();
+}
 function initLoginGate() {
   const gate = document.getElementById('login-gate');
   const btn = document.getElementById('login-btn');
@@ -276,6 +290,8 @@ function initLoginGate() {
       tsEl.classList.add('show');
     }
     localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+    localStorage.setItem(LS_PARTNER_EMAIL, email);
+    setPartnerHeaderLabel();
     gate.hidden = true;
     showToast('Partner session active (24h)', true);
   });
@@ -431,7 +447,7 @@ Commercial summary (internal): ${terms}
 
 Attestation: Pricing was not shown to the client prior to this memo route.
 Enterprise MRR threshold: $1,500/mo billed (V11.3 §2–3).
-Partner: ${localStorage.getItem(LS_NAME) || 'PARTNER'}
+Partner: ${getPartnerDisplayEmail()}
 Prepared: ${new Date().toISOString()}
 
 Signatures: Partner _________________  DRIFTFORGE _________________
@@ -596,14 +612,6 @@ async function loadPartnerPortalTheme() {
     if (typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
       document.documentElement.style.setProperty('--capacity-green', hex);
       document.documentElement.style.setProperty('--teal', hex);
-      const cap = localStorage.getItem(LS_CAP) || 'green';
-      if (cap === 'green') {
-        const badge = document.getElementById('df-pulse-badge');
-        const dot = document.getElementById('df-pulse-dot');
-        if (badge) badge.style.borderColor = hexToRgba(hex, 0.45);
-        if (dot) dot.style.background = `radial-gradient(circle at 30% 30%, #fff, ${hex})`;
-        if (badge) badge.style.color = hex;
-      }
     }
   } catch (_) {}
 }
@@ -636,37 +644,6 @@ function renderLeakFrictionGrid() {
     (it) =>
       `<button type="button" class="leak-tile${o[it.key] ? ' is-on' : ''}" data-leak="${it.key}" onclick="toggleLeak('${it.key}')"><span class="leak-name">${_escHtml(it.name)}</span><span class="leak-desc">${_escHtml(it.desc)}</span></button>`
   ).join('');
-}
-
-function dfInitPulseBadge() {
-  const badge = document.getElementById('df-pulse-badge');
-  const dot = document.getElementById('df-pulse-dot');
-  const txt = document.getElementById('df-pulse-text');
-  if (!badge || !dot || !txt) return;
-
-  function readCap() {
-    const raw = localStorage.getItem(LS_CAP) || 'green';
-    return raw === 'yellow' || raw === 'red' || raw === 'green' ? raw : 'green';
-  }
-  function apply(cap) {
-    const cg = cssCapacityGreen();
-    const c = cap === 'green' ? cg : cap === 'yellow' ? '#FFD700' : '#FF3B3B';
-    badge.style.borderColor =
-      cap === 'green' ? hexToRgba(cg, 0.45) : cap === 'yellow' ? 'rgba(255,215,0,0.35)' : 'rgba(255,59,59,0.35)';
-    badge.style.color = c;
-    dot.style.background = cap === 'green' ? `radial-gradient(circle at 30% 30%, #fff, ${cg})` : c;
-    txt.textContent = `SYSTEM STATUS: CAPACITY ${cap.toUpperCase()}`;
-  }
-
-  let last = null;
-  apply(readCap());
-  setInterval(() => {
-    const cur = readCap();
-    if (cur !== last) {
-      last = cur;
-      apply(cur);
-    }
-  }, 600);
 }
 
 function dfMaskAllPricingNumbers() {
@@ -785,12 +762,17 @@ function supportResetClientBook() {
 }
 
 function editName() {
-  const cur = localStorage.getItem(LS_NAME) || 'PARTNER';
-  const n = prompt('Display name:', cur);
+  const cur = getPartnerDisplayEmail();
+  const n = prompt('Partner email (shown in header):', cur);
   if (n && n.trim()) {
-    localStorage.setItem(LS_NAME, n.trim().toUpperCase());
-    document.getElementById('partner-name').textContent = n.trim().toUpperCase();
-    showToast('Name saved', true);
+    const e = n.trim();
+    if (!e.includes('@')) {
+      showToast('Enter a valid email');
+      return;
+    }
+    localStorage.setItem(LS_PARTNER_EMAIL, e);
+    setPartnerHeaderLabel();
+    showToast('Display email saved', true);
   }
 }
 
@@ -1081,9 +1063,8 @@ function exportVaultCsv() {
 document.addEventListener('DOMContentLoaded', () => {
   loadPartnerPortalTheme();
   initLoginGate();
-  document.getElementById('partner-name').textContent = localStorage.getItem(LS_NAME) || 'PARTNER';
+  setPartnerHeaderLabel();
   initCapacityReadout();
-  dfInitPulseBadge();
   loadLedger();
   loadBrief();
   initIntakeTapHandlers();

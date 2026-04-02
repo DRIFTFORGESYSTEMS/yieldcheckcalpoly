@@ -140,7 +140,7 @@ header{
   display:flex;
   flex-wrap:nowrap;
   align-items:center;
-  justify-content:space-between;
+  justify-content:flex-start;
   gap:10px 12px;
   padding:6px 11px;
   min-width:0;
@@ -161,7 +161,7 @@ header{
 }
 .partner-pill--inline{
   flex-shrink:0;
-  margin-left:4px;
+  margin-left:auto;
 }
 @media(min-width:900px){
   .header-capacity-cluster{max-width:100%}
@@ -215,47 +215,8 @@ header{
     text-align:right;
     align-self:flex-end;
   }
-  .sticky-site-header{padding-bottom:12px}
-  .df-pulse-row{
-    position:absolute;
-    right:max(1rem, env(safe-area-inset-right));
-    bottom:8px;
-    left:auto;
-    width:auto;
-    border-top:none;
-    padding:0;
-    margin:0;
-    background:transparent;
-    display:block;
-  }
-  .df-pulse-row-inner{
-    max-width:none;
-    margin:0;
-    padding:0;
-    justify-content:flex-end;
-  }
-  .df-pulse-badge{
-    border-radius:999px;
-    padding:9px 14px;
-    font-size:0.62rem;
-  }
 }
 @media(max-width:1100px){.header-inner{grid-template-columns:1fr;row-gap:8px;align-items:stretch}}
-.system-online-banner{
-  position:relative;
-  z-index:2;
-  margin:0;
-  padding:10px 1rem 6px;
-  text-align:center;
-  font-family:'Rajdhani','Outfit',sans-serif;
-  font-size:clamp(1.15rem, 3.5vw, 1.75rem);
-  font-weight:800;
-  letter-spacing:0.28em;
-  color:#00FF41;
-  text-shadow:0 0 24px rgba(0,255,65,0.45);
-  background:linear-gradient(180deg,rgba(0,255,65,0.08),transparent);
-  border-bottom:1px solid rgba(0,255,65,0.2);
-}
 .header-left{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;min-width:0}
 .header-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .traffic-wrap{
@@ -378,7 +339,19 @@ header{
   flex-shrink:0;
 }
 .partner-pill:hover{transform:scale(1.02);box-shadow:0 0 28px rgba(245,158,11,0.22);}
-.partner-name{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;color:var(--amber);text-transform:uppercase}
+.partner-name{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;
+  letter-spacing:0.04em;
+  color:var(--amber);
+  text-transform:none;
+  max-width:min(220px,46vw);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  display:inline-block;
+  vertical-align:bottom;
+}
 @media(max-width:768px){
   html{scroll-behavior:auto}
   .fx-aurora::before,.fx-aurora::after{
@@ -415,16 +388,19 @@ header{
   .partner-pill,.partner-pill--inline{padding:7px 12px}
   .partner-name{font-size:0.58rem}
   .header-capacity-cluster{
-    padding:6px 9px;
-    gap:8px;
+    padding:6px 8px 6px max(4px, env(safe-area-inset-left));
+    gap:6px 8px;
     min-width:0;
+    justify-content:flex-start;
   }
   .header-capacity-left{
-    gap:6px 8px;
+    gap:4px 6px;
     min-width:0;
     overflow:visible;
     flex-shrink:1;
+    margin-right:4px;
   }
+  .header-capacity-left .traffic-lights{margin-left:-2px}
   .header-capacity-cluster .traffic-dot{
     width:24px;
     height:24px;
@@ -1009,61 +985,6 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
 #toast.show{transform:translateX(-50%) translateY(0)}
 
 /* --- Added modules (scoped; no collisions) --- */
-.df-pulse-row{display:none}
-@media(min-width:769px){
-  .df-pulse-row{
-    display:block;
-    border-top:1px solid rgba(255,255,255,0.06);
-    padding:6px 0 10px;
-  }
-  .df-pulse-row-inner{
-    max-width:1240px;
-    margin:0 auto;
-    padding:0 max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right));
-    display:flex;
-    justify-content:flex-end;
-    align-items:center;
-  }
-}
-@media(max-width:768px){
-  .df-pulse-row{display:none!important}
-}
-.df-pulse-badge{
-  position:relative;
-  top:auto;
-  right:auto;
-  left:auto;
-  z-index:1;
-  background:linear-gradient(135deg,rgba(8,12,10,0.97),rgba(4,8,6,0.99));
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(0,255,65,0.45);
-  border-radius:12px;
-  padding:11px 14px;
-  font-family:'JetBrains Mono',monospace;
-  font-size:0.68rem;
-  letter-spacing:0.14em;
-  color:#00FF41;
-  text-transform:uppercase;
-  display:inline-flex;
-  align-items:center;
-  gap:11px;
-  box-shadow:
-    0 0 0 1px rgba(0,255,65,0.08) inset,
-    0 12px 40px rgba(0,0,0,0.5),
-    0 0 32px rgba(0,255,65,0.12);
-  text-shadow:0 0 12px rgba(0,255,65,0.35);
-}
-.df-pulse-dot{
-  width:11px;
-  height:11px;
-  border-radius:50%;
-  background:radial-gradient(circle at 30% 30%,#7fff9a,#00FF41);
-  box-shadow:0 0 0 rgba(0,255,65,0.5);
-  animation:df-pulseGlow 2s infinite;
-}
-@keyframes df-pulseGlow{0%{box-shadow:0 0 0 0 rgba(0,255,65,0.55),0 0 18px rgba(0,255,65,0.28)}70%{box-shadow:0 0 0 12px rgba(0,255,65,0),0 0 28px rgba(0,255,65,0.12)}100%{box-shadow:0 0 0 0 rgba(0,255,65,0),0 0 18px rgba(0,255,65,0.2)}}
-
 .df-ticker{
   width:100%;
   background:linear-gradient(180deg,rgba(0,255,65,0.1),rgba(0,255,65,0.04));
