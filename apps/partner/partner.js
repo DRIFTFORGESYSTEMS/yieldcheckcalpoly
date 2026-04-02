@@ -20,15 +20,28 @@ function readPartnerRuntimeConfig() {
   };
 }
 
-/** After loading @supabase/supabase-js (CDN), window.supabase.createClient is used. */
-function createSupabaseBrowserClient() {
+/**
+ * DigitalOcean App Platform injects `window._env_.SUPABASE_URL` and `window._env_.SUPABASE_ANON_KEY`.
+ * Equivalent client init: window.supabase.createClient(window._env_.SUPABASE_URL, window._env_.SUPABASE_ANON_KEY)
+ */
+function readSupabaseConnection() {
+  const env =
+    typeof window !== 'undefined' && window._env_ && typeof window._env_ === 'object' ? window._env_ : {};
   const cfg = readPartnerRuntimeConfig();
-  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return null;
-  const g = typeof window !== 'undefined' ? window : {};
-  const mod = g.supabase;
+  const url = String(env.SUPABASE_URL ?? cfg.supabaseUrl ?? '')
+    .trim()
+    .replace(/\/$/, '');
+  const anonKey = String(env.SUPABASE_ANON_KEY ?? cfg.supabaseAnonKey ?? '').trim();
+  return { url, anonKey };
+}
+
+function createSupabaseBrowserClient() {
+  const { url, anonKey } = readSupabaseConnection();
+  if (!url || !anonKey) return null;
+  const mod = typeof window !== 'undefined' ? window.supabase : undefined;
   if (!mod || typeof mod.createClient !== 'function') return null;
   try {
-    return mod.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+    return mod.createClient(url, anonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
   } catch (e) {
@@ -257,6 +270,39 @@ function isLoggedIn() {
   return t > Date.now();
 }
 
+async function restoreSupabaseSessionUi() {
+  const sb = getSupabaseClient();
+  const gate = document.getElementById('login-gate');
+  if (!sb || !gate) return;
+  const { data, error } = await sb.auth.getSession();
+  if (error || !data.session) return;
+  gate.hidden = true;
+  const em = data.session.user?.email;
+  if (em) localStorage.setItem(LS_PARTNER_EMAIL, em);
+  setPartnerHeaderLabel();
+  localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+}
+
+function goToLegacyStreamDashboard() {
+  go('wealth');
+  if (typeof location !== 'undefined') location.hash = 'legacy-stream';
+  requestAnimationFrame(() => {
+    document.getElementById('legacy-stream')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+function setLoginAuthError(visible, message) {
+  const el = document.getElementById('login-auth-error');
+  if (!el) return;
+  if (visible && message) {
+    el.textContent = message;
+    el.hidden = false;
+  } else {
+    el.textContent = '';
+    el.hidden = true;
+  }
+}
+
 function getPartnerDisplayEmail() {
   return (
     localStorage.getItem(LS_PARTNER_EMAIL) ||
@@ -274,15 +320,40 @@ function initLoginGate() {
   const btn = document.getElementById('login-btn');
   const tsEl = document.getElementById('login-ack-ts');
   if (!gate || !btn) return;
-  if (isLoggedIn()) {
+  const sb = getSupabaseClient();
+  if (!sb && isLoggedIn()) {
     gate.hidden = true;
   }
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
+    setLoginAuthError(false);
     const email = document.getElementById('login-email')?.value.trim() || '';
     const pass = document.getElementById('login-pass')?.value || '';
     const ack = document.getElementById('login-ack-partner')?.checked;
     if (!ack || pass.length < 6 || !email.includes('@')) {
-      showToast('Partner email, 6+ character code, and attestation required');
+      showToast('Partner email, password (6+ characters), and attestation required');
+      return;
+    }
+    const client = getSupabaseClient();
+    if (client) {
+      btn.disabled = true;
+      const { data, error } = await client.auth.signInWithPassword({ email, password: pass });
+      btn.disabled = false;
+      if (error || !data.session) {
+        setLoginAuthError(true, 'Credential Verification Failed.');
+        showToast('Credential Verification Failed.');
+        return;
+      }
+      if (tsEl) {
+        tsEl.textContent = 'Attested (local time): ' + new Date().toLocaleString();
+        tsEl.classList.add('show');
+      }
+      localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+      const em = data.user?.email || email;
+      localStorage.setItem(LS_PARTNER_EMAIL, em);
+      setPartnerHeaderLabel();
+      gate.hidden = true;
+      showToast('Signed in', true);
+      goToLegacyStreamDashboard();
       return;
     }
     if (tsEl) {
@@ -294,6 +365,7 @@ function initLoginGate() {
     setPartnerHeaderLabel();
     gate.hidden = true;
     showToast('Partner session active (24h)', true);
+    goToLegacyStreamDashboard();
   });
 }
 
@@ -1060,8 +1132,9 @@ function exportVaultCsv() {
   showToast('CSV downloaded', true);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   loadPartnerPortalTheme();
+  await restoreSupabaseSessionUi();
   initLoginGate();
   setPartnerHeaderLabel();
   initCapacityReadout();

@@ -1115,6 +1115,22 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
 .login-ack-box input{margin-top:3px;flex-shrink:0;width:18px;height:18px;accent-color:var(--amber)}
 .login-ack-ts{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--amber);margin-top:8px;display:none}
 .login-ack-ts.show{display:block}
+.login-auth-error{
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(255,45,107,0.55);
+  background:rgba(255,45,107,0.12);
+  color:#fecaca;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.78rem;
+  font-weight:600;
+  letter-spacing:0.06em;
+  text-align:center;
+  text-transform:uppercase;
+  box-shadow:0 0 24px rgba(255,45,107,0.15);
+}
+.login-auth-error[hidden]{display:none!important}
 .login-note{font-size:0.72rem;color:var(--text3);margin-top:1.1rem;text-align:center;line-height:1.5;opacity:0.92}
 .scale-track{height:14px;border-radius:999px;background:rgba(8,10,18,0.85);border:1px solid rgba(255,255,255,0.1);overflow:hidden;margin:8px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
 .scale-fill{height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--capacity-green) 85%,#fff),var(--capacity-green),var(--amber),#fbbf24);border-radius:999px;transition:width 0.35s var(--ease-out);box-shadow:0 0 12px color-mix(in srgb,var(--capacity-green) 35%,transparent)}
