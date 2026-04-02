@@ -36,7 +36,9 @@ function getSupabaseConfig() {
   if (
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
-    hostname === 'partner.driftforgesystems.com'
+    hostname === 'partner.driftforgesystems.com' ||
+    hostname === 'driftforgesystems.com' ||
+    hostname === 'www.driftforgesystems.com'
   ) {
     return {
       url: HARDCODED_PARTNER_SUPABASE_URL.replace(/\/$/, ''),
@@ -87,6 +89,8 @@ function getSupabaseClient() {
   return __dfSupabaseCached;
 }
 
+const PARTNER_INTAKES_TABLE = 'partner_intakes';
+
 async function syncIntakeHandoffToSupabase(payload, cfg) {
   const sb = getSupabaseClient();
   if (!sb || !cfg?.intakeTable) return;
@@ -112,7 +116,6 @@ const LS_STRAT = 'pp_vault_strat';
 const LS_MEET = 'pp_vault_meet';
 const LS_FOLLOW = 'pp_vault_follow';
 
-const LS_NAME = 'pp_partner_name';
 const LS_DISPLAY_NAME = 'pp_partner_display_name';
 const LS_PARTNER_EMAIL = 'pp_partner_email';
 const LS_CAP = 'pp_capacity_signal';
@@ -196,6 +199,7 @@ function saveIntakeDraft() {
   try {
     const d = {
       co: document.getElementById('intake-co')?.value ?? '',
+      dealValue: document.getElementById('intake-deal-value')?.value ?? '',
       name: document.getElementById('intake-name')?.value ?? '',
       em: document.getElementById('intake-em')?.value ?? '',
       tierIdx: document.getElementById('intake-tier')?.selectedIndex ?? 0,
@@ -232,6 +236,7 @@ function loadIntakeDraft() {
       if (el && v !== undefined && v !== null) el.value = String(v);
     };
     if (d.co !== undefined) setv('intake-co', d.co);
+    if (d.dealValue !== undefined) setv('intake-deal-value', d.dealValue);
     if (d.name !== undefined) setv('intake-name', d.name);
     if (d.em !== undefined) setv('intake-em', d.em);
     const tier = document.getElementById('intake-tier');
@@ -341,24 +346,13 @@ function setLoginAuthError(visible, message) {
 }
 
 function getPartnerDisplayEmail() {
-  return (
-    localStorage.getItem(LS_PARTNER_EMAIL) ||
-    localStorage.getItem(LS_NAME) ||
-    'Partner'
-  );
+  return localStorage.getItem(LS_PARTNER_EMAIL) || 'Partner';
 }
 
 function getPartnerHeaderText() {
   const display = (localStorage.getItem(LS_DISPLAY_NAME) || '').trim();
   if (display) return display;
   return getPartnerDisplayEmail();
-}
-
-/** Name used on deal memo “Partner:” line — memo name, else header text. */
-function getPartnerMemoName() {
-  const memo = (localStorage.getItem(LS_NAME) || '').trim();
-  if (memo) return memo;
-  return getPartnerHeaderText();
 }
 
 function setPartnerHeaderLabel() {
@@ -424,19 +418,6 @@ function initPartnerAccountMenu() {
             localStorage.removeItem(LS_DISPLAY_NAME);
             setPartnerHeaderLabel();
             showToast('Using account email in header', true);
-          }
-        }
-      } else if (act === 'memo-name') {
-        const cur = (localStorage.getItem(LS_NAME) || '').trim() || getPartnerMemoName();
-        const n = prompt('Name for deal memos (Partner: line):', cur);
-        if (n != null) {
-          const t = n.trim();
-          if (t) {
-            localStorage.setItem(LS_NAME, t);
-            showToast('Memo name saved', true);
-          } else {
-            localStorage.removeItem(LS_NAME);
-            showToast('Memo name cleared', true);
           }
         }
       } else if (act === 'logout') {
@@ -505,7 +486,31 @@ function initLoginGate() {
   });
 }
 
-function submitIntake(ev) {
+function resetIntakeFormAfterSuccess() {
+  const form = document.getElementById('intake-handoff-form');
+  form?.reset();
+  const ackScope = document.getElementById('intake-ack-scope');
+  if (ackScope) ackScope.checked = false;
+  const stampEl = document.getElementById('intake-ack-stamp');
+  if (stampEl) {
+    stampEl.textContent = '';
+    stampEl.classList.remove('show');
+  }
+  document.getElementById('intake-err')?.classList.remove('show');
+  const hi = document.querySelector('input[name=intake-literacy][value=high]');
+  const ia = document.querySelector('input[name=intake-internet][value=always]');
+  if (hi) hi.checked = true;
+  if (ia) ia.checked = true;
+  saveLeakState({});
+  renderLeakFrictionGrid();
+  localStorage.removeItem(LS_INTAKE_DRAFT);
+  updateIntakeStackOtherWrap();
+  updateIntakeFrictionHint();
+  onIntakeVerticalChange();
+  intakeRefreshTapVisuals();
+}
+
+async function submitIntake(ev) {
   if (ev) ev.preventDefault();
   const form = document.getElementById('intake-handoff-form');
   const err = document.getElementById('intake-err');
@@ -531,8 +536,12 @@ function submitIntake(ev) {
   }
   const stackKey = document.getElementById('intake-stack')?.value;
   const vertical = document.getElementById('intake-vertical')?.value;
+  const clientName = document.getElementById('intake-co')?.value.trim() || '';
+  const dealRaw = document.getElementById('intake-deal-value')?.value;
+  const dealValueNum = dealRaw === '' || dealRaw == null ? NaN : Number(dealRaw);
   const payload = {
-    company: document.getElementById('intake-co')?.value.trim(),
+    company: clientName,
+    dealValue: Number.isFinite(dealValueNum) ? dealValueNum : null,
     contact: document.getElementById('intake-name')?.value.trim(),
     email: document.getElementById('intake-em')?.value.trim(),
     tier: document.getElementById('intake-tier')?.value,
@@ -568,6 +577,23 @@ function submitIntake(ev) {
   }
   const rt = readPartnerRuntimeConfig();
   if (rt.enableSupabaseIntake) void syncIntakeHandoffToSupabase(payload, rt);
+
+  const sb = getSupabaseClient();
+  if (sb) {
+    if (!Number.isFinite(dealValueNum)) {
+      alert('Deal value must be a valid number.');
+      return;
+    }
+    const { error } = await sb.from(PARTNER_INTAKES_TABLE).insert([{ client_name: clientName, deal_value: dealValueNum }]);
+    if (error) {
+      alert(error.message || String(error));
+      return;
+    }
+    showToast('Intake submitted successfully.', true);
+    resetIntakeFormAfterSuccess();
+    return;
+  }
+
   showToast('Handoff queued (staging — use Supabase-backed intake for production)', true);
 }
 
@@ -655,7 +681,7 @@ Commercial summary (internal): ${terms}
 
 Attestation: Pricing was not shown to the client prior to this memo route.
 Enterprise MRR threshold: $1,500/mo billed (V11.3 §2–3).
-Partner: ${getPartnerMemoName()}
+Partner: ${getPartnerHeaderText()}
 Prepared: ${new Date().toISOString()}
 
 Signatures: Partner _________________  DRIFTFORGE _________________

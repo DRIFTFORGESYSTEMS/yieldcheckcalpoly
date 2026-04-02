@@ -13,7 +13,10 @@
   --radius-lg:18px; --radius-md:14px; --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{
+  scroll-behavior:smooth;
+  background:var(--bg0);
+}
 body{
   background:var(--bg0);
   color:var(--text);
@@ -436,30 +439,39 @@ button.partner-menu-item--danger:focus-visible{
   .partner-name{font-size:0.58rem}
   .header-capacity-cluster{
     display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-columns:auto minmax(0,1fr);
     align-items:center;
-    gap:8px 10px;
+    column-gap:10px;
+    row-gap:6px;
     padding:8px 10px 8px max(10px, env(safe-area-inset-left));
     min-width:0;
     justify-content:initial;
   }
   .header-capacity-left{
     grid-column:1;
-    gap:4px;
+    display:inline-flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:6px;
     min-width:0;
-    max-width:100%;
-    overflow:hidden;
-    flex-shrink:1;
+    max-width:none;
+    overflow:visible;
+    flex-shrink:0;
     margin-right:0;
-    padding-left:4px;
+    padding-left:6px;
+  }
+  .header-capacity-left .traffic-label--header{flex-shrink:0}
+  .header-capacity-left .traffic-lights{
+    margin-left:0;
+    flex-shrink:0;
   }
   .partner-menu-wrap{
     grid-column:2;
     margin-left:0;
     justify-self:end;
-    max-width:min(200px,48vw);
+    min-width:0;
+    max-width:100%;
   }
-  .header-capacity-left .traffic-lights{margin-left:0}
   .header-capacity-cluster .traffic-dot{
     width:24px;
     height:24px;
@@ -474,7 +486,23 @@ button.partner-menu-item--danger:focus-visible{
   }
   .header-actions-top{align-items:stretch}
   .df-marquee-inner{animation-duration:100s}
-  .section.active{animation-duration:0.22s}
+  .section.active{
+    animation:fadeUpMobile 0.28s var(--ease-out) both;
+  }
+  main{
+    background:var(--bg0);
+    -webkit-transform:translateZ(0);
+    transform:translateZ(0);
+  }
+  .fx-aurora,.fx-aurora::before,.fx-aurora::after{
+    transform:translateZ(0);
+    -webkit-backface-visibility:hidden;
+    backface-visibility:hidden;
+  }
+}
+@keyframes fadeUpMobile{
+  from{opacity:0}
+  to{opacity:1}
 }
 main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 1.35rem 5rem}
 @media(max-width:480px){

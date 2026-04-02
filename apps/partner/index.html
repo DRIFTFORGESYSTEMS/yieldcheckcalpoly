@@ -78,7 +78,6 @@
             </button>
             <div id="partner-menu" class="partner-menu" role="menu" hidden>
               <button type="button" class="partner-menu-item" role="menuitem" data-partner-action="display-name">Change display name</button>
-              <button type="button" class="partner-menu-item" role="menuitem" data-partner-action="memo-name">Change name</button>
               <button type="button" class="partner-menu-item partner-menu-item--danger" role="menuitem" data-partner-action="logout">Log out</button>
             </div>
           </div>
@@ -378,6 +377,7 @@
     </div>
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Prospect company</label><input type="text" id="intake-co" class="form-input" required placeholder="Legal entity name"></div>
+      <div class="form-group"><label class="form-label">Deal value ($)</label><input type="number" id="intake-deal-value" class="form-input" required min="0" step="1" placeholder="Estimated MRR or contract value"></div>
       <div class="form-group"><label class="form-label">Primary contact</label><input type="text" id="intake-name" class="form-input" placeholder="Name + title"></div>
       <div class="form-group"><label class="form-label">Email</label><input type="email" id="intake-em" class="form-input" placeholder="contact@"></div>
       <div class="form-group"><label class="form-label">Target tier (estimate)</label>
