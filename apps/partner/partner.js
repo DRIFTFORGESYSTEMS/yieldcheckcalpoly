@@ -21,10 +21,38 @@ function readPartnerRuntimeConfig() {
 }
 
 /**
- * DigitalOcean App Platform injects `window._env_.SUPABASE_URL` and `window._env_.SUPABASE_ANON_KEY`.
- * Equivalent client init: window.supabase.createClient(window._env_.SUPABASE_URL, window._env_.SUPABASE_ANON_KEY)
+ * Partner portal Supabase — hardwired URL + publishable key for localhost and production host
+ * (bypasses DigitalOcean env until stable). Replace `HARDCODED_PARTNER_SUPABASE_ANON_KEY` with the
+ * full key from Supabase → Project Settings → API if yours is longer than the prefix shown.
+ */
+const HARDCODED_PARTNER_SUPABASE_URL = 'https://mkncjjrtywalnmsypnic.supabase.co';
+const HARDCODED_PARTNER_SUPABASE_ANON_KEY = 'sb_publishable_zp8d';
+
+function getSupabaseConfig() {
+  const hostname =
+    typeof window !== 'undefined' && window.location && window.location.hostname
+      ? window.location.hostname
+      : '';
+  if (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === 'partner.driftforgesystems.com'
+  ) {
+    return {
+      url: HARDCODED_PARTNER_SUPABASE_URL.replace(/\/$/, ''),
+      anonKey: String(HARDCODED_PARTNER_SUPABASE_ANON_KEY).trim()
+    };
+  }
+  return { url: '', anonKey: '' };
+}
+
+/**
+ * Fallback: `window._env_` (DigitalOcean), `data-supabase-*` on body, `__DF_PARTNER_RUNTIME__`.
  */
 function readSupabaseConnection() {
+  const hard = getSupabaseConfig();
+  if (hard.url && hard.anonKey) return hard;
+
   const env =
     typeof window !== 'undefined' && window._env_ && typeof window._env_ === 'object' ? window._env_ : {};
   const cfg = readPartnerRuntimeConfig();
@@ -41,9 +69,11 @@ function createSupabaseBrowserClient() {
   const mod = typeof window !== 'undefined' ? window.supabase : undefined;
   if (!mod || typeof mod.createClient !== 'function') return null;
   try {
-    return mod.createClient(url, anonKey, {
+    const client = mod.createClient(url, anonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
+    console.log('Sovereign Handshake Active');
+    return client;
   } catch (e) {
     console.warn('[DF Partner] Supabase createClient failed', e);
     return null;
@@ -285,7 +315,9 @@ async function restoreSupabaseSessionUi() {
 
 function goToLegacyStreamDashboard() {
   go('wealth');
-  if (typeof location !== 'undefined') location.hash = 'legacy-stream';
+  if (typeof location !== 'undefined') {
+    location.hash = 'legacy-stream';
+  }
   requestAnimationFrame(() => {
     document.getElementById('legacy-stream')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
