@@ -26,7 +26,7 @@ function readPartnerRuntimeConfig() {
  * full key from Supabase → Project Settings → API if yours is longer than the prefix shown.
  */
 const HARDCODED_PARTNER_SUPABASE_URL = 'https://mkncjjrtywalnmsypnic.supabase.co';
-const HARDCODED_PARTNER_SUPABASE_ANON_KEY = 'sb_publishable_zp8d';
+const HARDCODED_PARTNER_SUPABASE_ANON_KEY = 'sb_publishable_zp8dPdWZThrTg_sc0UevxA_06A3n_NV';
 
 function getSupabaseConfig() {
   const hostname =
