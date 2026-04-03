@@ -1277,6 +1277,21 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   box-shadow:0 0 24px rgba(255,45,107,0.15);
 }
 .login-auth-error[hidden]{display:none!important}
+.login-forgot-wrap{display:flex;justify-content:flex-end;margin-top:8px;margin-bottom:2px}
+.login-forgot-btn{
+  background:none;
+  border:none;
+  color:var(--amber);
+  font-size:0.78rem;
+  font-weight:600;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  padding:4px 0;
+  font-family:inherit;
+}
+.login-forgot-btn:hover{color:#fcd34d}
+.login-forgot-btn:focus-visible{outline:2px solid rgba(245,158,11,0.6);outline-offset:3px;border-radius:4px}
 .login-note{font-size:0.72rem;color:var(--text3);margin-top:1.1rem;text-align:center;line-height:1.5;opacity:0.92}
 .scale-track{height:14px;border-radius:999px;background:rgba(8,10,18,0.85);border:1px solid rgba(255,255,255,0.1);overflow:hidden;margin:8px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
 .scale-fill{height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--capacity-green) 85%,#fff),var(--capacity-green),var(--amber),#fbbf24);border-radius:999px;transition:width 0.35s var(--ease-out);box-shadow:0 0 12px color-mix(in srgb,var(--capacity-green) 35%,transparent)}

@@ -404,6 +404,33 @@ function openPartnerMenu() {
   if (trigger) trigger.setAttribute('aria-expanded', 'true');
 }
 
+function getPartnerPasswordResetRedirectUrl() {
+  if (typeof window === 'undefined' || !window.location) return undefined;
+  const { origin, pathname } = window.location;
+  const path = pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
+  return `${origin}${path || '/'}`;
+}
+
+async function sendPartnerPasswordReset(emailRaw) {
+  const email = (emailRaw || '').trim();
+  if (!email.includes('@')) {
+    showToast('Enter a valid email address');
+    return;
+  }
+  const sb = getSupabaseClient();
+  if (!sb) {
+    showToast('Password reset is unavailable (sign-in service not configured)', false);
+    return;
+  }
+  const redirectTo = getPartnerPasswordResetRedirectUrl();
+  const { error } = await sb.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+  if (error) {
+    showToast(error.message || 'Password reset request failed', false);
+    return;
+  }
+  showToast('Check your email for a password reset link', true);
+}
+
 async function partnerLogout() {
   closePartnerMenu();
   const sb = getSupabaseClient();
@@ -450,6 +477,10 @@ function initPartnerAccountMenu() {
             showToast('Using account email in header', true);
           }
         }
+      } else if (act === 'forgot-password') {
+        const def = getPartnerDisplayEmail();
+        const raw = prompt('Send password reset link to:', def && def.includes('@') ? def : '');
+        if (raw != null) void sendPartnerPasswordReset(raw);
       } else if (act === 'logout') {
         void partnerLogout();
       }
@@ -471,6 +502,18 @@ function initLoginGate() {
   if (!sb && isLoggedIn()) {
     gate.hidden = true;
   }
+  document.getElementById('login-forgot-password')?.addEventListener('click', () => {
+    let email = document.getElementById('login-email')?.value.trim() || '';
+    if (!email.includes('@')) {
+      email = (getPartnerDisplayEmail() || '').trim();
+    }
+    if (!email.includes('@')) {
+      showToast('Enter your partner email above, then tap Forgot password again', false);
+      document.getElementById('login-email')?.focus();
+      return;
+    }
+    void sendPartnerPasswordReset(email);
+  });
   btn.addEventListener('click', async () => {
     setLoginAuthError(false);
     const email = document.getElementById('login-email')?.value.trim() || '';
