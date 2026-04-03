@@ -105,6 +105,296 @@ const PARTNER_INTAKES_TABLE = 'partner_intakes';
 
 let __dfPasswordRecoveryActive = false;
 
+/** Published list tiers: net billed MRR + setup fee per entity. */
+const ECON_TIERS = [
+  { key: 'starter', price: 197, setup: 250, label: 'Starter' },
+  { key: 'growth', price: 397, setup: 500, label: 'Growth' },
+  { key: 'scale', price: 697, setup: 1000, label: 'Scale' },
+  { key: 'commercial', price: 997, setup: 1500, label: 'Commercial' }
+];
+
+const LS_ECONOMICS_CALC_PREFIX = 'pp_economics_calc_v1_';
+const LS_ECONOMICS_DEMO_CLEARED = 'pp_economics_demo_cleared_v1';
+const LS_CLIENT_BOOK_PREFIX = 'pp_client_book_v2_';
+
+let __dfActiveEconomicsProfile = 'highprofile';
+/** Show "(demo)" on economics figures until the partner edits the Wealth calculator. */
+let __dfEconomicsDemoSuffix = true;
+
+/**
+ * Supabase: set `partner_profile` on the user to `highprofile` or `standard` (Auth → Users → User Metadata, or via API).
+ * All economics demos (home, calculator, support client book) follow the active profile.
+ */
+const ECONOMICS_PRESETS = {
+  highprofile: {
+    founding: true,
+    counts: { starter: 0, growth: 3, scale: 5, commercial: 2 },
+    hpClients: [
+      { name: 'Summit Industrial', spend: 2400 },
+      { name: 'Harbor Property Group', spend: 1750 }
+    ],
+    home: {
+      scaleMrr: '$697',
+      scaleSetup: '$1,000',
+      scaleShare: '$139.40',
+      scaleMeta: '@ 20% founding',
+      entExampleLabel: 'Founding math example',
+      entBilled: '$1,800',
+      entShare: '$465',
+      entBreakdown: '($360 + $105 over-threshold)',
+      scaleClients: 12
+    }
+  },
+  standard: {
+    founding: false,
+    counts: { starter: 1, growth: 2, scale: 3, commercial: 1 },
+    hpClients: [{ name: 'Metro Services LLC', spend: 1650 }],
+    home: {
+      scaleMrr: '$697',
+      scaleSetup: '$1,000',
+      scaleShare: '$125.46',
+      scaleMeta: '@ 18% standard (Franchise phase)',
+      entExampleLabel: 'Standard math example',
+      entBilled: '$1,800',
+      entShare: '$375',
+      entBreakdown: '($270 + $105 over-threshold)',
+      scaleClients: 9
+    }
+  }
+};
+
+function normalizeEconomicsProfile(v) {
+  const s = String(v || '').toLowerCase().trim();
+  if (s === 'standard') return 'standard';
+  return 'highprofile';
+}
+
+function getPartnerEconomicsProfileFromUser(user) {
+  if (!user || typeof user !== 'object') return 'highprofile';
+  const meta = user.user_metadata || {};
+  const raw = user.raw_user_meta_data || {};
+  const app = user.app_metadata || {};
+  const v =
+    meta.partner_profile ??
+    meta.partnerProfile ??
+    raw.partner_profile ??
+    app.partner_profile ??
+    app.partnerProfile;
+  return normalizeEconomicsProfile(v);
+}
+
+function economicsDemoCleared() {
+  try {
+    return localStorage.getItem(LS_ECONOMICS_DEMO_CLEARED) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function clearEconomicsDemoFlag() {
+  try {
+    localStorage.setItem(LS_ECONOMICS_DEMO_CLEARED, '1');
+  } catch (_) {}
+  __dfEconomicsDemoSuffix = false;
+}
+
+function fmtEconomicsMoney(amount, withDemo) {
+  const n = Number(amount) || 0;
+  const s =
+    '$' +
+    n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const demo = withDemo && __dfEconomicsDemoSuffix && !economicsDemoCleared();
+  return demo ? s + ' (demo)' : s;
+}
+
+function getEconomicsCalcStorageKey() {
+  return LS_ECONOMICS_CALC_PREFIX + __dfActiveEconomicsProfile;
+}
+
+function getClientBookStorageKey() {
+  return LS_CLIENT_BOOK_PREFIX + __dfActiveEconomicsProfile;
+}
+
+function loadEconomicsCalcState() {
+  try {
+    const raw = localStorage.getItem(getEconomicsCalcStorageKey());
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  return null;
+}
+
+function saveEconomicsCalcState(state) {
+  try {
+    localStorage.setItem(getEconomicsCalcStorageKey(), JSON.stringify(state));
+  } catch (_) {}
+}
+
+function readHpRowsFromDom() {
+  const wrap = document.getElementById('calc-hp-rows');
+  if (!wrap) return [];
+  const rows = wrap.querySelectorAll('.calc-hp-client-row');
+  const out = [];
+  rows.forEach((row) => {
+    const name = row.querySelector('.calc-hp-name')?.value ?? '';
+    const spend = row.querySelector('.calc-hp-spend')?.value ?? '';
+    out.push({ name: String(name).trim(), spend: String(spend).trim() });
+  });
+  return out;
+}
+
+function renderHpInputRows(clients) {
+  const wrap = document.getElementById('calc-hp-rows');
+  if (!wrap) return;
+  const list = clients && clients.length ? clients : [{ name: '', spend: '' }];
+  wrap.textContent = '';
+  list.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'calc-hp-client-row';
+    row.dataset.hpIndex = String(i);
+    row.innerHTML = `
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Client name</label>
+        <input type="text" class="form-input calc-hp-name economics-calc-input" placeholder="e.g. Acme Corp" autocomplete="off">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Net billed ($/mo)</label>
+        <input type="number" class="form-input calc-hp-spend economics-calc-input" min="0" step="1" placeholder="0">
+      </div>
+      <button type="button" class="calc-hp-remove" data-hp-remove="${i}">Remove</button>`;
+    row.querySelector('.calc-hp-name').value = c.name || '';
+    const sp = row.querySelector('.calc-hp-spend');
+    sp.value = c.spend === '' || c.spend == null ? '' : String(c.spend);
+    const rm = row.querySelector('.calc-hp-remove');
+    if (list.length <= 1) rm.hidden = true;
+    wrap.appendChild(row);
+  });
+}
+
+function persistEconomicsCalcFromDom() {
+  const founding = document.getElementById('calc-founding')?.value === 'founding';
+  const counts = {};
+  ECON_TIERS.forEach((t) => {
+    const el = document.getElementById('calc-count-' + t.key);
+    counts[t.key] = Math.max(0, parseInt(el?.value, 10) || 0);
+  });
+  saveEconomicsCalcState({ founding, counts, hpClients: readHpRowsFromDom() });
+}
+
+function applyHomeEconomicsDisplay() {
+  const preset = ECONOMICS_PRESETS[__dfActiveEconomicsProfile] || ECONOMICS_PRESETS.highprofile;
+  const h = preset.home;
+  const demo = __dfEconomicsDemoSuffix && !economicsDemoCleared();
+  const setTxt = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = v;
+  };
+  setTxt('home-scale-mrr', h.scaleMrr);
+  setTxt('home-scale-setup', h.scaleSetup);
+  setTxt('home-scale-share', h.scaleShare + (demo ? ' (demo)' : ''));
+  setTxt('home-scale-meta', h.scaleMeta);
+  setTxt('home-ent-example-label', h.entExampleLabel);
+  setTxt('home-ent-example-billed', h.entBilled);
+  setTxt('home-ent-example-share', h.entShare + (demo ? ' (demo)' : ''));
+  setTxt('home-ent-breakdown', h.entBreakdown);
+  const sc = document.getElementById('scale-clients');
+  if (sc && sc.dataset.econProfile !== __dfActiveEconomicsProfile) {
+    sc.value = String(h.scaleClients);
+    sc.dataset.econProfile = __dfActiveEconomicsProfile;
+    runScaleTracker();
+  }
+}
+
+function applyEconomicsPresetToCalculator(profile, preferSaved) {
+  __dfActiveEconomicsProfile = normalizeEconomicsProfile(profile);
+  const lbl = document.getElementById('economics-profile-label');
+  if (lbl) lbl.textContent = __dfActiveEconomicsProfile;
+
+  const preset = ECONOMICS_PRESETS[__dfActiveEconomicsProfile] || ECONOMICS_PRESETS.highprofile;
+  const saved = preferSaved ? loadEconomicsCalcState() : null;
+  const data =
+    saved && saved.counts && typeof saved.counts === 'object'
+      ? {
+          founding:
+            typeof saved.founding === 'boolean' ? saved.founding : preset.founding,
+          counts: { ...preset.counts, ...saved.counts },
+          hpClients:
+            Array.isArray(saved.hpClients) && saved.hpClients.length
+              ? saved.hpClients.map((c) => ({ name: c.name || '', spend: c.spend != null ? String(c.spend) : '' }))
+              : preset.hpClients.map((c) => ({ ...c }))
+        }
+      : {
+          founding: preset.founding,
+          counts: { ...preset.counts },
+          hpClients: preset.hpClients.map((c) => ({ ...c }))
+        };
+
+  const fd = document.getElementById('calc-founding');
+  if (fd) fd.value = data.founding ? 'founding' : 'standard';
+
+  ECON_TIERS.forEach((t) => {
+    const el = document.getElementById('calc-count-' + t.key);
+    if (el) el.value = String(data.counts[t.key] ?? 0);
+  });
+
+  renderHpInputRows(data.hpClients);
+  applyHomeEconomicsDisplay();
+  runCalc();
+}
+
+async function syncPartnerEconomicsFromSession(session) {
+  const user = session?.user ?? null;
+  const p = getPartnerEconomicsProfileFromUser(user);
+  const prev = __dfActiveEconomicsProfile;
+  __dfActiveEconomicsProfile = p;
+  const hpWrap = document.getElementById('calc-hp-rows');
+  const needFullApply = prev !== p || !hpWrap || hpWrap.children.length === 0;
+  if (needFullApply) {
+    applyEconomicsPresetToCalculator(p, true);
+  } else {
+    const lbl = document.getElementById('economics-profile-label');
+    if (lbl) lbl.textContent = p;
+    applyHomeEconomicsDisplay();
+    runCalc();
+  }
+  renderClientBook();
+}
+
+function onEconomicsCalculatorChange(e) {
+  if (!e.target.closest('#economics-calculator-card')) return;
+  clearEconomicsDemoFlag();
+  persistEconomicsCalcFromDom();
+  runCalc();
+  applyHomeEconomicsDisplay();
+}
+
+function initEconomicsCalculatorUi() {
+  const sec = document.getElementById('sec-wealth');
+  sec?.addEventListener('input', onEconomicsCalculatorChange);
+  sec?.addEventListener('change', onEconomicsCalculatorChange);
+  document.getElementById('calc-hp-add')?.addEventListener('click', () => {
+    clearEconomicsDemoFlag();
+    const cur = readHpRowsFromDom();
+    cur.push({ name: '', spend: '' });
+    renderHpInputRows(cur);
+    persistEconomicsCalcFromDom();
+    runCalc();
+    applyHomeEconomicsDisplay();
+  });
+  document.getElementById('calc-hp-rows')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-hp-remove]');
+    if (!btn) return;
+    clearEconomicsDemoFlag();
+    const idx = parseInt(btn.dataset.hpRemove, 10);
+    const cur = readHpRowsFromDom();
+    if (cur.length <= 1) return;
+    cur.splice(idx, 1);
+    renderHpInputRows(cur);
+    persistEconomicsCalcFromDom();
+    runCalc();
+    applyHomeEconomicsDisplay();
+  });
+}
+
 /**
  * partner_intakes RLS is scoped to role `authenticated`; inserts must use a user JWT.
  */
@@ -154,7 +444,6 @@ const LS_CAP = 'pp_capacity_signal';
 const LS_LOGIN_UNTIL = 'pp_login_until';
 const LS_LEDGER = 'pp_ledger_v1';
 const LS_BRIEF = 'pp_logic_briefs';
-const LS_CLIENT_BOOK = 'pp_client_book_mock';
 const LS_LEAK_FRICTION = 'pp_leak_friction_v1';
 const LS_INTAKE_DRAFT = 'pp_intake_draft_v4';
 const INTAKE_CB_IDS = ['agreement-checkbox'];
@@ -453,10 +742,11 @@ function hidePasswordRecoveryUi() {
 function initPasswordRecoveryAuthListener() {
   const sb = getSupabaseClient();
   if (!sb || typeof sb.auth.onAuthStateChange !== 'function') return;
-  sb.auth.onAuthStateChange((event) => {
+  sb.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') {
       showPasswordRecoveryUi();
     }
+    void syncPartnerEconomicsFromSession(session);
   });
 }
 
@@ -1138,6 +1428,9 @@ function go(sec) {
     runRetirement();
     runLegacy();
   }
+  if (sec === 'home') {
+    applyHomeEconomicsDisplay();
+  }
   if (sec === 'support') renderClientBook();
 }
 
@@ -1166,7 +1459,48 @@ function _escHtml(s) {
   return d.innerHTML;
 }
 
-function defaultClientBookRows() {
+function defaultClientBookRows(profile) {
+  const p = normalizeEconomicsProfile(profile);
+  if (p === 'standard') {
+    return [
+      {
+        name: 'Northwind HVAC (std)',
+        tier: 'Scale',
+        plan: 'Monthly + setup',
+        clientMrr: '$697',
+        setup: '$1,000',
+        share: '$125.46',
+        goLive: '2026-01-14'
+      },
+      {
+        name: 'Lakeside Plumbing (std)',
+        tier: 'Scale',
+        plan: 'Monthly + setup',
+        clientMrr: '$697',
+        setup: '$1,000',
+        share: '$125.46',
+        goLive: '2026-02-03'
+      },
+      {
+        name: 'Pioneer Roofing',
+        tier: 'Growth',
+        plan: 'Monthly',
+        clientMrr: '$397',
+        setup: '$500',
+        share: '$71.46',
+        goLive: '2026-02-20'
+      },
+      {
+        name: 'Capital Fleet (memo)',
+        tier: 'Commercial',
+        plan: 'Monthly + memo path',
+        clientMrr: '$997',
+        setup: '$1,500',
+        share: '$179.46',
+        goLive: '2026-03-01'
+      }
+    ];
+  }
   return [
     { name: 'Acme HVAC', tier: 'Scale', plan: 'Monthly + setup', clientMrr: '$697', setup: '$1,000', share: '$139.40', goLive: '2026-01-14' },
     { name: 'Harbor Plumbing', tier: 'Scale', plan: 'Monthly + setup', clientMrr: '$697', setup: '$1,000', share: '$139.40', goLive: '2026-02-03' },
@@ -1176,12 +1510,15 @@ function defaultClientBookRows() {
 }
 
 function loadClientBook() {
+  const key = getClientBookStorageKey();
   try {
-    const raw = localStorage.getItem(LS_CLIENT_BOOK);
+    const raw = localStorage.getItem(key);
     if (raw) return JSON.parse(raw);
   } catch (_) {}
-  const d = defaultClientBookRows();
-  localStorage.setItem(LS_CLIENT_BOOK, JSON.stringify(d));
+  const d = defaultClientBookRows(__dfActiveEconomicsProfile);
+  try {
+    localStorage.setItem(key, JSON.stringify(d));
+  } catch (_) {}
   return d;
 }
 
@@ -1212,7 +1549,7 @@ function renderClientBook() {
 }
 
 function supportResetClientBook() {
-  localStorage.removeItem(LS_CLIENT_BOOK);
+  localStorage.removeItem(getClientBookStorageKey());
   renderClientBook();
   showToast('Demo client list reset', true);
 }
@@ -1240,179 +1577,149 @@ function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
   return { mrr, setup, setupPct, mrrPct: founding ? 0.20 : mrrStd };
 }
 
-/** Partner MRR share on combined high-profile net billed MRR: base rate on first $1,500/mo + 35% on the remainder (founding 20% base; standard uses phase MRR %). */
-function highProfileCombinedMrrShare(combinedBilled, activeCount, founding) {
-  const billed = Math.max(0, Number(combinedBilled) || 0);
+/** Per high-profile client: base-rate slice on MRR ≤ $1,500/mo + 35% on MRR above (V11.3). */
+function highProfileClientSplits(spend, phaseN, founding) {
+  const s = Math.max(0, Number(spend) || 0);
   const ENT_MRR = 1500;
-  const { mrrStd } = phaseRates(activeCount);
+  const { mrrStd } = phaseRates(phaseN);
   const baseRate = founding ? 0.20 : mrrStd;
-  const below = Math.min(billed, ENT_MRR);
-  const above = Math.max(0, billed - ENT_MRR);
-  return below * baseRate + above * 0.35;
+  const below = Math.min(s, ENT_MRR);
+  const above = Math.max(0, s - ENT_MRR);
+  const baseSlice = below * baseRate;
+  const overageSlice = above * 0.35;
+  return { baseSlice, overageSlice, total: baseSlice + overageSlice, spend: s };
 }
 
 function runCalc() {
-  const founding = document.getElementById('calc-founding').value === 'founding';
-  const phaseN = Math.max(1, parseInt(document.getElementById('calc-phase-entities').value, 10) || 1);
-  const listN = Math.max(0, parseInt(document.getElementById('calc-list-spread-entities')?.value, 10) || 0);
-  const hpCount = Math.max(0, parseInt(document.getElementById('calc-hp-entities')?.value, 10) || 0);
-  const tierSel = document.getElementById('calc-tier');
-  const [cp, su] = tierSel.value.split('|').map(Number);
-  const hpcEl = document.getElementById('calc-hpc-billed');
-  const hpcRaw = (hpcEl && hpcEl.value.trim()) || '';
-  const combinedSpend = hpcRaw === '' ? 0 : Math.max(0, parseFloat(hpcRaw) || 0);
+  const founding = document.getElementById('calc-founding')?.value === 'founding';
+  const dm = __dfEconomicsDemoSuffix && !economicsDemoCleared();
+  const counts = {};
+  let listEntities = 0;
+  ECON_TIERS.forEach((t) => {
+    const n = Math.max(0, parseInt(document.getElementById('calc-count-' + t.key)?.value, 10) || 0);
+    counts[t.key] = n;
+    listEntities += n;
+  });
+
+  const hpRows = readHpRowsFromDom();
+  const hpWithSpend = hpRows.filter((r) => {
+    const sp = parseFloat(String(r.spend).replace(/,/g, ''));
+    return !Number.isNaN(sp) && sp > 0;
+  });
+  const phaseN = Math.max(1, listEntities + hpWithSpend.length);
 
   const phaseName = phaseN <= 5 ? 'Provisional (1–5)' : phaseN <= 15 ? 'Franchise (6–15)' : 'Elite (16+)';
-  const perStdEntity = mrrSharePerClient(cp, su, phaseN, founding);
-  const netStd = listN * cp;
-  const shareStd = listN * perStdEntity.mrr;
-  const shareHpc = highProfileCombinedMrrShare(combinedSpend, phaseN, founding);
+  const { setupPct } = phaseRates(phaseN);
 
-  const tierOpt = tierSel.options[tierSel.selectedIndex];
-  const tierRaw = (tierOpt && tierOpt.textContent) || 'List tier';
-  const tierShort = tierRaw.split('—')[0].trim();
-  const strategyStd = 'List spread — ' + tierShort;
+  const tierShares = {};
+  let standardNetBilled = 0;
+  let standardShareTotal = 0;
+  ECON_TIERS.forEach((t) => {
+    const c = counts[t.key] || 0;
+    if (!c) {
+      tierShares[t.key] = 0;
+      return;
+    }
+    standardNetBilled += c * t.price;
+    const per = mrrSharePerClient(t.price, t.setup, phaseN, founding);
+    const line = c * per.mrr;
+    tierShares[t.key] = line;
+    standardShareTotal += line;
+  });
+
+  const hpDetails = [];
+  let hpBaseSum = 0;
+  let hpOverSum = 0;
+  let hpNetBilled = 0;
+  hpRows.forEach((r) => {
+    const sp = Math.max(0, parseFloat(String(r.spend).replace(/,/g, '')) || 0);
+    const nm = (r.name || '').trim();
+    if (sp <= 0 && !nm) return;
+    const name = nm || 'Client';
+    const splits = highProfileClientSplits(sp, phaseN, founding);
+    hpNetBilled += sp;
+    hpBaseSum += splits.baseSlice;
+    hpOverSum += splits.overageSlice;
+    hpDetails.push({ name, ...splits });
+  });
+
+  const hpShareTotal = hpBaseSum + hpOverSum;
   const esc = _escHtml;
 
-  let logicStd;
-  if (founding) {
-    logicStd =
-      '20% × $' +
-      cp +
-      '/mo × ' +
-      listN +
-      ' list-tier entit' +
-      (listN === 1 ? 'y' : 'ies') +
-      ' (founding; net billed below Enterprise threshold per entity).';
-  } else {
-    logicStd =
-      (perStdEntity.mrrPct * 100).toFixed(0) +
-      '% × $' +
-      cp +
-      '/mo × ' +
-      listN +
-      ' entities (standard tier MRR on net billed; phase from book size).';
+  const resultsEl = document.getElementById('calc-results');
+  if (resultsEl) {
+    resultsEl.innerHTML =
+      `<strong>Book phase:</strong> ${phaseName} · <strong>${phaseN}</strong> billing entities (list tiers + high-profile rows with MRR)<br>` +
+      `<strong>Setup % (phase):</strong> ${(setupPct * 100).toFixed(0)}% on qualifying setup (after 31-day hold)<br><br>` +
+      `<strong>Standard profile</strong> — <strong>${fmtEconomicsMoney(standardNetBilled, dm)}</strong> net billed / mo → your share <strong>${fmtEconomicsMoney(standardShareTotal, dm)}</strong> / mo<br>` +
+      `<strong>High profile</strong> — <strong>${fmtEconomicsMoney(hpNetBilled, dm)}</strong> net billed / mo → your share <strong>${fmtEconomicsMoney(hpShareTotal, dm)}</strong> / mo ` +
+      `(base slice <strong>${fmtEconomicsMoney(hpBaseSum, dm)}</strong> + 35% overage <strong>${fmtEconomicsMoney(hpOverSum, dm)}</strong>)`;
   }
 
-  const aboveFloor = Math.max(0, combinedSpend - 1500);
-  const basePctLabel = founding ? '20%' : (perStdEntity.mrrPct * 100).toFixed(0) + '%';
-  let logicHpc;
-  if (combinedSpend <= 0) {
-    logicHpc = 'Enter combined high-profile net billed MRR — share uses base rate on the first $1,500/mo + 35% on any excess (memo path).';
-  } else if (combinedSpend <= 1500) {
-    logicHpc =
-      basePctLabel +
-      ' of $' +
-      combinedSpend.toLocaleString() +
-      '/mo combined net billed — no MRR Enhancement slice on MRR until combined billed exceeds $1,500/mo.';
-  } else {
-    logicHpc =
-      basePctLabel +
-      ' on first $1,500/mo + 35% on $' +
-      aboveFloor.toLocaleString() +
-      '/mo above the floor — $' +
-      combinedSpend.toLocaleString() +
-      '/mo combined across ' +
-      hpCount +
-      ' high-profile entit' +
-      (hpCount === 1 ? 'y' : 'ies') +
-      ' (memo-qualified).';
+  const statsEl = document.getElementById('calc-stats');
+  if (statsEl) {
+    statsEl.innerHTML =
+      `<div class="economics-stat-section"><div class="economics-stat-h">Standard tiers · your MRR share / mo</div><div class="stats-grid">` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(tierShares.growth, dm)}</div><div class="stat-lbl">Growth</div></div>` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(tierShares.scale, dm)}</div><div class="stat-lbl">Scale</div></div>` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(tierShares.commercial, dm)}</div><div class="stat-lbl">Commercial</div></div>` +
+      `</div></div>` +
+      `<div class="economics-stat-section"><div class="economics-stat-h">Standard profile totals</div><div class="stats-grid">` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(standardNetBilled, dm)}</div><div class="stat-lbl">Net billed / mo</div></div>` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(standardShareTotal, dm)}</div><div class="stat-lbl">Your share / mo</div></div>` +
+      `</div></div>` +
+      `<div class="economics-stat-section"><div class="economics-stat-h">High profile totals</div><div class="stats-grid">` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(hpBaseSum, dm)}</div><div class="stat-lbl">Base slice / mo</div></div>` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(hpOverSum, dm)}</div><div class="stat-lbl">35% overage / mo</div></div>` +
+      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(hpShareTotal, dm)}</div><div class="stat-lbl">HP share / mo</div></div>` +
+      `</div></div>`;
   }
 
-  document.getElementById('calc-results').innerHTML =
-    `<strong>Focus: net billed MRR per billing entity</strong> — phase (Provisional / Franchise / Elite) comes from <strong>total entities on your book</strong>, not from the comparison rows below.<br><br>` +
-    `<strong>Book phase:</strong> ${phaseName} · <strong>${phaseN}</strong> billing entities on file<br>` +
-    `<strong>Setup % (phase):</strong> ${(perStdEntity.setupPct * 100).toFixed(0)}% on qualifying setup (after 31-day hold)<br>` +
-    `<strong>Enterprise MRR Enhancement:</strong> On combined memo-qualified high-profile MRR, partner share is <strong>${founding ? '20%' : 'phase base %'}</strong> on billed MRR <strong>up to $1,500/mo</strong> plus <strong>35%</strong> on MRR <strong>above $1,500/mo</strong> (V11.3 / Bible).<br><br>` +
-    `<strong>List-tier spread:</strong> ${listN} entit${listN === 1 ? 'y' : 'ies'} × $${cp}/mo = <strong>$${netStd.toLocaleString()}/mo</strong> net billed → ~<strong>$${shareStd.toFixed(2)}/mo</strong> your MRR share.<br>` +
-    `<strong>High-profile (combined):</strong> <strong>$${combinedSpend.toLocaleString()}/mo</strong> combined net billed${hpCount ? ` · ${hpCount} entit${hpCount === 1 ? 'y' : 'ies'}` : ''} → ~<strong>$${shareHpc.toFixed(2)}/mo</strong> your MRR share (<strong>High-profile share / mo</strong> in the snapshot).`;
-
-  document.getElementById('calc-stats').innerHTML =
-    `<div class="stat-box"><div class="stat-val">${phaseN}</div><div class="stat-lbl">Phase · book entities</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${netStd.toLocaleString()}</div><div class="stat-lbl">List spread net billed / mo</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${shareStd.toFixed(2)}</div><div class="stat-lbl">List spread share / mo</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${shareHpc.toFixed(2)}</div><div class="stat-lbl">High-profile share / mo</div></div>`;
-
-  const hpcBody = document.getElementById('hpc-compare-body');
-  if (hpcBody) {
-    hpcBody.innerHTML =
-      '<tr>' +
-      '<td data-label="Strategy">' +
-      esc(strategyStd) +
-      '</td>' +
-      '<td data-label="Billing entities">' +
-      listN +
-      '</td>' +
-      '<td data-label="Net billed (client MRR)">$' +
-      netStd.toLocaleString() +
-      '/mo</td>' +
-      '<td data-label="Est. your MRR share"><strong>$' +
-      shareStd.toFixed(2) +
-      '/mo</strong></td>' +
-      '<td data-label="Logic (summary)">' +
-      esc(logicStd) +
-      '</td></tr>' +
-      '<tr class="row-hpc">' +
-      '<td data-label="Strategy">' +
-      esc('Enterprise high-profile (combined memo path)') +
-      '</td>' +
-      '<td data-label="Billing entities">' +
-      hpCount +
-      '</td>' +
-      '<td data-label="Net billed (client MRR)">$' +
-      combinedSpend.toLocaleString() +
-      '/mo</td>' +
-      '<td data-label="Est. your MRR share"><strong>$' +
-      shareHpc.toFixed(2) +
-      '/mo</strong></td>' +
-      '<td data-label="Logic (summary)">' +
-      esc(logicHpc) +
-      '</td></tr>';
+  const cardsEl = document.getElementById('calc-hp-detail-cards');
+  if (cardsEl) {
+    if (!hpDetails.length) {
+      cardsEl.innerHTML =
+        '<p style="color:var(--text3);font-size:0.85rem">Add high-profile clients above with net billed MRR to see per-client base and overage.</p>';
+    } else {
+      cardsEl.innerHTML = hpDetails
+        .map(
+          (d) =>
+            `<div class="calc-hp-detail-card"><h4>${esc(d.name)} · ${fmtEconomicsMoney(d.spend, dm)} billed</h4>` +
+            `<div class="hp-split-row">` +
+            `<div class="hp-mini-stat"><div class="hp-mini-lbl">Base slice (≤$1.5k)</div><div class="hp-mini-val">${fmtEconomicsMoney(d.baseSlice, dm)}</div></div>` +
+            `<div class="hp-mini-stat hp-mini-stat--overage"><div class="hp-mini-lbl">35% overage</div><div class="hp-mini-val">${fmtEconomicsMoney(d.overageSlice, dm)}</div></div>` +
+            `</div><div class="hp-line-total">Line total: <strong>${fmtEconomicsMoney(d.total, dm)}</strong> your MRR share / mo</div></div>`
+        )
+        .join('');
+    }
   }
 
   const deltaEl = document.getElementById('hpc-delta-line');
   if (deltaEl) {
-    const delta = shareHpc - shareStd;
+    const delta = hpShareTotal - standardShareTotal;
     if (delta > 0.005) {
-      deltaEl.textContent =
-        'Delta: the combined high-profile memo path yields about $' +
-        delta.toFixed(2) +
-        '/mo more estimated MRR share than this list-tier spread ($' +
-        shareHpc.toFixed(2) +
-        ' vs $' +
-        shareStd.toFixed(2) +
-        ').';
+      deltaEl.textContent = `Delta: high profile totals ${fmtEconomicsMoney(delta, dm)} / mo more estimated share than standard list tiers (${fmtEconomicsMoney(hpShareTotal, dm)} vs ${fmtEconomicsMoney(standardShareTotal, dm)}).`;
     } else if (delta < -0.005) {
-      deltaEl.textContent =
-        'Delta: the list-tier spread yields about $' +
-        Math.abs(delta).toFixed(2) +
-        '/mo more estimated share than the combined high-profile path — adjust net billed MRR or entity counts to match your pipeline.';
+      deltaEl.textContent = `Delta: standard profile ${fmtEconomicsMoney(Math.abs(delta), dm)} / mo more than high profile on these inputs.`;
     } else {
-      deltaEl.textContent = 'Roughly the same estimated MRR share on these inputs — change combined high-profile MRR or list-tier entity count to see separation.';
+      deltaEl.textContent = 'Standard and high-profile totals are roughly equal on these inputs — adjust counts or MRR to see separation.';
     }
   }
 
-  const yNet = netStd * 12;
-  const yShareStd = shareStd * 12;
-  const yShareHpc = shareHpc * 12;
-  const yDelta = yShareHpc - yShareStd;
+  const yStdNet = standardNetBilled * 12;
+  const yStdShare = standardShareTotal * 12;
+  const yHpBase = hpBaseSum * 12;
+  const yHpOver = hpOverSum * 12;
+  const yHpShare = hpShareTotal * 12;
   const ySnap = document.getElementById('yearly-snapshot');
   if (ySnap) {
     ySnap.innerHTML =
-      '<div class="yearly-snapshot-item"><div class="ys-lbl">List spread · client net billed / yr</div><div class="ys-val">$' +
-      Math.round(yNet).toLocaleString() +
-      '</div></div>' +
-      '<div class="yearly-snapshot-item"><div class="ys-lbl">List spread · your MRR share / yr</div><div class="ys-val">$' +
-      Math.round(yShareStd).toLocaleString() +
-      '</div></div>' +
-      '<div class="yearly-snapshot-item"><div class="ys-lbl">High-profile · your MRR share / yr</div><div class="ys-val">$' +
-      Math.round(yShareHpc).toLocaleString() +
-      '</div></div>' +
-      '<div class="yearly-snapshot-item"><div class="ys-lbl">Share delta (high-profile − std) / yr</div><div class="ys-val">' +
-      (yDelta >= 0 ? '+' : '') +
-      '$' +
-      Math.round(yDelta).toLocaleString() +
-      '</div></div>';
+      `<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · net billed / yr</div><div class="ys-val">${fmtEconomicsMoney(yStdNet, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · your share / yr</div><div class="ys-val">${fmtEconomicsMoney(yStdShare, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item"><div class="ys-lbl">HP · base slice / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpBase, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item"><div class="ys-lbl">HP · 35% overage / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpOver, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item"><div class="ys-lbl">HP · total share / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpShare, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item"><div class="ys-lbl">Delta (HP − std) / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpShare - yStdShare, dm)}</div></div>`;
   }
 }
 
@@ -1428,15 +1735,11 @@ function unlockDemo() {
   showToast('DEMO unlocked on this device', true);
 }
 function maskTierSelects() {
-  document.querySelectorAll('#calc-tier option').forEach(o => {
-    if (!o.dataset.full) o.dataset.full = o.textContent;
-    o.textContent = o.dataset.full;
-  });
+  /* Tier-based calculator no longer uses #calc-tier; pricing table is static HTML. */
 }
 
 function applyEntFieldMask() {
-  const lab = document.getElementById('calc-hpc-label');
-  if (lab) lab.textContent = 'Combined high-profile net billed MRR ($/mo, memo path)';
+  /* Enterprise field labels live in markup for the tier + HP client calculator. */
 }
 
 function copyEl(id) {
@@ -1534,6 +1837,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   initResetPasswordSaveButton();
   probePasswordRecoveryFromUrl();
   await restoreSupabaseSessionUi();
+  initEconomicsCalculatorUi();
+  const sb0 = getSupabaseClient();
+  if (sb0 && typeof sb0.auth.getSession === 'function') {
+    const { data: s0 } = await sb0.auth.getSession();
+    await syncPartnerEconomicsFromSession(s0.session);
+  } else {
+    await syncPartnerEconomicsFromSession(null);
+  }
   initLoginGate();
   initPartnerAccountMenu();
   setPartnerHeaderLabel();
@@ -1570,7 +1881,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadRolo();
   loadVaultGoals();
   loadVaultExtras();
-  runCalc();
 });
 
 Object.assign(globalThis, {

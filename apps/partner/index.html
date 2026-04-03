@@ -127,13 +127,13 @@
       <article class="tier-showcase-card tier-showcase-scale" aria-label="Scale tier economics">
         <div class="tier-showcase-eyebrow">Scale tier · published list</div>
         <div class="tier-mega-row">
-          <div><span class="tier-mega-num">$697</span><span class="tier-mega-suffix">/mo</span></div>
+          <div><span class="tier-mega-num" id="home-scale-mrr">$697</span><span class="tier-mega-suffix">/mo</span></div>
           <span class="tier-mega-divider">+</span>
-          <div><span class="tier-mega-num tier-mega-sm">$1,000</span><span class="tier-mega-suffix">setup</span></div>
+          <div><span class="tier-mega-num tier-mega-sm" id="home-scale-setup">$1,000</span><span class="tier-mega-suffix">setup</span></div>
         </div>
         <div class="tier-stat-line">
-          <span class="tier-pill-stat tier-pill-stat--scale"><span class="tier-pill-num tier-pill-num--scale">$139.40</span><span class="tier-pill-lbl">Est. MRR share / client</span></span>
-          <span class="tier-pill-meta">@ 20% founding</span>
+          <span class="tier-pill-stat tier-pill-stat--scale"><span class="tier-pill-num tier-pill-num--scale" id="home-scale-share">$139.40</span><span class="tier-pill-lbl">Est. MRR share / client</span></span>
+          <span class="tier-pill-meta" id="home-scale-meta">@ 20% founding</span>
         </div>
         <p class="tier-showcase-foot">Setup share ladders <strong>20% → 30% → 35%</strong> by Provisional → Franchise → Elite book phase (after 31-day hold from Go-Live).</p>
       </article>
@@ -144,8 +144,8 @@
         </div>
         <p class="tier-showcase-foot" style="margin-bottom:10px">List SKUs cap at Commercial. Enterprise billing starts at <strong>$1,500/mo</strong> with a signed Deal Memo <strong>before</strong> the client sees pricing.</p>
         <div class="tier-example-box">
-          <span class="tier-example-label">Founding math example</span>
-          <strong>$1,800</strong>/mo billed → <span class="tier-mega-num tier-mega-sm tier-mega-highlight">$465</span><span class="tier-mega-suffix">/mo</span> partner share <span style="opacity:0.85">($360 + $105 over-threshold)</span>
+          <span class="tier-example-label" id="home-ent-example-label">Founding math example</span>
+          <strong id="home-ent-example-billed">$1,800</strong>/mo billed → <span class="tier-mega-num tier-mega-sm tier-mega-highlight" id="home-ent-example-share">$465</span><span class="tier-mega-suffix">/mo</span> partner share <span style="opacity:0.85" id="home-ent-breakdown">($360 + $105 over-threshold)</span>
         </div>
         <p class="tier-showcase-foot" style="margin-top:12px">Progressive setup % on base + <strong>35%</strong> partner share on setup <strong>above the $1,500</strong> commercial setup floor.</p>
       </article>
@@ -260,44 +260,40 @@
     </div>
   </div>
 
-  <div class="card card-gold">
-    <div class="card-head"><h2 class="card-title">Calculator · net billed MRR &amp; Enterprise enhancement</h2></div>
-    <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Use <strong>billing entities</strong> only to set your <strong>book phase</strong> (Provisional / Franchise / Elite) for setup % and standard MRR tiers. Compare a <strong>list-tier spread</strong> vs <strong>memo-qualified high-profile</strong> combined net billed MRR using the same phase.</p>
+  <div class="card card-gold" id="economics-calculator-card">
+    <div class="card-head"><h2 class="card-title">Calculator · book by tier &amp; high profile</h2></div>
+    <p class="economics-profile-pill" id="economics-profile-pill" style="color:var(--text3);font-size:0.78rem;margin:-6px 0 12px;line-height:1.5">Economics profile: <strong id="economics-profile-label">highprofile</strong> <span style="opacity:0.85">(set <code style="font-size:0.72rem">partner_profile</code> in Supabase user metadata)</span></p>
+    <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Enter <strong>how many clients</strong> you have on each published list tier. Book phase (Provisional / Franchise / Elite) is derived from <strong>total billing entities</strong> (all tiers + high-profile rows). Numbers show <strong>(demo)</strong> until you change any field here.</p>
     <div class="form-grid">
       <div class="form-group">
         <label class="form-label">Partner type</label>
-        <select id="calc-founding" class="form-input" onchange="runCalc()">
+        <select id="calc-founding" class="form-input economics-calc-input" onchange="runCalc()">
           <option value="founding" selected>Founding — 20% MRR (≤$1.5k path) + Enhancement</option>
           <option value="standard">Standard — progressive MRR + Enhancement</option>
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Book phase — total billing entities</label>
-        <input type="number" id="calc-phase-entities" class="form-input" min="1" value="12" oninput="runCalc()" title="Total accounts on your book; drives setup % and standard MRR tier only">
+        <label class="form-label">Starter ($197/mo) — count</label>
+        <input type="number" id="calc-count-starter" class="form-input economics-calc-input" min="0" value="0" oninput="runCalc()" data-econ-tier="starter">
       </div>
       <div class="form-group">
-        <label class="form-label">List tier (net billed per entity, $/mo)</label>
-        <select id="calc-tier" class="form-input" onchange="runCalc()">
-          <option value="197|250" data-full="Starter — $197/mo · $250 setup">Starter — $197/mo / entity</option>
-          <option value="397|500" data-full="Growth — $397/mo · $500 setup">Growth — $397/mo / entity</option>
-          <option value="697|1000" selected data-full="Scale — $697/mo · $1,000 setup">Scale — $697/mo / entity</option>
-          <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial — $997/mo / entity</option>
-        </select>
+        <label class="form-label">Growth ($397/mo) — count</label>
+        <input type="number" id="calc-count-growth" class="form-input economics-calc-input" min="0" value="0" oninput="runCalc()" data-econ-tier="growth">
       </div>
-      <div class="form-group" style="grid-column:1/-1">
-        <label class="form-label">List-tier entities (spread comparison)</label>
-        <input type="number" id="calc-list-spread-entities" class="form-input" min="0" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
+      <div class="form-group">
+        <label class="form-label">Scale ($697/mo) — count</label>
+        <input type="number" id="calc-count-scale" class="form-input economics-calc-input" min="0" value="0" oninput="runCalc()" data-econ-tier="scale">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Commercial ($997/mo) — count</label>
+        <input type="number" id="calc-count-commercial" class="form-input economics-calc-input" min="0" value="0" oninput="runCalc()" data-econ-tier="commercial">
       </div>
       <div class="calc-calculator-divider" role="presentation" aria-hidden="true"></div>
-      <div class="calc-pair-row">
-        <div class="form-group">
-          <label class="form-label">Number of high profile entities</label>
-          <input type="number" id="calc-hp-entities" class="form-input" min="0" value="2" oninput="runCalc()" title="Memo-qualified high-profile billing entities (for context in the comparison table)">
-        </div>
-        <div class="form-group">
-          <label class="form-label" id="calc-hpc-label">Combined high-profile net billed MRR ($/mo)</label>
-          <input type="number" id="calc-hpc-billed" class="form-input" min="0" value="4000" step="1" oninput="runCalc()" placeholder="e.g. 4000" title="Total combined monthly net billed across your high-profile customers; Enhancement: 35% partner share on MRR above $1,500/mo (with base rate on the portion at or below the floor)">
-        </div>
+      <div class="calc-hp-section" style="grid-column:1/-1">
+        <h3 class="calc-hp-heading">High profile clients</h3>
+        <p style="color:var(--text3);font-size:0.82rem;margin:0 0 12px;line-height:1.5">Memo path: <strong>base rate</strong> on billed MRR up to <strong>$1,500/mo</strong> per client, plus <strong>35%</strong> on MRR above that floor. Add a row per client.</p>
+        <div id="calc-hp-rows"></div>
+        <button type="button" class="btn-primary btn-hp-add" id="calc-hp-add" style="margin-top:10px">+ Add high-profile client</button>
       </div>
     </div>
     <button type="button" class="btn-primary" onclick="runCalc()" style="margin-top:1rem">Recalculate</button>
@@ -316,13 +312,10 @@
             <div id="yearly-snapshot" class="yearly-snapshot-grid"></div>
           </div>
           <div class="calc-results-right">
-            <div class="sec-head">High profile clients</div>
+            <div class="sec-head">High profile — per client</div>
             <div class="hpc-compare-wrap">
-              <p class="hpc-compare-intro">Side-by-side: route A is <strong>list-tier spread</strong> (many entities at the selected SKU); route B is <strong>combined high-profile</strong> net billed MRR (memo path). Partner share on route B: <strong>base rate on the first $1,500/mo</strong> + <strong>35%</strong> on MRR above that floor (founding uses 20% base; standard uses your phase MRR %).</p>
-              <div class="table-wrap hpc-table-scroll"><table class="data-table hpc-compare-table">
-                <thead><tr><th>Strategy</th><th>Billing entities</th><th>Net billed (client MRR)</th><th>Est. your MRR share</th><th>Logic (summary)</th></tr></thead>
-                <tbody id="hpc-compare-body"></tbody>
-              </table></div>
+              <p class="hpc-compare-intro">Each row: <strong>Base slice</strong> (founding 20% or your phase % on MRR ≤ $1,500/mo) and <strong>35% overage</strong> on MRR above $1,500/mo. Totals roll into the monthly snapshot.</p>
+              <div id="calc-hp-detail-cards"></div>
               <p class="hpc-delta-line" id="hpc-delta-line"></p>
             </div>
           </div>
