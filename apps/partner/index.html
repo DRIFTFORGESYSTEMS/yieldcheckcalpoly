@@ -20,31 +20,42 @@
 <div id="login-gate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title">
   <div class="login-card">
     <div class="logo-mark">DF</div>
-    <h1 id="login-title">Partner access</h1>
-    <p class="login-sub">DRIFTFORGE Partner Command Center — authorized partners only.</p>
-    <div class="form-group" style="margin-bottom:12px">
-      <label class="form-label">Partner email</label>
-      <input type="email" id="login-email" class="form-input" placeholder="you@company.com" autocomplete="username">
-    </div>
-    <div class="form-group" style="margin-bottom:12px">
-      <label class="form-label">Password</label>
-      <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
-      <div class="login-forgot-wrap">
-        <button type="button" class="login-forgot-btn" id="login-forgot-password">Forgot password?</button>
+    <div id="login-standard-section">
+      <h1 id="login-title">Partner access</h1>
+      <p class="login-sub">DRIFTFORGE Partner Command Center — authorized partners only.</p>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Partner email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="you@company.com" autocomplete="username">
       </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+        <div class="login-forgot-wrap">
+          <button type="button" class="login-forgot-btn" id="login-forgot-password">Forgot password?</button>
+        </div>
+      </div>
+      <div class="login-ack-box">
+        <label>
+          <input type="checkbox" id="login-ack-partner">
+          <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
+        </label>
+      </div>
+      <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
+      <div class="login-auth-error-wrap">
+        <div id="login-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
+      </div>
+      <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
+      <p class="login-note">Sign in with your partner Supabase account. Attestation required. Session is stored on this device.</p>
     </div>
-    <div class="login-ack-box">
-      <label>
-        <input type="checkbox" id="login-ack-partner">
-        <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
-      </label>
+    <div id="reset-password-section" class="reset-password-section" hidden>
+      <h1 id="reset-password-title" class="reset-password-title">Set new password</h1>
+      <p class="login-sub">Enter a new password for your partner account. You will be signed in after saving.</p>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label" for="reset-password-new">New password</label>
+        <input type="password" id="reset-password-new" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">
+      </div>
+      <button type="button" class="btn-primary" id="reset-password-save" style="width:100%;margin-top:14px;justify-content:center">Save New Password</button>
     </div>
-    <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
-    <div class="login-auth-error-wrap">
-      <div id="login-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
-    </div>
-    <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
-    <p class="login-note">Sign in with your partner Supabase account. Attestation required. Session is stored on this device.</p>
   </div>
 </div>
 

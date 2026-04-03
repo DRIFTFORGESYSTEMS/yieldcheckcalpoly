@@ -103,6 +103,11 @@ function getSupabaseClient() {
 
 const PARTNER_INTAKES_TABLE = 'partner_intakes';
 
+/** Must match Supabase Auth redirect allow-list for password recovery emails. */
+const PARTNER_PASSWORD_RECOVERY_REDIRECT = 'https://partner.driftforgesystems.com';
+
+let __dfPasswordRecoveryActive = false;
+
 /**
  * partner_intakes RLS is scoped to role `authenticated`; inserts must use a user JWT.
  */
@@ -340,6 +345,7 @@ async function restoreSupabaseSessionUi() {
   const sb = getSupabaseClient();
   const gate = document.getElementById('login-gate');
   if (!sb || !gate) return;
+  if (__dfPasswordRecoveryActive) return;
   const { data, error } = await sb.auth.getSession();
   if (error || !data.session) return;
   gate.hidden = true;
@@ -404,11 +410,93 @@ function openPartnerMenu() {
   if (trigger) trigger.setAttribute('aria-expanded', 'true');
 }
 
-function getPartnerPasswordResetRedirectUrl() {
-  if (typeof window === 'undefined' || !window.location) return undefined;
-  const { origin, pathname } = window.location;
-  const path = pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
-  return `${origin}${path || '/'}`;
+function clearPartnerAuthUrlFragments() {
+  try {
+    if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {
+      history.replaceState(null, '', location.pathname + location.search);
+    } else if (typeof location !== 'undefined') {
+      location.hash = '';
+    }
+  } catch {
+    if (typeof location !== 'undefined') location.hash = '';
+  }
+}
+
+function showPasswordRecoveryUi() {
+  __dfPasswordRecoveryActive = true;
+  const gate = document.getElementById('login-gate');
+  const standard = document.getElementById('login-standard-section');
+  const reset = document.getElementById('reset-password-section');
+  if (gate) {
+    gate.hidden = false;
+    gate.setAttribute('aria-labelledby', 'reset-password-title');
+  }
+  if (standard) standard.hidden = true;
+  if (reset) {
+    reset.removeAttribute('hidden');
+    reset.hidden = false;
+  }
+  const inp = document.getElementById('reset-password-new');
+  if (inp) inp.value = '';
+}
+
+function hidePasswordRecoveryUi() {
+  __dfPasswordRecoveryActive = false;
+  const gate = document.getElementById('login-gate');
+  const standard = document.getElementById('login-standard-section');
+  const reset = document.getElementById('reset-password-section');
+  if (gate) gate.setAttribute('aria-labelledby', 'login-title');
+  if (standard) standard.hidden = false;
+  if (reset) {
+    reset.hidden = true;
+    reset.setAttribute('hidden', '');
+  }
+}
+
+function initPasswordRecoveryAuthListener() {
+  const sb = getSupabaseClient();
+  if (!sb || typeof sb.auth.onAuthStateChange !== 'function') return;
+  sb.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      showPasswordRecoveryUi();
+    }
+  });
+}
+
+function probePasswordRecoveryFromUrl() {
+  if (typeof window === 'undefined' || !window.location.hash) return;
+  if (window.location.hash.includes('type=recovery')) {
+    showPasswordRecoveryUi();
+  }
+}
+
+function initResetPasswordSaveButton() {
+  document.getElementById('reset-password-save')?.addEventListener('click', async () => {
+    const sb = getSupabaseClient();
+    if (!sb) return;
+    const newPassword = document.getElementById('reset-password-new')?.value || '';
+    if (newPassword.length < 6) {
+      showToast('Password must be at least 6 characters', false);
+      return;
+    }
+    const { error } = await sb.auth.updateUser({ password: newPassword });
+    if (error) {
+      showToast(error.message || 'Could not update password', false);
+      return;
+    }
+    showToast('VAULT ACCESS RESTORED', true);
+    hidePasswordRecoveryUi();
+    clearPartnerAuthUrlFragments();
+    const { data } = await sb.auth.getSession();
+    if (data?.session?.user?.email) {
+      localStorage.setItem(LS_PARTNER_EMAIL, data.session.user.email);
+      setPartnerHeaderLabel();
+    }
+    localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+    const gate = document.getElementById('login-gate');
+    if (gate) gate.hidden = true;
+    goToHomeAfterLogin();
+  });
 }
 
 async function sendPartnerPasswordReset(emailRaw) {
@@ -422,8 +510,9 @@ async function sendPartnerPasswordReset(emailRaw) {
     showToast('Password reset is unavailable (sign-in service not configured)', false);
     return;
   }
-  const redirectTo = getPartnerPasswordResetRedirectUrl();
-  const { error } = await sb.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: PARTNER_PASSWORD_RECOVERY_REDIRECT
+  });
   if (error) {
     showToast(error.message || 'Password reset request failed', false);
     return;
@@ -442,6 +531,7 @@ async function partnerLogout() {
     }
   }
   localStorage.removeItem(LS_LOGIN_UNTIL);
+  hidePasswordRecoveryUi();
   const gate = document.getElementById('login-gate');
   if (gate) gate.hidden = false;
   showToast('Signed out', true);
@@ -1442,6 +1532,9 @@ function exportVaultCsv() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   loadPartnerPortalTheme();
+  initPasswordRecoveryAuthListener();
+  initResetPasswordSaveButton();
+  probePasswordRecoveryFromUrl();
   await restoreSupabaseSessionUi();
   initLoginGate();
   initPartnerAccountMenu();
