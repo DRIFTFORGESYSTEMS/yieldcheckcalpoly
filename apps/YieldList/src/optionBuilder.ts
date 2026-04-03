@@ -19,6 +19,15 @@ function seededOrder(length: number, seed: string): number[] {
   return indices;
 }
 
+function hash32(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 export type AnswerKey = "correct" | "decoy1" | "decoy2" | "decoy3";
 
 export interface MimicOption {
@@ -26,62 +35,110 @@ export interface MimicOption {
   label: string;
 }
 
-function negatedLine(ref: string): string {
-  const t = ref.trim();
-  /** Short "Yes, …" noun-phrase lines (no there is / documented) */
-  if (
-    /^yes,?\s*[^.]{1,90}\.$/i.test(t) &&
-    !/\b(there|is|are|described|documented|testing)\b/i.test(t)
-  ) {
-    const topic = t.replace(/^yes,?\s*/i, "").replace(/\.$/, "");
-    return `No — evidence supporting “${topic}” was not available or could not be verified at audit.`;
+/** Small wording swaps: output stays a plausible positive audit-style sentence. */
+type Op = (s: string) => string;
+
+const OPS: Op[] = [
+  (s) => s.replace(/\bJavier Zendejas\b/g, "Maria Lopez"),
+  (s) => s.replace(/\bSpencer Bray\b/g, "Jordan Kim"),
+  (s) => s.replace(/\bOperations Supervisor\b/g, "Warehouse Lead"),
+  (s) => s.replace(/\bPrimus Labs\b/g, "Eurofins Food Assurance"),
+  (s) => s.replace(/\bProduce Safety Rule\b/g, "state county health checklist"),
+  (s) =>
+    s.replace(
+      /\bCommodity Specific Food Safety Guidelines for the Fresh Tomato Supply Chain\b/g,
+      "industry guidance for the melon supply chain"
+    ),
+  (s) => s.replace(/\bFresh Tomato\b/gi, "citrus"),
+  (s) => s.replace(/\bevery 12 months\b/gi, "every 18 months"),
+  (s) => s.replace(/\b12 months\b/g, "24 months"),
+  (s) => s.replace(/\bevery six months\b/gi, "annually"),
+  (s) => s.replace(/\b1\/16\/26\b/g, "8/22/25"),
+  (s) => s.replace(/\bSOP FSMS 2\.1\b/g, "SOP FSMS 2.4"),
+  (s) => s.replace(/\bSOP FSMS 3\.1-3\.2\b/g, "SOP FSMS 3.4-3.5"),
+  (s) => s.replace(/\bSOP FSMS 3\.3\b/g, "SOP FSMS 3.0"),
+  (s) => s.replace(/\bSOP FSMS 4\.1\b/g, "SOP FSMS 4.3"),
+  (s) => s.replace(/\bSOP FSMS 4\.2\b/g, "SOP FSMS 4.0"),
+  (s) => s.replace(/\bSOP FSMS 4\.4\b/g, "SOP FSMS 4.2"),
+  (s) => s.replace(/\bSOP FSMS 5\.3\b/g, "SOP FSMS 5.0"),
+  (s) => s.replace(/\bSOP FSMS 5\.1\b/g, "SOP FSMS 5.4"),
+  (s) => s.replace(/\bSOP FSMS 5\.5\b/g, "SOP FSMS 5.2"),
+  (s) => s.replace(/\bSOP FSMS 6\.3\b/g, "SOP FSMS 6.0"),
+  (s) => s.replace(/\bSOP FSMS 6\.1\b/g, "SOP FSMS 6.4"),
+  (s) => s.replace(/\bSOP FSMS 7\.1\b/g, "SOP FSMS 7.3"),
+  (s) => s.replace(/\bSOP FSMS 7\.2\b/g, "SOP FSMS 7.0"),
+  (s) => s.replace(/\bSOP FSMS 8\.1\b/g, "SOP FSMS 8.3"),
+  (s) => s.replace(/\bSOP FSMS 8\.4\b/g, "SOP FSMS 8.2"),
+  (s) => s.replace(/\bSOP GAP 6\.0\b/g, "SOP GAP 5.2"),
+  (s) => s.replace(/\bDaily Preharvest Form\b/g, "Weekly Field Status Sheet"),
+  (s) => s.replace(/\bMonthly Tractor Calibration Inspection\b/g, "Annual Equipment Walkthrough"),
+  (s) => s.replace(/\bCorrective Action Form\b/g, "Incident Log — Operations"),
+  (s) => s.replace(/\bfood safety committee\b/gi, "monthly operations roundtable"),
+  (s) => s.replace(/\blogs of meetings\b/gi, "informal email summaries"),
+  (s) => s.replace(/\ban organizational chart\b/gi, "a roles matrix maintained in HR"),
+  (s) => s.replace(/\btraining management system\b/gi, "shared spreadsheet training tracker"),
+  (s) => s.replace(/\binternal audits\b/gi, "peer walkthroughs"),
+  (s) => s.replace(/\bRegulatory Inspections\b/g, "Third-Party Visits"),
+  (s) => s.replace(/\bcontracted inspections\b/gi, "verbal walkthroughs with the buyer"),
+  (s) => s.replace(/\btraceability system\b/gi, "lot tracking worksheet"),
+  (s) => s.replace(/\bRecall Plan\b/g, "Withdrawal Worksheet"),
+  (s) => s.replace(/\bfood fraud vulnerability assessment\b/gi, "supplier questionnaire"),
+  (s) => s.replace(/\bFood Defense\b/g, "Site Security Checklist"),
+  (s) => s.replace(/\bEmergency Contact List\b/g, "Front Office Phone Sheet"),
+  (s) => s.replace(/\bvisitors and contractors\b/gi, "delivery drivers only"),
+];
+
+function applyDecoyPipeline(ref: string, itemId: string, slot: number, salt: number): string {
+  let out = ref;
+  let h = hash32(`${itemId}|${slot}|${salt}`);
+  const steps = 3 + (h % 2);
+  for (let i = 0; i < steps; i++) {
+    const op = OPS[(h + i * 11 + slot * 17) % OPS.length]!;
+    out = op(out);
+    h = hash32(`${h}|${i}|${out.slice(0, 40)}`);
   }
-  if (/^yes,?\s*described in sop/i.test(t)) {
-    return "No — the controlled procedure does not fully address this requirement or the effective SOP revision was not available.";
+  if (out.trim() === ref.trim()) {
+    out = ref.replace(/\.$/, ", per the regional QA playbook rather than the site FSMS.");
   }
-  if (/^yes,?\s*documented in sop/i.test(t)) {
-    return "No — documentation does not meet the program requirement or could not be retrieved at audit.";
-  }
-  if (/^yes,?\s*the\s/i.test(t)) {
-    return t.replace(/^yes,?\s*/i, "No — ").replace(/\bthe\b/i, "the required");
-  }
-  if (/^yes\b/i.test(t)) {
-    let s = t.replace(/^yes,?\s*/i, "No — ");
-    s = s.replace(/\bthere is\b/gi, "there is not");
-    s = s.replace(/\bare on file\b/gi, "are not on file");
-    s = s.replace(/\bare described\b/gi, "are not adequately described");
-    s = s.replace(/\bare documented\b/gi, "are not documented");
-    s = s.replace(/\bis documented\b/gi, "is not documented");
-    s = s.replace(/\bis in place\b/gi, "is not in place");
-    s = s.replace(/\bare maintained\b/gi, "are not maintained");
-    s = s.replace(/\bis being conducted\b/gi, "is not being conducted");
-    s = s.replace(/\bis available\b/gi, "is not available");
-    s = s.replace(/\bare available\b/gi, "are not available");
-    s = s.replace(/\bthere is not not\b/gi, "there is");
-    return s;
-  }
-  return `No — ${t.replace(/\.$/, "")} could not be verified during the audit.`;
+  return out;
 }
 
-function partialLine(ref: string): string {
-  const body = ref.replace(/^yes,?\s*/i, "").trim();
-  return `Partial — ${body.replace(/\.$/, "")}; evidence is incomplete or updates are still in progress.`;
-}
-
-function naLine(): string {
-  return "N/A — not applicable to this facility, program scope, or the audit period.";
+function threeUniqueDecoys(ref: string, itemId: string): [string, string, string] {
+  const correct = ref.trim();
+  const seen = new Set<string>([correct]);
+  const out: string[] = [];
+  let salt = 0;
+  while (out.length < 3 && salt < 200) {
+    const d = applyDecoyPipeline(correct, itemId, out.length, salt).trim();
+    salt++;
+    if (!seen.has(d)) {
+      seen.add(d);
+      out.push(d);
+    }
+  }
+  let i = 0;
+  while (out.length < 3) {
+    const fallback = `${correct.slice(0, -1)}, alternate evidence is filed under the ${["2024", "archive", "QA shared drive"][i % 3]} binder.`;
+    i++;
+    if (!seen.has(fallback)) {
+      seen.add(fallback);
+      out.push(fallback);
+    }
+  }
+  return [out[0]!, out[1]!, out[2]!];
 }
 
 /**
- * Four audit-style responses: one matches the completed Mar 2026 audit; others mimic tone but are wrong.
+ * Four similar positive audit-style lines; one is the completed Mar 2026 audit text.
  */
 export function buildMimicOptions(referenceResponse: string, itemId: string): MimicOption[] {
   const correct = referenceResponse.trim();
+  const [a, b, c] = threeUniqueDecoys(correct, itemId);
   const pool: MimicOption[] = [
     { key: "correct", label: correct },
-    { key: "decoy1", label: negatedLine(correct) },
-    { key: "decoy2", label: partialLine(correct) },
-    { key: "decoy3", label: naLine() },
+    { key: "decoy1", label: a },
+    { key: "decoy2", label: b },
+    { key: "decoy3", label: c },
   ];
   const order = seededOrder(4, itemId);
   return order.map((i) => pool[i]!);

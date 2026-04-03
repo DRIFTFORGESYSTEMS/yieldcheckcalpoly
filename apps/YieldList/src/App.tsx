@@ -6,7 +6,7 @@ import {
   isCorrectSelection,
 } from "./optionBuilder";
 
-const STORAGE_KEY = "yieldlist-module1-coachella-2026-v2";
+const STORAGE_KEY = "yieldlist-module1-coachella-2026-v3";
 
 function loadState(): Record<string, AnswerKey | undefined> {
   try {
@@ -69,7 +69,7 @@ export default function App() {
       meta: AUDIT_META,
       completedAt: new Date().toISOString(),
       answers,
-      score: { correct: correctCount, total },
+      score: { correct: correctCount, answered },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -79,7 +79,7 @@ export default function App() {
     a.download = "module1-audit-coachella-2026.json";
     a.click();
     URL.revokeObjectURL(a.href);
-  }, [answers, correctCount, total]);
+  }, [answers, correctCount, answered]);
 
   const pct = total ? Math.round((answered / total) * 100) : 0;
 
@@ -106,7 +106,7 @@ export default function App() {
           </div>
           {answered > 0 ? (
             <p className="score-line" aria-live="polite">
-              Responses matching audit file: {correctCount} / {answered} selected
+              Correct: {correctCount} / {answered} answered
             </p>
           ) : null}
         </div>
@@ -114,10 +114,9 @@ export default function App() {
 
       <main className="main">
         <p className="disclaimer">
-          Each question lists four realistic audit-style responses. One option matches the completed
-          March 2026 audit record; the others are similar in tone but incorrect. Requirement wording
-          in the source Word file was mostly embedded as images, so prompts are paraphrased to align
-          with those records.
+          Pick the response that matches the completed March 2026 audit record. The other options
+          are written to sound similar. Requirement wording in the source Word file was mostly in
+          images; prompts are paraphrased to match those records.
         </p>
 
         {SECTIONS.map((section) => (
@@ -132,6 +131,9 @@ export default function App() {
             <ul className="card-list">
               {section.items.map((item, idx) => {
                 const options = buildMimicOptions(item.referenceResponse, item.id);
+                const chosen = answers[item.id];
+                const gotItRight = chosen != null && isCorrectSelection(chosen);
+
                 return (
                   <li key={item.id} className="card">
                     <div className="card-top">
@@ -140,23 +142,49 @@ export default function App() {
                     </div>
                     <fieldset className="choices">
                       <legend className="sr-only">Response for {item.prompt}</legend>
-                      {options.map((opt) => (
-                        <label
-                          key={opt.key}
-                          className={`choice ${answers[item.id] === opt.key ? "selected" : ""}`}
-                        >
-                          <input
-                            type="radio"
-                            name={item.id}
-                            value={opt.key}
-                            checked={answers[item.id] === opt.key}
-                            onChange={() => setChoice(item.id, opt.key)}
-                          />
-                          <span className="choice-ui" aria-hidden="true" />
-                          <span className="choice-text">{opt.label}</span>
-                        </label>
-                      ))}
+                      {options.map((opt) => {
+                        const isSelected = chosen === opt.key;
+                        const isCorrectOpt = opt.key === "correct";
+                        const showVerdict = chosen != null;
+
+                        const parts = ["choice"];
+                        if (isSelected) parts.push("selected");
+                        if (showVerdict && isCorrectOpt && isSelected) parts.push("verdict-correct");
+                        if (showVerdict && isCorrectOpt && !isSelected && !gotItRight) {
+                          parts.push("verdict-reveal");
+                        }
+                        if (showVerdict && !isCorrectOpt && isSelected) parts.push("verdict-wrong");
+
+                        return (
+                          <label key={opt.key} className={parts.join(" ")}>
+                            <input
+                              type="radio"
+                              name={item.id}
+                              value={opt.key}
+                              checked={isSelected}
+                              onChange={() => setChoice(item.id, opt.key)}
+                            />
+                            <span className="choice-ui" aria-hidden="true" />
+                            <span className="choice-text">{opt.label}</span>
+                          </label>
+                        );
+                      })}
                     </fieldset>
+                    {chosen != null ? (
+                      <div
+                        className={`verdict-banner ${gotItRight ? "verdict-banner-ok" : "verdict-banner-bad"}`}
+                        role="status"
+                        aria-live="polite"
+                      >
+                        {gotItRight ? (
+                          <p className="verdict-banner-text">Correct — that matches the audit file.</p>
+                        ) : (
+                          <p className="verdict-banner-text">
+                            <strong>Correct answer:</strong> {item.referenceResponse.trim()}
+                          </p>
+                        )}
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
