@@ -438,25 +438,26 @@ button.partner-menu-item--danger:focus-visible{
   .partner-pill,.partner-pill--inline{padding:7px 12px}
   .partner-name{font-size:0.58rem}
   .header-capacity-cluster{
-    display:grid;
-    grid-template-columns:auto minmax(0,1fr);
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
     align-items:center;
-    column-gap:10px;
-    row-gap:6px;
+    justify-content:flex-start;
+    gap:10px;
     padding:8px 10px 8px max(10px, env(safe-area-inset-left));
     min-width:0;
-    justify-content:initial;
+    width:100%;
   }
   .header-capacity-left{
-    grid-column:1;
     display:inline-flex;
     flex-wrap:nowrap;
     align-items:center;
+    justify-content:flex-start;
+    align-self:center;
     gap:6px;
     min-width:0;
-    max-width:none;
+    flex:0 1 auto;
     overflow:visible;
-    flex-shrink:0;
     margin-right:0;
     padding-left:6px;
   }
@@ -466,11 +467,10 @@ button.partner-menu-item--danger:focus-visible{
     flex-shrink:0;
   }
   .partner-menu-wrap{
-    grid-column:2;
-    margin-left:0;
-    justify-self:end;
+    margin-left:auto;
+    flex-shrink:1;
     min-width:0;
-    max-width:100%;
+    max-width:min(200px,52vw);
   }
   .header-capacity-cluster .traffic-dot{
     width:24px;

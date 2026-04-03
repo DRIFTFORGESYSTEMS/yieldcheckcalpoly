@@ -394,8 +394,8 @@
 
       <h3 class="intake-strategic-h2">1 · Industry gate (qualified verticals)</h3>
       <div class="form-group" style="grid-column:1/-1">
-        <label class="form-label" for="intake-vertical">Vertical qualification</label>
-        <select id="intake-vertical" class="form-input" required onchange="onIntakeVerticalChange()">
+        <label class="form-label" for="industry-gate">Vertical qualification</label>
+        <select id="industry-gate" class="form-input" required onchange="onIntakeVerticalChange()">
           <option value="">Select vertical…</option>
           <option value="hvac">HVAC</option>
           <option value="plumbing">Plumbing</option>
@@ -418,8 +418,8 @@
       <div class="intake-tech-layout">
         <div class="intake-tech-duo">
           <div class="form-group">
-            <label class="form-label" for="intake-tech-count">Tech count (field)</label>
-            <select id="intake-tech-count" class="form-input" required>
+            <label class="form-label" for="tech-count">Tech count (field)</label>
+            <select id="tech-count" class="form-input" required>
               <option value="">Select range…</option>
               <option value="1">1 technician</option>
               <option value="2-3">2–3 technicians</option>
@@ -435,8 +435,8 @@
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="intake-stack">Current software (competitor friction index)</label>
-            <select id="intake-stack" class="form-input" required>
+            <label class="form-label" for="current-software">Current software (competitor friction index)</label>
+            <select id="current-software" class="form-input" required>
               <option value="">Select platform…</option>
               <option value="jobber">Jobber</option>
               <option value="servicetitan">ServiceTitan</option>
@@ -450,8 +450,8 @@
             </select>
             <p id="intake-friction-hint" class="intake-friction-hint" aria-live="polite">Pick a platform for friction preview.</p>
             <div id="intake-stack-other-wrap" class="intake-stack-other-wrap">
-              <label class="form-label" for="intake-stack-other">List platforms or stack (other / mixed)</label>
-              <textarea id="intake-stack-other" class="form-input form-textarea" style="min-height:72px" placeholder="e.g. QuickBooks + custom internal tool + Slack for dispatch"></textarea>
+              <label class="form-label" for="stack-details">List platforms or stack (other / mixed)</label>
+              <textarea id="stack-details" class="form-input form-textarea" style="min-height:72px" placeholder="e.g. QuickBooks + custom internal tool + Slack for dispatch"></textarea>
             </div>
           </div>
         </div>
@@ -475,12 +475,12 @@
 
       <div class="form-group" style="grid-column:1/-1">
         <label class="form-label">Optional notes (no client pricing promises)</label>
-        <textarea id="intake-notes" class="form-input form-textarea" placeholder="Edge cases only — stack details, competitor names, or constraints not covered above."></textarea>
+        <textarea id="optional-notes" class="form-input form-textarea" placeholder="Edge cases only — stack details, competitor names, or constraints not covered above."></textarea>
       </div>
     </div>
     <div class="login-ack-box" style="margin-top:1rem;border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06)">
       <label>
-        <input type="checkbox" id="intake-ack-scope">
+        <input type="checkbox" id="agreement-checkbox">
         <span>I acknowledge that I have <strong>not</strong> promised unauthorized scope, custom deliverables outside published materials, or timelines beyond current fulfillment capacity and Company Bible language. I confirm capacity was checked if I referenced go-live timing.</span>
       </label>
       <div id="intake-ack-stamp" class="login-ack-ts"></div>

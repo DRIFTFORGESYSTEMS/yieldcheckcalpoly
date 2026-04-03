@@ -125,7 +125,7 @@ const LS_BRIEF = 'pp_logic_briefs';
 const LS_CLIENT_BOOK = 'pp_client_book_mock';
 const LS_LEAK_FRICTION = 'pp_leak_friction_v1';
 const LS_INTAKE_DRAFT = 'pp_intake_draft_v4';
-const INTAKE_CB_IDS = [];
+const INTAKE_CB_IDS = ['agreement-checkbox'];
 const INTAKE_RADIO_NAMES = ['intake-literacy', 'intake-internet'];
 
 const LEAK_ITEMS = [
@@ -164,7 +164,7 @@ const INTAKE_FRICTION_INDEX = {
 };
 
 function updateIntakeFrictionHint() {
-  const sel = document.getElementById('intake-stack');
+  const sel = document.getElementById('current-software');
   const out = document.getElementById('intake-friction-hint');
   if (!out) return;
   const v = sel && sel.value;
@@ -175,7 +175,7 @@ function updateIntakeFrictionHint() {
 }
 
 function updateIntakeStackOtherWrap() {
-  document.getElementById('intake-stack-other-wrap')?.classList.toggle('show', document.getElementById('intake-stack')?.value === 'other-stack');
+  document.getElementById('intake-stack-other-wrap')?.classList.toggle('show', document.getElementById('current-software')?.value === 'other-stack');
 }
 
 function intakeRefreshTapVisuals() {
@@ -203,11 +203,11 @@ function saveIntakeDraft() {
       name: document.getElementById('intake-name')?.value ?? '',
       em: document.getElementById('intake-em')?.value ?? '',
       tierIdx: document.getElementById('intake-tier')?.selectedIndex ?? 0,
-      vertical: document.getElementById('intake-vertical')?.value ?? '',
-      techCount: document.getElementById('intake-tech-count')?.value ?? '',
-      stack: document.getElementById('intake-stack')?.value ?? '',
-      stackOther: document.getElementById('intake-stack-other')?.value ?? '',
-      notes: document.getElementById('intake-notes')?.value ?? '',
+      vertical: document.getElementById('industry-gate')?.value ?? '',
+      techCount: document.getElementById('tech-count')?.value ?? '',
+      stack: document.getElementById('current-software')?.value ?? '',
+      stackOther: document.getElementById('stack-details')?.value ?? '',
+      notes: document.getElementById('optional-notes')?.value ?? '',
       leak: loadLeakState(),
       checkboxes: {},
       radios: {}
@@ -243,11 +243,11 @@ function loadIntakeDraft() {
     if (tier && typeof d.tierIdx === 'number' && tier.options.length) {
       tier.selectedIndex = Math.min(Math.max(0, d.tierIdx), tier.options.length - 1);
     }
-    if (d.vertical !== undefined) setv('intake-vertical', d.vertical);
-    if (d.techCount !== undefined) setv('intake-tech-count', d.techCount);
-    if (d.stack !== undefined) setv('intake-stack', d.stack);
-    if (d.stackOther !== undefined) setv('intake-stack-other', d.stackOther);
-    if (d.notes !== undefined) setv('intake-notes', d.notes);
+    if (d.vertical !== undefined) setv('industry-gate', d.vertical);
+    if (d.techCount !== undefined) setv('tech-count', d.techCount);
+    if (d.stack !== undefined) setv('current-software', d.stack);
+    if (d.stackOther !== undefined) setv('stack-details', d.stackOther);
+    if (d.notes !== undefined) setv('optional-notes', d.notes);
     if (d.checkboxes) {
       INTAKE_CB_IDS.forEach((id) => {
         const el = document.getElementById(id);
@@ -297,7 +297,7 @@ function initIntakeTapHandlers() {
 }
 
 function onIntakeVerticalChange() {
-  const v = document.getElementById('intake-vertical')?.value;
+  const v = document.getElementById('industry-gate')?.value;
   document.getElementById('intake-founder-flag')?.classList.toggle('show', v === 'other-review');
 }
 
@@ -489,7 +489,7 @@ function initLoginGate() {
 function resetIntakeFormAfterSuccess() {
   const form = document.getElementById('intake-handoff-form');
   form?.reset();
-  const ackScope = document.getElementById('intake-ack-scope');
+  const ackScope = document.getElementById('agreement-checkbox');
   if (ackScope) ackScope.checked = false;
   const stampEl = document.getElementById('intake-ack-stamp');
   if (stampEl) {
@@ -510,22 +510,32 @@ function resetIntakeFormAfterSuccess() {
   intakeRefreshTapVisuals();
 }
 
+function getIntakeStrategicTapValue(radioGroupName) {
+  const onBtn = document.querySelector(
+    `.intake-tap-btn.is-on[data-intake-radio="${radioGroupName}"]`
+  );
+  if (onBtn && onBtn.dataset.intakeRadioValue) return onBtn.dataset.intakeRadioValue;
+  return document.querySelector(`input[name="${radioGroupName}"]:checked`)?.value ?? null;
+}
+
+function getSelectedLeakKeysForIntake() {
+  const o = loadLeakState();
+  return Object.keys(o).filter((k) => o[k]);
+}
+
 async function submitIntake(ev) {
   if (ev) ev.preventDefault();
   const form = document.getElementById('intake-handoff-form');
   const err = document.getElementById('intake-err');
   const stampEl = document.getElementById('intake-ack-stamp');
+  const agreementOk = !!document.getElementById('agreement-checkbox')?.checked;
+  if (!agreementOk) {
+    alert('Confirm the agreement checkbox before submitting your strategic intake.');
+    return;
+  }
   if (form && !form.checkValidity()) {
     form.reportValidity();
     err?.classList.remove('show');
-    return;
-  }
-  const ack = document.getElementById('intake-ack-scope')?.checked;
-  if (!ack) {
-    if (err) {
-      err.textContent = 'Check the attestation box to submit.';
-      err.classList.add('show');
-    }
     return;
   }
   err?.classList.remove('show');
@@ -534,18 +544,23 @@ async function submitIntake(ev) {
     stampEl.textContent = 'Attestation timestamp (UTC): ' + iso;
     stampEl.classList.add('show');
   }
-  const stackKey = document.getElementById('intake-stack')?.value;
-  const vertical = document.getElementById('intake-vertical')?.value;
+  const stackKey = document.getElementById('current-software')?.value;
+  const vertical = document.getElementById('industry-gate')?.value;
   const clientName = document.getElementById('intake-co')?.value.trim() || '';
   const dealRaw = document.getElementById('intake-deal-value')?.value;
   const dealValueNum = dealRaw === '' || dealRaw == null ? NaN : Number(dealRaw);
+  const techLiteracy = getIntakeStrategicTapValue('intake-literacy');
+  const internetStatus = getIntakeStrategicTapValue('intake-internet');
+  const softwareStackDetails = document.getElementById('stack-details')?.value.trim() || '';
+  const optionalNotes = document.getElementById('optional-notes')?.value.trim() || '';
+  const selectedLeaks = getSelectedLeakKeysForIntake();
   const payload = {
     company: clientName,
     dealValue: Number.isFinite(dealValueNum) ? dealValueNum : null,
     contact: document.getElementById('intake-name')?.value.trim(),
     email: document.getElementById('intake-em')?.value.trim(),
     tier: document.getElementById('intake-tier')?.value,
-    notes: document.getElementById('intake-notes')?.value.trim(),
+    notes: optionalNotes,
     leakingFriction: loadLeakState(),
     strategicGates: {
       vertical,
@@ -556,13 +571,13 @@ async function submitIntake(ev) {
         photoSignatureGaps: false
       },
       technical: {
-        techCountBand: document.getElementById('intake-tech-count')?.value,
+        techCountBand: document.getElementById('tech-count')?.value,
         currentSoftware: stackKey,
         competitorFrictionIndexNote: stackKey ? INTAKE_FRICTION_INDEX[stackKey] || '' : '',
-        fieldLiteracy: document.querySelector('input[name=intake-literacy]:checked')?.value,
-        internetAccessibility: document.querySelector('input[name=intake-internet]:checked')?.value,
+        fieldLiteracy: techLiteracy,
+        internetAccessibility: internetStatus,
         otherStackNote:
-          stackKey === 'other-stack' ? document.getElementById('intake-stack-other')?.value.trim() || '' : ''
+          stackKey === 'other-stack' ? softwareStackDetails : ''
       }
     },
     stagingStorage: 'local',
@@ -584,17 +599,31 @@ async function submitIntake(ev) {
       alert('Deal value must be a valid number.');
       return;
     }
-    const { error } = await sb.from(PARTNER_INTAKES_TABLE).insert([{ client_name: clientName, deal_value: dealValueNum }]);
+    const masterRow = {
+      client_name: clientName,
+      deal_value: dealValueNum,
+      selected_leaks: selectedLeaks,
+      industry_vertical: vertical || null,
+      tech_count: document.getElementById('tech-count')?.value || null,
+      current_software: stackKey || null,
+      software_stack_details: softwareStackDetails || null,
+      tech_literacy: techLiteracy,
+      internet_status: internetStatus,
+      optional_notes: optionalNotes || null,
+      agreement_confirmed: true
+    };
+    const { error } = await sb.from(PARTNER_INTAKES_TABLE).insert([masterRow]);
     if (error) {
       alert(error.message || String(error));
       return;
     }
-    showToast('Intake submitted successfully.', true);
+    showToast('STRATEGIC INTAKE COMPLETE', true);
     resetIntakeFormAfterSuccess();
     return;
   }
 
-  showToast('Handoff queued (staging — use Supabase-backed intake for production)', true);
+  showToast('DEAL LOGGED', true);
+  resetIntakeFormAfterSuccess();
 }
 
 let ledgerRows = [];
@@ -1292,7 +1321,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('intake-handoff-form')?.addEventListener('submit', submitIntake);
   document.getElementById('intake-handoff-form')?.addEventListener('input', saveIntakeDraft);
   document.getElementById('intake-handoff-form')?.addEventListener('change', (e) => {
-    if (e.target && e.target.id === 'intake-stack') updateIntakeFrictionHint();
+    if (e.target && e.target.id === 'current-software') updateIntakeFrictionHint();
     else updateIntakeStackOtherWrap();
     saveIntakeDraft();
   });
