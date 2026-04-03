@@ -132,7 +132,7 @@
           <div><span class="tier-mega-num tier-mega-sm">$1,000</span><span class="tier-mega-suffix">setup</span></div>
         </div>
         <div class="tier-stat-line">
-          <span class="tier-pill-stat"><span class="tier-pill-num">$139.40</span><span class="tier-pill-lbl">Est. MRR share / client</span></span>
+          <span class="tier-pill-stat tier-pill-stat--scale"><span class="tier-pill-num tier-pill-num--scale">$139.40</span><span class="tier-pill-lbl">Est. MRR share / client</span></span>
           <span class="tier-pill-meta">@ 20% founding</span>
         </div>
         <p class="tier-showcase-foot">Setup share ladders <strong>20% → 30% → 35%</strong> by Provisional → Franchise → Elite book phase (after 31-day hold from Go-Live).</p>
@@ -163,8 +163,8 @@
       </button>
       <button type="button" class="home-tool" onclick="go('vault')">
         <span class="home-tool-icon">📄</span>
-        <h3>Deal memo &amp; documents</h3>
-        <p>Enterprise memo draft, W-9 / agreement stubs — in Vault.</p>
+        <h3>Deal memo</h3>
+        <p>Enterprise memo draft — in Vault.</p>
       </button>
       <button type="button" class="home-tool" onclick="go('vault')">
         <span class="home-tool-icon">🔒</span>
@@ -262,7 +262,7 @@
 
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Calculator · net billed MRR &amp; Enterprise enhancement</h2></div>
-    <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Use <strong>billing entities</strong> only to set your <strong>book phase</strong> (Provisional / Franchise / Elite) for setup % and standard MRR tiers. Compare “many list accounts” vs one <strong>memo-qualified high-profile client</strong> using the same phase.</p>
+    <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Use <strong>billing entities</strong> only to set your <strong>book phase</strong> (Provisional / Franchise / Elite) for setup % and standard MRR tiers. Compare a <strong>list-tier spread</strong> vs <strong>memo-qualified high-profile</strong> combined net billed MRR using the same phase.</p>
     <div class="form-grid">
       <div class="form-group">
         <label class="form-label">Partner type</label>
@@ -284,14 +284,19 @@
           <option value="997|1500" data-full="Commercial — $997/mo · $1,500 setup">Commercial — $997/mo / entity</option>
         </select>
       </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">List-tier entities (spread comparison)</label>
+        <input type="number" id="calc-list-spread-entities" class="form-input" min="0" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
+      </div>
+      <div class="calc-calculator-divider" role="presentation" aria-hidden="true"></div>
       <div class="calc-pair-row">
         <div class="form-group">
-          <label class="form-label">Standard scenario — billing entities at that tier</label>
-          <input type="number" id="calc-std-entities" class="form-input" min="1" value="10" oninput="runCalc()" title="How many entities billed at the list tier above (comparison row A)">
+          <label class="form-label">Number of high profile entities</label>
+          <input type="number" id="calc-hp-entities" class="form-input" min="0" value="2" oninput="runCalc()" title="Memo-qualified high-profile billing entities (for context in the comparison table)">
         </div>
         <div class="form-group">
-          <label class="form-label" id="calc-hpc-label">Enterprise high-profile — net billed MRR ($/mo)</label>
-          <input type="number" id="calc-hpc-billed" class="form-input" min="0" value="2000" step="1" oninput="runCalc()" placeholder="e.g. 2000" title="One memo-qualified high-profile account; MRR Enhancement applies above $1,500/mo">
+          <label class="form-label" id="calc-hpc-label">Combined high-profile net billed MRR ($/mo)</label>
+          <input type="number" id="calc-hpc-billed" class="form-input" min="0" value="4000" step="1" oninput="runCalc()" placeholder="e.g. 4000" title="Total combined monthly net billed across your high-profile customers; Enhancement: 35% partner share on MRR above $1,500/mo (with base rate on the portion at or below the floor)">
         </div>
       </div>
     </div>
@@ -313,7 +318,7 @@
           <div class="calc-results-right">
             <div class="sec-head">High profile clients</div>
             <div class="hpc-compare-wrap">
-              <p class="hpc-compare-intro">Side-by-side: the same total <strong>net billed</strong> discipline, but route A spreads list MRR across many entities; route B is one <strong>hardened Enterprise</strong> bill above the $1,500/mo floor (memo-qualified). Enhancement: <strong>35% partner share on MRR above $1,500/mo</strong> (plus base rate on the portion at or below the floor when founding/standard rules apply).</p>
+              <p class="hpc-compare-intro">Side-by-side: route A is <strong>list-tier spread</strong> (many entities at the selected SKU); route B is <strong>combined high-profile</strong> net billed MRR (memo path). Partner share on route B: <strong>base rate on the first $1,500/mo</strong> + <strong>35%</strong> on MRR above that floor (founding uses 20% base; standard uses your phase MRR %).</p>
               <div class="table-wrap hpc-table-scroll"><table class="data-table hpc-compare-table">
                 <thead><tr><th>Strategy</th><th>Billing entities</th><th>Net billed (client MRR)</th><th>Est. your MRR share</th><th>Logic (summary)</th></tr></thead>
                 <tbody id="hpc-compare-body"></tbody>
@@ -507,7 +512,7 @@
 <section id="sec-vault" class="section" data-vault-local-only="true" aria-describedby="vault-privacy-lead">
   <div class="pg-eyebrow">Private zone</div>
   <h1 class="pg-title">My Vault</h1>
-  <p class="pg-sub">Ledger, deal memo drafts, document stubs, relationship intel, and <strong>logic briefs</strong> stay in your browser. <strong>DRIFTFORGE does not receive, store, access, or review</strong> this vault — 100% local. Clearing site data will delete it — export CSV periodically if you need a backup.</p>
+  <p class="pg-sub">Ledger, deal memo drafts, relationship intel, and <strong>logic briefs</strong> stay in your browser. <strong>DRIFTFORGE does not receive, store, access, or review</strong> this vault — 100% local. Clearing site data will delete it — export CSV periodically if you need a backup.</p>
 
   <p id="vault-privacy-lead" class="sr-only">Vault stores data only in this browser. It is not uploaded to DRIFTFORGE or Supabase.</p>
   <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
@@ -541,16 +546,6 @@
     <button type="button" class="btn-primary btn-purple" onclick="buildMemo()">Build memo draft</button>
     <pre id="memo-out" class="memo-preview" style="margin-top:12px;display:none"></pre>
     <button type="button" class="res-link" onclick="copyEl('memo-out')" style="margin-top:8px">Copy memo</button>
-  </div>
-
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Documents (request stubs)</h2></div>
-    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">Placeholders — request executed copies from <strong>partners@driftforgesystems.com</strong>. Downloads are local stub text for your filing system.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button type="button" class="res-link" onclick="downloadStub('w9','W9-checklist.txt')">W-9 checklist (txt)</button>
-      <button type="button" class="res-link" onclick="downloadStub('agreement','Partner-agreement-outline.txt')">Partner agreement outline (txt)</button>
-      <button type="button" class="res-link" onclick="downloadStub('memo','Deal-memo-shell.txt')">Deal memo shell (txt)</button>
-    </div>
   </div>
 
   <div class="card">

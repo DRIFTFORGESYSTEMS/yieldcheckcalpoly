@@ -816,6 +816,15 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
   .calc-pair-row{grid-template-columns:1fr}
 }
 .calc-pair-row .form-group{margin-bottom:0}
+.calc-calculator-divider{
+  grid-column:1/-1;
+  height:1px;
+  margin:0.15rem 0 0.35rem;
+  align-self:center;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent);
+  border:0;
+  border-radius:1px;
+}
 .ret-row-4{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -1331,6 +1340,11 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   border:1px solid rgba(245,158,11,0.35);
 }
 .tier-pill-num{font-family:'Outfit',sans-serif;font-size:1.35rem;font-weight:650;color:var(--amber);line-height:1}
+.tier-pill-stat--scale{
+  background:rgba(0,212,180,0.1);
+  border-color:rgba(0,212,180,0.38);
+}
+.tier-pill-num--scale{color:var(--capacity-green)}
 .tier-pill-lbl{font-size:0.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px}
 .tier-pill-meta{font-size:0.78rem;color:var(--text3)}
 .tier-example-box{

@@ -1240,72 +1240,97 @@ function mrrSharePerClient(clientPrice, setupFee, activeCount, founding) {
   return { mrr, setup, setupPct, mrrPct: founding ? 0.20 : mrrStd };
 }
 
+/** Partner MRR share on combined high-profile net billed MRR: base rate on first $1,500/mo + 35% on the remainder (founding 20% base; standard uses phase MRR %). */
+function highProfileCombinedMrrShare(combinedBilled, activeCount, founding) {
+  const billed = Math.max(0, Number(combinedBilled) || 0);
+  const ENT_MRR = 1500;
+  const { mrrStd } = phaseRates(activeCount);
+  const baseRate = founding ? 0.20 : mrrStd;
+  const below = Math.min(billed, ENT_MRR);
+  const above = Math.max(0, billed - ENT_MRR);
+  return below * baseRate + above * 0.35;
+}
+
 function runCalc() {
   const founding = document.getElementById('calc-founding').value === 'founding';
   const phaseN = Math.max(1, parseInt(document.getElementById('calc-phase-entities').value, 10) || 1);
-  const stdN = Math.max(1, parseInt(document.getElementById('calc-std-entities').value, 10) || 1);
+  const listN = Math.max(0, parseInt(document.getElementById('calc-list-spread-entities')?.value, 10) || 0);
+  const hpCount = Math.max(0, parseInt(document.getElementById('calc-hp-entities')?.value, 10) || 0);
   const tierSel = document.getElementById('calc-tier');
   const [cp, su] = tierSel.value.split('|').map(Number);
   const hpcEl = document.getElementById('calc-hpc-billed');
   const hpcRaw = (hpcEl && hpcEl.value.trim()) || '';
-  const hpcBilled = hpcRaw === '' ? 2000 : Math.max(0, parseFloat(hpcRaw) || 0);
+  const combinedSpend = hpcRaw === '' ? 0 : Math.max(0, parseFloat(hpcRaw) || 0);
 
   const phaseName = phaseN <= 5 ? 'Provisional (1–5)' : phaseN <= 15 ? 'Franchise (6–15)' : 'Elite (16+)';
   const perStdEntity = mrrSharePerClient(cp, su, phaseN, founding);
-  const netStd = stdN * cp;
-  const shareStd = stdN * perStdEntity.mrr;
-  const hpcSetup = Math.max(su, 1500);
-  const perHpc = mrrSharePerClient(hpcBilled, hpcSetup, phaseN, founding);
-  const shareHpc = perHpc.mrr;
+  const netStd = listN * cp;
+  const shareStd = listN * perStdEntity.mrr;
+  const shareHpc = highProfileCombinedMrrShare(combinedSpend, phaseN, founding);
 
   const tierOpt = tierSel.options[tierSel.selectedIndex];
   const tierRaw = (tierOpt && tierOpt.textContent) || 'List tier';
   const tierShort = tierRaw.split('—')[0].trim();
-  const strategyStd = 'Standard — ' + tierShort;
+  const strategyStd = 'List spread — ' + tierShort;
   const esc = _escHtml;
 
   let logicStd;
   if (founding) {
-    logicStd = '20% of $' + netStd.toLocaleString() + '/mo combined net billed (founding; entities on list MRR below Enterprise threshold).';
+    logicStd =
+      '20% × $' +
+      cp +
+      '/mo × ' +
+      listN +
+      ' list-tier entit' +
+      (listN === 1 ? 'y' : 'ies') +
+      ' (founding; net billed below Enterprise threshold per entity).';
   } else {
     logicStd =
       (perStdEntity.mrrPct * 100).toFixed(0) +
       '% × $' +
       cp +
       '/mo × ' +
-      stdN +
+      listN +
       ' entities (standard tier MRR on net billed; phase from book size).';
   }
 
-  const aboveFloor = Math.max(0, hpcBilled - 1500);
+  const aboveFloor = Math.max(0, combinedSpend - 1500);
+  const basePctLabel = founding ? '20%' : (perStdEntity.mrrPct * 100).toFixed(0) + '%';
   let logicHpc;
-  if (hpcBilled <= 1500) {
+  if (combinedSpend <= 0) {
+    logicHpc = 'Enter combined high-profile net billed MRR — share uses base rate on the first $1,500/mo + 35% on any excess (memo path).';
+  } else if (combinedSpend <= 1500) {
     logicHpc =
-      (founding ? '20%' : (perHpc.mrrPct * 100).toFixed(0) + '%') +
+      basePctLabel +
       ' of $' +
-      hpcBilled.toLocaleString() +
-      '/mo net billed — no MRR Enhancement slice until billed MRR exceeds $1,500/mo (memo path).';
+      combinedSpend.toLocaleString() +
+      '/mo combined net billed — no MRR Enhancement slice on MRR until combined billed exceeds $1,500/mo.';
   } else {
     logicHpc =
-      '$1,500/mo at base MRR rate + 35% partner share on $' +
+      basePctLabel +
+      ' on first $1,500/mo + 35% on $' +
       aboveFloor.toLocaleString() +
-      '/mo above the floor (Enterprise MRR Enhancement; memo-qualified). Billed example: $' +
-      hpcBilled.toLocaleString() +
-      '/mo.';
+      '/mo above the floor — $' +
+      combinedSpend.toLocaleString() +
+      '/mo combined across ' +
+      hpCount +
+      ' high-profile entit' +
+      (hpCount === 1 ? 'y' : 'ies') +
+      ' (memo-qualified).';
   }
 
   document.getElementById('calc-results').innerHTML =
-    `<strong>Focus: net billed MRR per billing entity</strong> — phase (Provisional / Franchise / Elite) comes from <strong>total entities on your book</strong>, not from whether you show one high-profile client or many list accounts in the comparison.<br><br>` +
+    `<strong>Focus: net billed MRR per billing entity</strong> — phase (Provisional / Franchise / Elite) comes from <strong>total entities on your book</strong>, not from the comparison rows below.<br><br>` +
     `<strong>Book phase:</strong> ${phaseName} · <strong>${phaseN}</strong> billing entities on file<br>` +
     `<strong>Setup % (phase):</strong> ${(perStdEntity.setupPct * 100).toFixed(0)}% on qualifying setup (after 31-day hold)<br>` +
-    `<strong>Enterprise MRR Enhancement:</strong> On memo-qualified accounts, partner share on MRR <strong>above $1,500/mo</strong> billed includes an extra <strong>35%</strong> on that excess (stacked with the base MRR rate on the portion at or below $1,500/mo per V11.3 / Bible).<br><br>` +
-    `<strong>Standard spread:</strong> ${stdN} entities × $${cp}/mo = <strong>$${netStd.toLocaleString()}/mo</strong> net billed → ~<strong>$${shareStd.toFixed(2)}/mo</strong> your MRR share.<br>` +
-    `<strong>Enterprise high-profile:</strong> 1 entity @ $${hpcBilled.toLocaleString()}/mo net billed → ~<strong>$${shareHpc.toFixed(2)}/mo</strong> your MRR share.`;
+    `<strong>Enterprise MRR Enhancement:</strong> On combined memo-qualified high-profile MRR, partner share is <strong>${founding ? '20%' : 'phase base %'}</strong> on billed MRR <strong>up to $1,500/mo</strong> plus <strong>35%</strong> on MRR <strong>above $1,500/mo</strong> (V11.3 / Bible).<br><br>` +
+    `<strong>List-tier spread:</strong> ${listN} entit${listN === 1 ? 'y' : 'ies'} × $${cp}/mo = <strong>$${netStd.toLocaleString()}/mo</strong> net billed → ~<strong>$${shareStd.toFixed(2)}/mo</strong> your MRR share.<br>` +
+    `<strong>High-profile (combined):</strong> <strong>$${combinedSpend.toLocaleString()}/mo</strong> combined net billed${hpCount ? ` · ${hpCount} entit${hpCount === 1 ? 'y' : 'ies'}` : ''} → ~<strong>$${shareHpc.toFixed(2)}/mo</strong> your MRR share (<strong>High-profile share / mo</strong> in the snapshot).`;
 
   document.getElementById('calc-stats').innerHTML =
     `<div class="stat-box"><div class="stat-val">${phaseN}</div><div class="stat-lbl">Phase · book entities</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${netStd.toLocaleString()}</div><div class="stat-lbl">Standard net billed / mo</div></div>` +
-    `<div class="stat-box"><div class="stat-val">$${shareStd.toFixed(2)}</div><div class="stat-lbl">Standard share / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${netStd.toLocaleString()}</div><div class="stat-lbl">List spread net billed / mo</div></div>` +
+    `<div class="stat-box"><div class="stat-val">$${shareStd.toFixed(2)}</div><div class="stat-lbl">List spread share / mo</div></div>` +
     `<div class="stat-box"><div class="stat-val">$${shareHpc.toFixed(2)}</div><div class="stat-lbl">High-profile share / mo</div></div>`;
 
   const hpcBody = document.getElementById('hpc-compare-body');
@@ -1316,7 +1341,7 @@ function runCalc() {
       esc(strategyStd) +
       '</td>' +
       '<td data-label="Billing entities">' +
-      stdN +
+      listN +
       '</td>' +
       '<td data-label="Net billed (client MRR)">$' +
       netStd.toLocaleString() +
@@ -1329,11 +1354,13 @@ function runCalc() {
       '</td></tr>' +
       '<tr class="row-hpc">' +
       '<td data-label="Strategy">' +
-      esc('Enterprise hybrid (1 high-profile client)') +
+      esc('Enterprise high-profile (combined memo path)') +
       '</td>' +
-      '<td data-label="Billing entities">1</td>' +
+      '<td data-label="Billing entities">' +
+      hpCount +
+      '</td>' +
       '<td data-label="Net billed (client MRR)">$' +
-      hpcBilled.toLocaleString() +
+      combinedSpend.toLocaleString() +
       '/mo</td>' +
       '<td data-label="Est. your MRR share"><strong>$' +
       shareHpc.toFixed(2) +
@@ -1348,20 +1375,20 @@ function runCalc() {
     const delta = shareHpc - shareStd;
     if (delta > 0.005) {
       deltaEl.textContent =
-        'Delta: the single Enterprise high-profile client yields about $' +
+        'Delta: the combined high-profile memo path yields about $' +
         delta.toFixed(2) +
-        '/mo more estimated MRR share than this spread list-tier scenario ($' +
+        '/mo more estimated MRR share than this list-tier spread ($' +
         shareHpc.toFixed(2) +
         ' vs $' +
         shareStd.toFixed(2) +
         ').';
     } else if (delta < -0.005) {
       deltaEl.textContent =
-        'Delta: the spread standard scenario yields about $' +
+        'Delta: the list-tier spread yields about $' +
         Math.abs(delta).toFixed(2) +
-        '/mo more estimated share than the high-profile path — adjust net billed MRR or entity count to match your pipeline.';
+        '/mo more estimated share than the combined high-profile path — adjust net billed MRR or entity counts to match your pipeline.';
     } else {
-      deltaEl.textContent = 'Roughly the same estimated MRR share on these inputs — change billed MRR or the standard entity count to see separation.';
+      deltaEl.textContent = 'Roughly the same estimated MRR share on these inputs — change combined high-profile MRR or list-tier entity count to see separation.';
     }
   }
 
@@ -1372,10 +1399,10 @@ function runCalc() {
   const ySnap = document.getElementById('yearly-snapshot');
   if (ySnap) {
     ySnap.innerHTML =
-      '<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · client net billed / yr</div><div class="ys-val">$' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">List spread · client net billed / yr</div><div class="ys-val">$' +
       Math.round(yNet).toLocaleString() +
       '</div></div>' +
-      '<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · your MRR share / yr</div><div class="ys-val">$' +
+      '<div class="yearly-snapshot-item"><div class="ys-lbl">List spread · your MRR share / yr</div><div class="ys-val">$' +
       Math.round(yShareStd).toLocaleString() +
       '</div></div>' +
       '<div class="yearly-snapshot-item"><div class="ys-lbl">High-profile · your MRR share / yr</div><div class="ys-val">$' +
@@ -1409,7 +1436,7 @@ function maskTierSelects() {
 
 function applyEntFieldMask() {
   const lab = document.getElementById('calc-hpc-label');
-  if (lab) lab.textContent = 'Enterprise high-profile — net billed MRR ($/mo, memo path)';
+  if (lab) lab.textContent = 'Combined high-profile net billed MRR ($/mo, memo path)';
 }
 
 function copyEl(id) {
