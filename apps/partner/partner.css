@@ -454,28 +454,38 @@ button.partner-menu-item--danger:focus-visible{
     align-items:center;
     justify-content:flex-start;
     align-self:center;
-    gap:6px;
+    gap:4px;
     min-width:0;
     flex:0 1 auto;
+    max-width:calc(100% - 8px - min(190px,50vw));
     overflow:visible;
-    margin-right:0;
-    padding-left:6px;
+    margin-right:auto;
+    padding-left:4px;
+    padding-right:4px;
   }
-  .header-capacity-left .traffic-label--header{flex-shrink:0}
   .header-capacity-left .traffic-lights{
+    order:-1;
     margin-left:0;
+    margin-right:0;
     flex-shrink:0;
+    gap:4px;
+  }
+  .header-capacity-left .traffic-label--header{
+    flex-shrink:0;
+    order:0;
+    margin-left:0;
   }
   .partner-menu-wrap{
     margin-left:auto;
     flex-shrink:1;
+    flex-grow:0;
     min-width:0;
-    max-width:min(200px,52vw);
+    max-width:min(190px,50vw);
   }
   .header-capacity-cluster .traffic-dot{
-    width:24px;
-    height:24px;
-    font-size:0.6rem;
+    width:22px;
+    height:22px;
+    font-size:0.55rem;
   }
   .traffic-label--header{font-size:0.52rem;flex-shrink:0}
   .traffic-caption--header{

@@ -1,8 +1,8 @@
 /**
  * Partner portal bundle. Vault (purple UI) uses localStorage keys pp_vault_*,
  * pp_ledger_v1, pp_logic_briefs only — never send those payloads over the network.
+ * Loaded as type="module"; inline handlers use globalThis exports at end of file.
  */
-'use strict';
 
 function readPartnerRuntimeConfig() {
   const b = document.body;
@@ -518,19 +518,26 @@ function getIntakeStrategicTapValue(radioGroupName) {
   return document.querySelector(`input[name="${radioGroupName}"]:checked`)?.value ?? null;
 }
 
-function getSelectedLeakKeysForIntake() {
-  const o = loadLeakState();
-  return Object.keys(o).filter((k) => o[k]);
+/** DOM truth: all `.leak-tile.is-on` under the intake form (friction keys + literacy/internet taps). */
+function gatherSelectedLeaksFromDom() {
+  const nodes = document.querySelectorAll('#intake-handoff-form .leak-tile.is-on');
+  const out = [];
+  nodes.forEach((el) => {
+    if (el.dataset.leak) out.push(el.dataset.leak);
+    else if (el.dataset.intakeRadio && el.dataset.intakeRadioValue) {
+      out.push(`${el.dataset.intakeRadio}:${el.dataset.intakeRadioValue}`);
+    }
+  });
+  return out;
 }
 
-async function submitIntake(ev) {
-  if (ev) ev.preventDefault();
+async function executeIntakeHandoff() {
   const form = document.getElementById('intake-handoff-form');
   const err = document.getElementById('intake-err');
   const stampEl = document.getElementById('intake-ack-stamp');
   const agreementOk = !!document.getElementById('agreement-checkbox')?.checked;
   if (!agreementOk) {
-    alert('Confirm the agreement checkbox before submitting your strategic intake.');
+    alert('Legal Breach: Agreement Required');
     return;
   }
   if (form && !form.checkValidity()) {
@@ -553,7 +560,7 @@ async function submitIntake(ev) {
   const internetStatus = getIntakeStrategicTapValue('intake-internet');
   const softwareStackDetails = document.getElementById('stack-details')?.value.trim() || '';
   const optionalNotes = document.getElementById('optional-notes')?.value.trim() || '';
-  const selectedLeaks = getSelectedLeakKeysForIntake();
+  const selectedLeaks = gatherSelectedLeaksFromDom();
   const payload = {
     company: clientName,
     dealValue: Number.isFinite(dealValueNum) ? dealValueNum : null,
@@ -622,8 +629,21 @@ async function submitIntake(ev) {
     return;
   }
 
-  showToast('DEAL LOGGED', true);
+  showToast('STRATEGIC INTAKE COMPLETE', true);
   resetIntakeFormAfterSuccess();
+}
+
+let __intakeHandshakeInFlight = false;
+async function intakeHandoffKillSwitch(e) {
+  e.preventDefault();
+  console.log('SUBMIT CLICKED');
+  if (__intakeHandshakeInFlight) return;
+  __intakeHandshakeInFlight = true;
+  try {
+    await executeIntakeHandoff();
+  } finally {
+    __intakeHandshakeInFlight = false;
+  }
 }
 
 let ledgerRows = [];
@@ -1318,9 +1338,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadLedger();
   loadBrief();
   initIntakeTapHandlers();
-  document.getElementById('intake-handoff-form')?.addEventListener('submit', submitIntake);
-  document.getElementById('intake-handoff-form')?.addEventListener('input', saveIntakeDraft);
-  document.getElementById('intake-handoff-form')?.addEventListener('change', (e) => {
+  const intakeFormEl = document.getElementById('intake-handoff-form');
+  const intakeSubmitBtn = document.getElementById('intake-submit-btn');
+  intakeFormEl?.addEventListener('submit', (ev) => {
+    void intakeHandoffKillSwitch(ev);
+  });
+  intakeSubmitBtn?.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    void intakeHandoffKillSwitch(ev);
+  });
+  intakeFormEl?.addEventListener('input', saveIntakeDraft);
+  intakeFormEl?.addEventListener('change', (e) => {
     if (e.target && e.target.id === 'current-software') updateIntakeFrictionHint();
     else updateIntakeStackOtherWrap();
     saveIntakeDraft();
@@ -1340,4 +1368,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadVaultGoals();
   loadVaultExtras();
   runCalc();
+});
+
+Object.assign(globalThis, {
+  go,
+  runScaleTracker,
+  runCalc,
+  runRetirement,
+  runLegacy,
+  onIntakeVerticalChange,
+  ledgerAddRow,
+  ledgerDel,
+  buildMemo,
+  copyEl,
+  downloadStub,
+  exportVaultCsv,
+  roloAdd,
+  roloDel,
+  saveVaultMeet,
+  saveVaultFollow,
+  saveVaultGoals,
+  briefAdd,
+  briefDel,
+  supportResetClientBook,
+  toggleLeak
 });
