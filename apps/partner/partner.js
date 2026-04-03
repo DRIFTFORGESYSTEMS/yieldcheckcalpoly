@@ -1647,8 +1647,8 @@ function runCalc() {
     resultsEl.innerHTML =
       `<strong>Book phase:</strong> ${phaseName} · <strong>${phaseN}</strong> billing entities (list tiers + high-profile rows with MRR)<br>` +
       `<strong>Setup % (phase):</strong> ${(setupPct * 100).toFixed(0)}% on qualifying setup (after 31-day hold)<br><br>` +
-      `<strong>Standard profile</strong> — <strong>${fmtEconomicsMoney(standardNetBilled, dm)}</strong> net billed / mo → your share <strong>${fmtEconomicsMoney(standardShareTotal, dm)}</strong> / mo<br>` +
-      `<strong>High profile</strong> — <strong>${fmtEconomicsMoney(hpNetBilled, dm)}</strong> net billed / mo → your share <strong>${fmtEconomicsMoney(hpShareTotal, dm)}</strong> / mo ` +
+      `<strong>Standard Total</strong> / mo: <strong>${fmtEconomicsMoney(standardShareTotal, dm)}</strong><br>` +
+      `<strong>High Profile Total</strong> / mo: <strong>${fmtEconomicsMoney(hpShareTotal, dm)}</strong> ` +
       `(base slice <strong>${fmtEconomicsMoney(hpBaseSum, dm)}</strong> + 35% overage <strong>${fmtEconomicsMoney(hpOverSum, dm)}</strong>)`;
   }
 
@@ -1665,10 +1665,9 @@ function runCalc() {
       `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(tierShares.commercial, dm)}</div><div class="stat-lbl">Commercial</div></div>` +
       `</div></div>` +
       `<div class="economics-stat-section economics-stat-section--std">` +
-      `<div class="economics-stat-h economics-stat-h--std">Standard · book totals / mo</div>` +
-      `<div class="stats-grid stats-grid--std-pair">` +
-      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(standardNetBilled, dm)}</div><div class="stat-lbl">Net billed</div></div>` +
-      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(standardShareTotal, dm)}</div><div class="stat-lbl">Your share</div></div>` +
+      `<div class="economics-stat-h economics-stat-h--std">Standard · total / mo</div>` +
+      `<div class="stats-grid stats-grid--std-single">` +
+      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(standardShareTotal, dm)}</div><div class="stat-lbl">Standard Total</div></div>` +
       `</div></div></div>` +
       `<div class="economics-stat-group economics-stat-group--hp">` +
       `<div class="economics-stat-section economics-stat-section--hp">` +
@@ -1676,7 +1675,7 @@ function runCalc() {
       `<div class="stats-grid stats-grid--hp-triple">` +
       `<div class="stat-box stat-box--hp"><div class="stat-val stat-val--hp">${fmtEconomicsMoney(hpBaseSum, dm)}</div><div class="stat-lbl stat-lbl--hp">Base slice</div></div>` +
       `<div class="stat-box stat-box--hp"><div class="stat-val stat-val--hp">${fmtEconomicsMoney(hpOverSum, dm)}</div><div class="stat-lbl stat-lbl--hp">35% overage</div></div>` +
-      `<div class="stat-box stat-box--hp"><div class="stat-val stat-val--hp">${fmtEconomicsMoney(hpShareTotal, dm)}</div><div class="stat-lbl stat-lbl--hp">HP share</div></div>` +
+      `<div class="stat-box stat-box--hp"><div class="stat-val stat-val--hp">${fmtEconomicsMoney(hpShareTotal, dm)}</div><div class="stat-lbl stat-lbl--hp">High Profile Total</div></div>` +
       `</div></div></div>`;
   }
 
@@ -1703,15 +1702,14 @@ function runCalc() {
   if (deltaEl) {
     const delta = hpShareTotal - standardShareTotal;
     if (delta > 0.005) {
-      deltaEl.textContent = `Delta: high profile totals ${fmtEconomicsMoney(delta, dm)} / mo more estimated share than standard list tiers (${fmtEconomicsMoney(hpShareTotal, dm)} vs ${fmtEconomicsMoney(standardShareTotal, dm)}).`;
+      deltaEl.textContent = `Delta: High Profile Total is ${fmtEconomicsMoney(delta, dm)} / mo higher than Standard Total (${fmtEconomicsMoney(hpShareTotal, dm)} vs ${fmtEconomicsMoney(standardShareTotal, dm)}).`;
     } else if (delta < -0.005) {
-      deltaEl.textContent = `Delta: standard profile ${fmtEconomicsMoney(Math.abs(delta), dm)} / mo more than high profile on these inputs.`;
+      deltaEl.textContent = `Delta: Standard Total is ${fmtEconomicsMoney(Math.abs(delta), dm)} / mo higher than High Profile Total on these inputs.`;
     } else {
-      deltaEl.textContent = 'Standard and high-profile totals are roughly equal on these inputs — adjust counts or MRR to see separation.';
+      deltaEl.textContent = 'Standard Total and High Profile Total are roughly equal on these inputs — adjust counts or MRR to see separation.';
     }
   }
 
-  const yStdNet = standardNetBilled * 12;
   const yStdShare = standardShareTotal * 12;
   const yHpBase = hpBaseSum * 12;
   const yHpOver = hpOverSum * 12;
@@ -1722,19 +1720,18 @@ function runCalc() {
       `<div class="yearly-snapshot-stack">` +
       `<div class="yearly-snapshot-group yearly-snapshot-group--std">` +
       `<div class="economics-stat-h economics-stat-h--std">Standard · annualized (MRR × 12)</div>` +
-      `<div class="yearly-snapshot-grid yearly-snapshot-grid--pair">` +
-      `<div class="yearly-snapshot-item yearly-snapshot-item--std"><div class="ys-lbl">Net billed / yr</div><div class="ys-val ys-val--std">${fmtEconomicsMoney(yStdNet, dm)}</div></div>` +
-      `<div class="yearly-snapshot-item yearly-snapshot-item--std"><div class="ys-lbl">Your share / yr</div><div class="ys-val ys-val--std">${fmtEconomicsMoney(yStdShare, dm)}</div></div>` +
+      `<div class="yearly-snapshot-grid yearly-snapshot-grid--single">` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--std"><div class="ys-lbl">Standard Total / yr</div><div class="ys-val ys-val--std">${fmtEconomicsMoney(yStdShare, dm)}</div></div>` +
       `</div></div>` +
       `<div class="yearly-snapshot-group yearly-snapshot-group--hp">` +
       `<div class="economics-stat-h economics-stat-h--hp">High profile · annualized (MRR × 12)</div>` +
       `<div class="yearly-snapshot-grid yearly-snapshot-grid--triple">` +
       `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">Base slice / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpBase, dm)}</div></div>` +
       `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">35% overage / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpOver, dm)}</div></div>` +
-      `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">Total HP share / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpShare, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">High Profile Total / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpShare, dm)}</div></div>` +
       `</div></div>` +
       `<div class="yearly-snapshot-group yearly-snapshot-group--delta">` +
-      `<div class="yearly-snapshot-item yearly-snapshot-item--delta"><div class="ys-lbl">Delta (HP share − std share) / yr</div><div class="ys-val ys-val--delta">${fmtEconomicsMoney(yHpShare - yStdShare, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--delta"><div class="ys-lbl">Delta (High Profile Total − Standard Total) / yr</div><div class="ys-val ys-val--delta">${fmtEconomicsMoney(yHpShare - yStdShare, dm)}</div></div>` +
       `</div></div>`;
   }
 }
