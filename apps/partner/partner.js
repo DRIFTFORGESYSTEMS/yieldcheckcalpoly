@@ -49,7 +49,8 @@ function getSupabaseConfig() {
 }
 
 /**
- * Fallback: `window._env_` (DigitalOcean), `data-supabase-*` on body, `__DF_PARTNER_RUNTIME__`.
+ * Fallback: `window._env_` (DigitalOcean), `data-supabase-*` on body, `__DF_PARTNER_RUNTIME__`,
+ * then hardcoded partner project so preview hosts and alternate domains still get a client.
  */
 function readSupabaseConnection() {
   const hard = getSupabaseConfig();
@@ -58,18 +59,29 @@ function readSupabaseConnection() {
   const env =
     typeof window !== 'undefined' && window._env_ && typeof window._env_ === 'object' ? window._env_ : {};
   const cfg = readPartnerRuntimeConfig();
-  const url = String(env.SUPABASE_URL ?? cfg.supabaseUrl ?? '')
+  let url = String(env.SUPABASE_URL ?? cfg.supabaseUrl ?? '')
     .trim()
     .replace(/\/$/, '');
-  const anonKey = String(env.SUPABASE_ANON_KEY ?? cfg.supabaseAnonKey ?? '').trim();
+  let anonKey = String(env.SUPABASE_ANON_KEY ?? cfg.supabaseAnonKey ?? '').trim();
+  if (!url) url = HARDCODED_PARTNER_SUPABASE_URL.replace(/\/$/, '');
+  if (!anonKey) anonKey = String(HARDCODED_PARTNER_SUPABASE_ANON_KEY).trim();
   return { url, anonKey };
+}
+
+function getSupabaseUmdModule() {
+  const g = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : undefined;
+  if (!g) return undefined;
+  return g.supabase;
 }
 
 function createSupabaseBrowserClient() {
   const { url, anonKey } = readSupabaseConnection();
   if (!url || !anonKey) return null;
-  const mod = typeof window !== 'undefined' ? window.supabase : undefined;
-  if (!mod || typeof mod.createClient !== 'function') return null;
+  const mod = getSupabaseUmdModule();
+  if (!mod || typeof mod.createClient !== 'function') {
+    console.warn('[DF Partner] supabase UMD missing — load @supabase/supabase-js before partner.js');
+    return null;
+  }
   try {
     const client = mod.createClient(url, anonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
