@@ -632,14 +632,16 @@ async function executeIntakeHandoff() {
       agreement_confirmed: true
     };
     const payload = masterRow;
-    console.log('PAYLOAD PREPARED:', payload);
+    /* If SENDING appears but Network has no request to Supabase REST, window.supabase / createClient failed or sb is stale. */
+    console.log('SENDING TO SUPABASE:', payload);
     const { data, error } = await sb.from(PARTNER_INTAKES_TABLE).insert([payload]).select();
     console.log('SUPABASE RESPONSE:', { data, error });
     if (error) {
-      alert(error.message || String(error));
+      console.error('VAULT REJECTION:', error);
+      alert('Vault Error: ' + (error.message || String(error)));
       return;
     }
-    showToast('Deal submitted', true);
+    showToast('DEAL SECURED', true);
     resetIntakeFormAfterSuccess();
     return;
   }
