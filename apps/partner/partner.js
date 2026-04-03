@@ -1730,9 +1730,7 @@ function runCalc() {
       `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">35% overage / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpOver, dm)}</div></div>` +
       `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">High Profile Total / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpShare, dm)}</div></div>` +
       `</div></div>` +
-      `<div class="yearly-snapshot-group yearly-snapshot-group--delta">` +
-      `<div class="yearly-snapshot-item yearly-snapshot-item--delta"><div class="ys-lbl">Delta (High Profile Total − Standard Total) / yr</div><div class="ys-val ys-val--delta">${fmtEconomicsMoney(yHpShare - yStdShare, dm)}</div></div>` +
-      `</div></div>`;
+      `</div>`;
   }
 }
 

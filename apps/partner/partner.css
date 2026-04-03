@@ -744,11 +744,27 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
   margin-top:6px;
 }
 .calc-results-annualized{
-  margin-top:1.5rem;
-  padding-top:1.35rem;
+  margin-top:1rem;
+  padding-top:1rem;
   border-top:1px solid rgba(255,255,255,0.1);
 }
-.calc-results-annualized .sec-head{margin-bottom:10px}
+.calc-results-annualized .sec-head{margin:0 0 8px}
+.calc-results-annualized .sec-head--compact{
+  font-size:0.72rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--text3);
+  font-family:'JetBrains Mono',monospace;
+  margin-bottom:8px;
+}
+.yearly-snapshot-root--nested{margin-top:0}
+.yearly-snapshot-root--nested .yearly-snapshot-stack{gap:10px}
+.yearly-snapshot-root--nested .yearly-snapshot-group{padding:12px 14px 14px}
+.yearly-snapshot-root--nested .economics-stat-h{margin-bottom:6px}
+.yearly-snapshot-root--nested .yearly-snapshot-item{min-height:4.75rem;padding:12px 14px}
+@media(max-width:900px){
+  .yearly-snapshot-root--nested .yearly-snapshot-grid--triple{grid-template-columns:1fr}
+}
 .hpc-table-scroll{
   width:100%;
   max-width:100%;
@@ -1230,11 +1246,6 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   border:1px solid rgba(168,85,247,0.38);
   background:linear-gradient(165deg,rgba(168,85,247,0.1),rgba(8,10,18,0.75));
 }
-.yearly-snapshot-group--delta{
-  padding:0;
-  border:none;
-  background:transparent;
-}
 .yearly-snapshot-grid--pair{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1277,17 +1288,11 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   border-color:rgba(168,85,247,0.35);
   background:linear-gradient(145deg,rgba(168,85,247,0.1),rgba(8,10,18,0.65));
 }
-.yearly-snapshot-item--delta{
-  min-height:0;
-  border:1px solid rgba(255,255,255,0.1);
-  background:rgba(8,10,18,0.5);
-}
 .yearly-snapshot-item .ys-lbl{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;font-family:'JetBrains Mono',monospace}
 .ys-lbl--hp{color:#a5b4fc}
 .yearly-snapshot-item .ys-val{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
 .ys-val--std{color:var(--amber)}
 .ys-val--hp{color:#ddd6fe}
-.ys-val--delta{color:var(--white)}
 .marketplace-card{
   border:1px solid rgba(56,189,248,0.28);
   background:linear-gradient(155deg,rgba(56,189,248,0.1) 0%,rgba(245,158,11,0.06) 50%,rgba(8,12,22,0.75) 100%);
