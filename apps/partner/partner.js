@@ -679,6 +679,14 @@ async function executeIntakeHandoff() {
     return;
   }
   err?.classList.remove('show');
+  const primaryContact = (document.getElementById('intake-name')?.value ?? '').trim();
+  const contactEmail = (document.getElementById('intake-em')?.value ?? '').trim();
+  if (!primaryContact || !contactEmail) {
+    showToast('INTAKE FAILED: CONTACT DATA REQUIRED', false);
+    return;
+  }
+  const tierRaw = (document.getElementById('intake-tier')?.value ?? '').trim();
+  const targetTier = tierRaw || 'Core';
   const iso = new Date().toISOString();
   if (stampEl) {
     stampEl.textContent = 'Attestation timestamp (UTC): ' + iso;
@@ -698,9 +706,9 @@ async function executeIntakeHandoff() {
   const payload = {
     company: clientName,
     dealValue: Number.isFinite(dealValueNum) ? dealValueNum : null,
-    contact: (document.getElementById('intake-name')?.value ?? '').trim(),
-    email: (document.getElementById('intake-em')?.value ?? '').trim(),
-    tier: document.getElementById('intake-tier')?.value,
+    contact: primaryContact,
+    email: contactEmail,
+    tier: targetTier,
     notes: optionalNotes,
     leakingFriction: loadLeakState(),
     strategicGates: {
@@ -754,6 +762,9 @@ async function executeIntakeHandoff() {
     const masterRow = {
       client_name: clientName,
       deal_value: dealValueNum,
+      primary_contact: primaryContact,
+      contact_email: contactEmail,
+      target_tier: targetTier,
       selected_leaks: selectedLeaks,
       industry_vertical: vertical || null,
       tech_count: document.getElementById('tech-count')?.value ?? null,
