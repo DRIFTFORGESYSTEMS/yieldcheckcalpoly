@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AUDIT_META, SECTIONS, allItemIds } from "./auditData";
 import {
-  AUDIT_META,
-  CHOICE_LABELS,
-  SECTIONS,
-  type ChecklistChoice,
-  allItemIds,
-} from "./auditData";
+  buildMimicOptions,
+  type AnswerKey,
+  isCorrectSelection,
+} from "./optionBuilder";
 
-const STORAGE_KEY = "yieldlist-module1-coachella-2026";
+const STORAGE_KEY = "yieldlist-module1-coachella-2026-v2";
 
-function loadState(): Record<string, ChecklistChoice | undefined> {
+function loadState(): Record<string, AnswerKey | undefined> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
     const p = JSON.parse(raw) as Record<string, string>;
-    const out: Record<string, ChecklistChoice | undefined> = {};
+    const out: Record<string, AnswerKey | undefined> = {};
     for (const id of allItemIds()) {
       const v = p[id];
-      if (v === "yes" || v === "partial" || v === "no" || v === "na") out[id] = v;
+      if (v === "correct" || v === "decoy1" || v === "decoy2" || v === "decoy3") {
+        out[id] = v;
+      }
     }
     return out;
   } catch {
@@ -26,8 +27,8 @@ function loadState(): Record<string, ChecklistChoice | undefined> {
 }
 
 export default function App() {
-  const [answers, setAnswers] = useState<Record<string, ChecklistChoice | undefined>>(
-    () => loadState()
+  const [answers, setAnswers] = useState<Record<string, AnswerKey | undefined>>(() =>
+    loadState()
   );
 
   useEffect(() => {
@@ -45,7 +46,16 @@ export default function App() {
     [answers]
   );
 
-  const setChoice = useCallback((id: string, c: ChecklistChoice) => {
+  const correctCount = useMemo(
+    () =>
+      allItemIds().filter((id) => {
+        const a = answers[id];
+        return a != null && isCorrectSelection(a);
+      }).length,
+    [answers]
+  );
+
+  const setChoice = useCallback((id: string, c: AnswerKey) => {
     setAnswers((prev) => ({ ...prev, [id]: c }));
   }, []);
 
@@ -59,6 +69,7 @@ export default function App() {
       meta: AUDIT_META,
       completedAt: new Date().toISOString(),
       answers,
+      score: { correct: correctCount, total },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -68,7 +79,7 @@ export default function App() {
     a.download = "module1-audit-coachella-2026.json";
     a.click();
     URL.revokeObjectURL(a.href);
-  }, [answers]);
+  }, [answers, correctCount, total]);
 
   const pct = total ? Math.round((answered / total) * 100) : 0;
 
@@ -93,15 +104,20 @@ export default function App() {
               <div className="progress-fill" style={{ width: `${pct}%` }} />
             </div>
           </div>
+          {answered > 0 ? (
+            <p className="score-line" aria-live="polite">
+              Responses matching audit file: {correctCount} / {answered} selected
+            </p>
+          ) : null}
         </div>
       </header>
 
       <main className="main">
         <p className="disclaimer">
-          Requirement text in the original Word file is mostly embedded as images; prompts below
-          are written to match the{" "}
-          <strong>filled responses</strong> extracted from that document. Use{" "}
-          <em>Reference (Mar 2026)</em> to compare with the completed audit.
+          Each question lists four realistic audit-style responses. One option matches the completed
+          March 2026 audit record; the others are similar in tone but incorrect. Requirement wording
+          in the source Word file was mostly embedded as images, so prompts are paraphrased to align
+          with those records.
         </p>
 
         {SECTIONS.map((section) => (
@@ -114,34 +130,36 @@ export default function App() {
             </div>
 
             <ul className="card-list">
-              {section.items.map((item, idx) => (
-                <li key={item.id} className="card">
-                  <div className="card-top">
-                    <span className="item-index">{idx + 1}</span>
-                    <p className="item-prompt">{item.prompt}</p>
-                  </div>
-                  <details className="reference">
-                    <summary>Reference (Mar 2026)</summary>
-                    <p>{item.referenceResponse}</p>
-                  </details>
-                  <fieldset className="choices">
-                    <legend className="sr-only">Response for {item.prompt}</legend>
-                    {(Object.keys(CHOICE_LABELS) as ChecklistChoice[]).map((c) => (
-                      <label key={c} className={`choice ${answers[item.id] === c ? "selected" : ""}`}>
-                        <input
-                          type="radio"
-                          name={item.id}
-                          value={c}
-                          checked={answers[item.id] === c}
-                          onChange={() => setChoice(item.id, c)}
-                        />
-                        <span className="choice-ui" aria-hidden="true" />
-                        <span className="choice-text">{CHOICE_LABELS[c]}</span>
-                      </label>
-                    ))}
-                  </fieldset>
-                </li>
-              ))}
+              {section.items.map((item, idx) => {
+                const options = buildMimicOptions(item.referenceResponse, item.id);
+                return (
+                  <li key={item.id} className="card">
+                    <div className="card-top">
+                      <span className="item-index">{idx + 1}</span>
+                      <p className="item-prompt">{item.prompt}</p>
+                    </div>
+                    <fieldset className="choices">
+                      <legend className="sr-only">Response for {item.prompt}</legend>
+                      {options.map((opt) => (
+                        <label
+                          key={opt.key}
+                          className={`choice ${answers[item.id] === opt.key ? "selected" : ""}`}
+                        >
+                          <input
+                            type="radio"
+                            name={item.id}
+                            value={opt.key}
+                            checked={answers[item.id] === opt.key}
+                            onChange={() => setChoice(item.id, opt.key)}
+                          />
+                          <span className="choice-ui" aria-hidden="true" />
+                          <span className="choice-text">{opt.label}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}

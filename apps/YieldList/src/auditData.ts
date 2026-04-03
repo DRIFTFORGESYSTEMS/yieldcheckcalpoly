@@ -5,15 +5,6 @@
  * are aligned to the filled responses captured from the document XML.
  */
 
-export type ChecklistChoice = "yes" | "partial" | "no" | "na";
-
-export const CHOICE_LABELS: Record<ChecklistChoice, string> = {
-  yes: "Yes — compliant",
-  partial: "Partial — action needed",
-  no: "No — non-compliant",
-  na: "N/A",
-};
-
 export interface AuditItem {
   id: string;
   prompt: string;
