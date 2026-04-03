@@ -565,7 +565,8 @@ async function executeIntakeHandoff() {
   const vertical = document.getElementById('industry-gate')?.value ?? '';
   const clientName = (document.getElementById('intake-co')?.value ?? '').trim();
   const dealRaw = document.getElementById('intake-deal-value')?.value;
-  const dealValueNum = parseFloat(String(dealRaw ?? '').replace(/,/g, ''), 10);
+  const dealValueSanitized = String(dealRaw ?? '').replace(/[^0-9.]/g, '');
+  const dealValueNum = Number(dealValueSanitized);
   const techLiteracy = getIntakeStrategicTapValue('intake-literacy');
   const internetStatus = getIntakeStrategicTapValue('intake-internet');
   const softwareStackDetails = (document.getElementById('stack-details')?.value ?? '').trim();
@@ -616,6 +617,7 @@ async function executeIntakeHandoff() {
       alert('Deal value must be a valid number.');
       return;
     }
+    /* Do not send partner_id — DB default / trigger uses auth.uid() */
     const masterRow = {
       client_name: clientName,
       deal_value: dealValueNum,
@@ -631,17 +633,19 @@ async function executeIntakeHandoff() {
     };
     const payload = masterRow;
     console.log('PAYLOAD PREPARED:', payload);
-    const { error } = await sb.from(PARTNER_INTAKES_TABLE).insert([payload]);
+    const { data, error } = await sb.from(PARTNER_INTAKES_TABLE).insert([payload]).select();
+    console.log('SUPABASE RESPONSE:', { data, error });
     if (error) {
       alert(error.message || String(error));
       return;
     }
-    showToast('STRATEGIC INTAKE COMPLETE', true);
+    showToast('Deal submitted', true);
     resetIntakeFormAfterSuccess();
     return;
   }
 
-  showToast('STRATEGIC INTAKE COMPLETE', true);
+  console.warn('[DF Partner] Supabase client unavailable — partner_intakes not updated (check host + keys).');
+  showToast('Saved locally only — Supabase not connected', false);
   resetIntakeFormAfterSuccess();
 }
 
@@ -974,7 +978,7 @@ function showToast(msg, ok) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  if (ok) t.style.borderColor = 'rgba(0,212,180,0.4)';
+  t.style.borderColor = ok ? 'rgba(0,212,180,0.4)' : 'rgba(255,45,107,0.45)';
   setTimeout(() => t.classList.remove('show'), 2200);
 }
 
