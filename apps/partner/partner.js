@@ -103,6 +103,24 @@ function getSupabaseClient() {
 
 const PARTNER_INTAKES_TABLE = 'partner_intakes';
 
+/**
+ * partner_intakes RLS is scoped to role `authenticated`; inserts must use a user JWT.
+ */
+async function ensurePartnerAuthSession(sb) {
+  if (!sb || typeof sb.auth?.getSession !== 'function') return null;
+  let {
+    data: { session },
+    error: getErr
+  } = await sb.auth.getSession();
+  if (getErr) console.warn('[DF Partner] getSession', getErr.message);
+  if (!session && typeof sb.auth.refreshSession === 'function') {
+    const { data: ref, error: refErr } = await sb.auth.refreshSession();
+    if (refErr) console.warn('[DF Partner] refreshSession', refErr.message);
+    session = ref?.session ?? null;
+  }
+  return session || null;
+}
+
 async function syncIntakeHandoffToSupabase(payload, cfg) {
   const sb = getSupabaseClient();
   if (!sb || !cfg?.intakeTable) return;
@@ -629,6 +647,16 @@ async function executeIntakeHandoff() {
       alert('Deal value must be a valid number.');
       return;
     }
+    const session = await ensurePartnerAuthSession(sb);
+    if (!session) {
+      const gate = document.getElementById('login-gate');
+      if (gate) gate.hidden = false;
+      localStorage.removeItem(LS_LOGIN_UNTIL);
+      alert(
+        'Sign in with your partner Supabase account to submit intakes. Row-level security requires an active authenticated session.'
+      );
+      return;
+    }
     /* Do not send partner_id — DB default / trigger uses auth.uid() */
     const masterRow = {
       client_name: clientName,
@@ -650,7 +678,17 @@ async function executeIntakeHandoff() {
     console.log('SUPABASE RESPONSE:', { data, error });
     if (error) {
       console.error('VAULT REJECTION:', error);
-      alert('Vault Error: ' + (error.message || String(error)));
+      const msg = error.message || String(error);
+      if (/row-level security/i.test(msg)) {
+        localStorage.removeItem(LS_LOGIN_UNTIL);
+        const gate = document.getElementById('login-gate');
+        if (gate) gate.hidden = false;
+        alert(
+          'Vault Error: Session not accepted for insert. Please sign out, sign in again with your partner email, then resubmit.'
+        );
+        return;
+      }
+      alert('Vault Error: ' + msg);
       return;
     }
     showToast('DEAL SECURED', true);
