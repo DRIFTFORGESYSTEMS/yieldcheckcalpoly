@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+_docx_extract
+_audit.zip
+_extracted.md
