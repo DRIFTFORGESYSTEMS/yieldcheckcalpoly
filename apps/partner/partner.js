@@ -520,14 +520,23 @@ function getIntakeStrategicTapValue(radioGroupName) {
 
 /** DOM truth: all `.leak-tile.is-on` under the intake form (friction keys + literacy/internet taps). */
 function gatherSelectedLeaksFromDom() {
-  const nodes = document.querySelectorAll('#intake-handoff-form .leak-tile.is-on');
+  const form = document.getElementById('intake-handoff-form');
+  if (!form) return [];
   const out = [];
-  nodes.forEach((el) => {
-    if (el.dataset.leak) out.push(el.dataset.leak);
-    else if (el.dataset.intakeRadio && el.dataset.intakeRadioValue) {
-      out.push(`${el.dataset.intakeRadio}:${el.dataset.intakeRadioValue}`);
-    }
-  });
+  try {
+    form.querySelectorAll('.leak-tile.is-on').forEach((el) => {
+      if (!el || !el.dataset) return;
+      const leak = el.dataset.leak;
+      const ir = el.dataset.intakeRadio;
+      const irv = el.dataset.intakeRadioValue;
+      if (leak) out.push(String(leak));
+      else if (ir != null && ir !== '' && irv != null && irv !== '') {
+        out.push(`${String(ir)}:${String(irv)}`);
+      }
+    });
+  } catch (e) {
+    console.warn('[DF Partner] gatherSelectedLeaksFromDom', e);
+  }
   return out;
 }
 
@@ -535,7 +544,8 @@ async function executeIntakeHandoff() {
   const form = document.getElementById('intake-handoff-form');
   const err = document.getElementById('intake-err');
   const stampEl = document.getElementById('intake-ack-stamp');
-  const agreementOk = !!document.getElementById('agreement-checkbox')?.checked;
+  const agreementEl = document.getElementById('agreement-checkbox');
+  const agreementOk = !!(agreementEl && agreementEl.checked === true);
   if (!agreementOk) {
     alert('Legal Breach: Agreement Required');
     return;
@@ -551,21 +561,21 @@ async function executeIntakeHandoff() {
     stampEl.textContent = 'Attestation timestamp (UTC): ' + iso;
     stampEl.classList.add('show');
   }
-  const stackKey = document.getElementById('current-software')?.value;
-  const vertical = document.getElementById('industry-gate')?.value;
-  const clientName = document.getElementById('intake-co')?.value.trim() || '';
+  const stackKey = document.getElementById('current-software')?.value ?? '';
+  const vertical = document.getElementById('industry-gate')?.value ?? '';
+  const clientName = (document.getElementById('intake-co')?.value ?? '').trim();
   const dealRaw = document.getElementById('intake-deal-value')?.value;
-  const dealValueNum = dealRaw === '' || dealRaw == null ? NaN : Number(dealRaw);
+  const dealValueNum = parseFloat(String(dealRaw ?? '').replace(/,/g, ''), 10);
   const techLiteracy = getIntakeStrategicTapValue('intake-literacy');
   const internetStatus = getIntakeStrategicTapValue('intake-internet');
-  const softwareStackDetails = document.getElementById('stack-details')?.value.trim() || '';
-  const optionalNotes = document.getElementById('optional-notes')?.value.trim() || '';
+  const softwareStackDetails = (document.getElementById('stack-details')?.value ?? '').trim();
+  const optionalNotes = (document.getElementById('optional-notes')?.value ?? '').trim();
   const selectedLeaks = gatherSelectedLeaksFromDom();
   const payload = {
     company: clientName,
     dealValue: Number.isFinite(dealValueNum) ? dealValueNum : null,
-    contact: document.getElementById('intake-name')?.value.trim(),
-    email: document.getElementById('intake-em')?.value.trim(),
+    contact: (document.getElementById('intake-name')?.value ?? '').trim(),
+    email: (document.getElementById('intake-em')?.value ?? '').trim(),
     tier: document.getElementById('intake-tier')?.value,
     notes: optionalNotes,
     leakingFriction: loadLeakState(),
@@ -611,7 +621,7 @@ async function executeIntakeHandoff() {
       deal_value: dealValueNum,
       selected_leaks: selectedLeaks,
       industry_vertical: vertical || null,
-      tech_count: document.getElementById('tech-count')?.value || null,
+      tech_count: document.getElementById('tech-count')?.value ?? null,
       current_software: stackKey || null,
       software_stack_details: softwareStackDetails || null,
       tech_literacy: techLiteracy,
@@ -619,7 +629,9 @@ async function executeIntakeHandoff() {
       optional_notes: optionalNotes || null,
       agreement_confirmed: true
     };
-    const { error } = await sb.from(PARTNER_INTAKES_TABLE).insert([masterRow]);
+    const payload = masterRow;
+    console.log('PAYLOAD PREPARED:', payload);
+    const { error } = await sb.from(PARTNER_INTAKES_TABLE).insert([payload]);
     if (error) {
       alert(error.message || String(error));
       return;
@@ -641,6 +653,9 @@ async function intakeHandoffKillSwitch(e) {
   __intakeHandshakeInFlight = true;
   try {
     await executeIntakeHandoff();
+  } catch (err) {
+    console.error('[DF Partner] Intake handoff error', err);
+    alert(err && err.message ? err.message : String(err));
   } finally {
     __intakeHandshakeInFlight = false;
   }
@@ -884,9 +899,16 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
+/**
+ * Legacy theme route (GET …/api/v1/partner-portal/theme) — disabled V1.9 so unset/wrong
+ * partnerApiBase does not trigger a 404 in the console. Re-enable when the platform serves it.
+ */
 async function loadPartnerPortalTheme() {
+  return;
+  /*
   const base = readPartnerRuntimeConfig().partnerApiBase;
-  const url = `${base}/api/v1/partner-portal/theme`;
+  if (!base || !String(base).trim()) return;
+  const url = `${String(base).replace(/\/$/, '')}/api/v1/partner-portal/theme`;
   try {
     const r = await fetch(url, { credentials: 'omit' });
     if (!r.ok) return;
@@ -897,6 +919,7 @@ async function loadPartnerPortalTheme() {
       document.documentElement.style.setProperty('--teal', hex);
     }
   } catch (_) {}
+  */
 }
 
 function loadLeakState() {
