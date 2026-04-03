@@ -128,7 +128,7 @@ let __dfEconomicsDemoSuffix = true;
 const ECONOMICS_PRESETS = {
   highprofile: {
     founding: true,
-    counts: { starter: 0, growth: 3, scale: 5, commercial: 2 },
+    counts: { starter: 0, growth: 3, scale: 3, commercial: 2 },
     hpClients: [
       { name: 'Summit Industrial', spend: 2400 },
       { name: 'Harbor Property Group', spend: 1750 }
@@ -306,8 +306,6 @@ function applyHomeEconomicsDisplay() {
 
 function applyEconomicsPresetToCalculator(profile, preferSaved) {
   __dfActiveEconomicsProfile = normalizeEconomicsProfile(profile);
-  const lbl = document.getElementById('economics-profile-label');
-  if (lbl) lbl.textContent = __dfActiveEconomicsProfile;
 
   const preset = ECONOMICS_PRESETS[__dfActiveEconomicsProfile] || ECONOMICS_PRESETS.highprofile;
   const saved = preferSaved ? loadEconomicsCalcState() : null;
@@ -351,8 +349,6 @@ async function syncPartnerEconomicsFromSession(session) {
   if (needFullApply) {
     applyEconomicsPresetToCalculator(p, true);
   } else {
-    const lbl = document.getElementById('economics-profile-label');
-    if (lbl) lbl.textContent = p;
     applyHomeEconomicsDisplay();
     runCalc();
   }
@@ -1240,7 +1236,7 @@ function runScaleTracker() {
 function runRetirement() {
   const cur = Math.max(0, parseFloat(document.getElementById('ret-cur')?.value || '0'));
   const add = Math.max(0, parseFloat(document.getElementById('ret-add')?.value || '0'));
-  const yrs = Math.max(1, parseInt(document.getElementById('ret-yrs')?.value || '20', 10));
+  const yrs = Math.max(1, parseInt(document.getElementById('ret-yrs')?.value || '12', 10));
   const rate = Math.max(0, parseFloat(document.getElementById('ret-rate')?.value || '7') / 100);
   const m = yrs * 12;
   const rm = rate / 12;
@@ -1659,20 +1655,29 @@ function runCalc() {
   const statsEl = document.getElementById('calc-stats');
   if (statsEl) {
     statsEl.innerHTML =
-      `<div class="economics-stat-section"><div class="economics-stat-h">Standard tiers · your MRR share / mo</div><div class="stats-grid">` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(tierShares.growth, dm)}</div><div class="stat-lbl">Growth</div></div>` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(tierShares.scale, dm)}</div><div class="stat-lbl">Scale</div></div>` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(tierShares.commercial, dm)}</div><div class="stat-lbl">Commercial</div></div>` +
+      `<div class="economics-stat-group economics-stat-group--standard">` +
+      `<div class="economics-stat-section economics-stat-section--std">` +
+      `<div class="economics-stat-h economics-stat-h--std">Standard · tier share / mo</div>` +
+      `<div class="stats-grid stats-grid--tiers">` +
+      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(tierShares.starter, dm)}</div><div class="stat-lbl">Starter</div></div>` +
+      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(tierShares.growth, dm)}</div><div class="stat-lbl">Growth</div></div>` +
+      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(tierShares.scale, dm)}</div><div class="stat-lbl">Scale</div></div>` +
+      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(tierShares.commercial, dm)}</div><div class="stat-lbl">Commercial</div></div>` +
       `</div></div>` +
-      `<div class="economics-stat-section"><div class="economics-stat-h">Standard profile totals</div><div class="stats-grid">` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(standardNetBilled, dm)}</div><div class="stat-lbl">Net billed / mo</div></div>` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(standardShareTotal, dm)}</div><div class="stat-lbl">Your share / mo</div></div>` +
-      `</div></div>` +
-      `<div class="economics-stat-section"><div class="economics-stat-h">High profile totals</div><div class="stats-grid">` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(hpBaseSum, dm)}</div><div class="stat-lbl">Base slice / mo</div></div>` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(hpOverSum, dm)}</div><div class="stat-lbl">35% overage / mo</div></div>` +
-      `<div class="stat-box"><div class="stat-val">${fmtEconomicsMoney(hpShareTotal, dm)}</div><div class="stat-lbl">HP share / mo</div></div>` +
-      `</div></div>`;
+      `<div class="economics-stat-section economics-stat-section--std">` +
+      `<div class="economics-stat-h economics-stat-h--std">Standard · book totals / mo</div>` +
+      `<div class="stats-grid stats-grid--std-pair">` +
+      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(standardNetBilled, dm)}</div><div class="stat-lbl">Net billed</div></div>` +
+      `<div class="stat-box stat-box--std"><div class="stat-val stat-val--std">${fmtEconomicsMoney(standardShareTotal, dm)}</div><div class="stat-lbl">Your share</div></div>` +
+      `</div></div></div>` +
+      `<div class="economics-stat-group economics-stat-group--hp">` +
+      `<div class="economics-stat-section economics-stat-section--hp">` +
+      `<div class="economics-stat-h economics-stat-h--hp">High profile · totals / mo</div>` +
+      `<div class="stats-grid stats-grid--hp-triple">` +
+      `<div class="stat-box stat-box--hp"><div class="stat-val stat-val--hp">${fmtEconomicsMoney(hpBaseSum, dm)}</div><div class="stat-lbl stat-lbl--hp">Base slice</div></div>` +
+      `<div class="stat-box stat-box--hp"><div class="stat-val stat-val--hp">${fmtEconomicsMoney(hpOverSum, dm)}</div><div class="stat-lbl stat-lbl--hp">35% overage</div></div>` +
+      `<div class="stat-box stat-box--hp"><div class="stat-val stat-val--hp">${fmtEconomicsMoney(hpShareTotal, dm)}</div><div class="stat-lbl stat-lbl--hp">HP share</div></div>` +
+      `</div></div></div>`;
   }
 
   const cardsEl = document.getElementById('calc-hp-detail-cards');
@@ -1714,12 +1719,23 @@ function runCalc() {
   const ySnap = document.getElementById('yearly-snapshot');
   if (ySnap) {
     ySnap.innerHTML =
-      `<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · net billed / yr</div><div class="ys-val">${fmtEconomicsMoney(yStdNet, dm)}</div></div>` +
-      `<div class="yearly-snapshot-item"><div class="ys-lbl">Standard · your share / yr</div><div class="ys-val">${fmtEconomicsMoney(yStdShare, dm)}</div></div>` +
-      `<div class="yearly-snapshot-item"><div class="ys-lbl">HP · base slice / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpBase, dm)}</div></div>` +
-      `<div class="yearly-snapshot-item"><div class="ys-lbl">HP · 35% overage / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpOver, dm)}</div></div>` +
-      `<div class="yearly-snapshot-item"><div class="ys-lbl">HP · total share / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpShare, dm)}</div></div>` +
-      `<div class="yearly-snapshot-item"><div class="ys-lbl">Delta (HP − std) / yr</div><div class="ys-val">${fmtEconomicsMoney(yHpShare - yStdShare, dm)}</div></div>`;
+      `<div class="yearly-snapshot-stack">` +
+      `<div class="yearly-snapshot-group yearly-snapshot-group--std">` +
+      `<div class="economics-stat-h economics-stat-h--std">Standard · annualized (MRR × 12)</div>` +
+      `<div class="yearly-snapshot-grid yearly-snapshot-grid--pair">` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--std"><div class="ys-lbl">Net billed / yr</div><div class="ys-val ys-val--std">${fmtEconomicsMoney(yStdNet, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--std"><div class="ys-lbl">Your share / yr</div><div class="ys-val ys-val--std">${fmtEconomicsMoney(yStdShare, dm)}</div></div>` +
+      `</div></div>` +
+      `<div class="yearly-snapshot-group yearly-snapshot-group--hp">` +
+      `<div class="economics-stat-h economics-stat-h--hp">High profile · annualized (MRR × 12)</div>` +
+      `<div class="yearly-snapshot-grid yearly-snapshot-grid--triple">` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">Base slice / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpBase, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">35% overage / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpOver, dm)}</div></div>` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--hp"><div class="ys-lbl ys-lbl--hp">Total HP share / yr</div><div class="ys-val ys-val--hp">${fmtEconomicsMoney(yHpShare, dm)}</div></div>` +
+      `</div></div>` +
+      `<div class="yearly-snapshot-group yearly-snapshot-group--delta">` +
+      `<div class="yearly-snapshot-item yearly-snapshot-item--delta"><div class="ys-lbl">Delta (HP share − std share) / yr</div><div class="ys-val ys-val--delta">${fmtEconomicsMoney(yHpShare - yStdShare, dm)}</div></div>` +
+      `</div></div>`;
   }
 }
 

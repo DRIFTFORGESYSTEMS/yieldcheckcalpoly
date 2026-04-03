@@ -262,14 +262,13 @@
 
   <div class="card card-gold" id="economics-calculator-card">
     <div class="card-head"><h2 class="card-title">Calculator · book by tier &amp; high profile</h2></div>
-    <p class="economics-profile-pill" id="economics-profile-pill" style="color:var(--text3);font-size:0.78rem;margin:-6px 0 12px;line-height:1.5">Economics profile: <strong id="economics-profile-label">highprofile</strong> <span style="opacity:0.85">(set <code style="font-size:0.72rem">partner_profile</code> in Supabase user metadata)</span></p>
     <p style="color:var(--text3);font-size:0.85rem;line-height:1.55;margin-bottom:14px">Enter <strong>how many clients</strong> you have on each published list tier. Book phase (Provisional / Franchise / Elite) is derived from <strong>total billing entities</strong> (all tiers + high-profile rows). Numbers show <strong>(demo)</strong> until you change any field here.</p>
     <div class="form-grid">
       <div class="form-group">
         <label class="form-label">Partner type</label>
         <select id="calc-founding" class="form-input economics-calc-input" onchange="runCalc()">
-          <option value="founding" selected>Founding — 20% MRR (≤$1.5k path) + Enhancement</option>
-          <option value="standard">Standard — progressive MRR + Enhancement</option>
+          <option value="founding" selected>Founding - 20% MRR</option>
+          <option value="standard">Standard - Progressive MRR</option>
         </select>
       </div>
       <div class="form-group">
@@ -282,7 +281,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">Scale ($697/mo) — count</label>
-        <input type="number" id="calc-count-scale" class="form-input economics-calc-input" min="0" value="0" oninput="runCalc()" data-econ-tier="scale">
+        <input type="number" id="calc-count-scale" class="form-input economics-calc-input" min="0" value="3" oninput="runCalc()" data-econ-tier="scale">
       </div>
       <div class="form-group">
         <label class="form-label">Commercial ($997/mo) — count</label>
@@ -309,7 +308,7 @@
             <div class="sec-head">Monthly snapshot (current book)</div>
             <div class="stats-grid" id="calc-stats"></div>
             <div class="sec-head" style="margin-top:1.25rem">Annualized illustration (MRR × 12)</div>
-            <div id="yearly-snapshot" class="yearly-snapshot-grid"></div>
+            <div id="yearly-snapshot" class="yearly-snapshot-root"></div>
           </div>
           <div class="calc-results-right">
             <div class="sec-head">High profile — per client</div>
@@ -330,7 +329,7 @@
     <div class="ret-row-4">
       <div class="form-group"><label class="form-label">Current investable ($)</label><input type="number" id="ret-cur" class="form-input" min="0" value="25000" oninput="runRetirement()"></div>
       <div class="form-group"><label class="form-label">Monthly add ($)</label><input type="number" id="ret-add" class="form-input" min="0" value="1500" oninput="runRetirement()"></div>
-      <div class="form-group"><label class="form-label">Years to retirement</label><input type="number" id="ret-yrs" class="form-input" min="1" value="20" oninput="runRetirement()"></div>
+      <div class="form-group"><label class="form-label">Years to retirement</label><input type="number" id="ret-yrs" class="form-input" min="1" value="12" oninput="runRetirement()"></div>
       <div class="form-group"><label class="form-label">Annual return % (nominal)</label><input type="number" id="ret-rate" class="form-input" min="0" step="0.1" value="7" oninput="runRetirement()"></div>
     </div>
     <div id="ret-out" class="calc-out" style="margin-top:12px"></div>
