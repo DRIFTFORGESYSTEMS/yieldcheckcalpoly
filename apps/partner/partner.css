@@ -672,6 +672,19 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.25rem 
 .demo-cover-wrap:not(.locked) .demo-overlay{display:none}
 .btn-demo-unlock{display:inline-flex;padding:12px 22px;background:linear-gradient(135deg,var(--teal),#00B89A);color:#000;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:800;letter-spacing:0.08em;cursor:pointer;text-transform:uppercase}
 .home-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+@media(max-width:640px){
+  .home-tools-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .home-tool{
+    padding:1rem 1.05rem;
+    gap:8px;
+  }
+  .home-tool h3{font-size:0.82rem}
+  .home-tool p{font-size:0.76rem;line-height:1.4}
+  .home-tool-icon{font-size:1.45rem}
+}
 .home-wealth-quick-row{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1340,6 +1353,10 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
   box-shadow:0 12px 40px rgba(0,0,0,0.55),0 0 24px rgba(245,158,11,0.08);
 }
 #toast.show{transform:translateX(-50%) translateY(0)}
+#toast.pw-update-toast--ok{
+  border-color:rgba(0,212,180,0.42);
+  box-shadow:0 12px 40px rgba(0,0,0,0.55),0 0 24px rgba(0,212,180,0.1);
+}
 
 /* --- Added modules (scoped; no collisions) --- */
 .df-ticker{
@@ -1803,3 +1820,67 @@ main input[type=number].form-input{font-family:'JetBrains Mono',monospace;font-v
 
 .intake-error{color:var(--red);font-size:0.82rem;margin-top:8px;display:none}
 .intake-error.show{display:block}
+
+/* /update-password/ */
+.pw-update-body{min-height:100dvh}
+.pw-update-page{
+  position:relative;
+  z-index:1;
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+.pw-update-card{
+  position:relative;
+  width:100%;
+  max-width:420px;
+  background:linear-gradient(165deg,rgba(22,28,45,0.94) 0%,rgba(12,15,26,0.98) 100%);
+  backdrop-filter:blur(20px) saturate(1.2);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:var(--radius-lg);
+  padding:2.25rem 2rem;
+  box-shadow:
+    0 32px 100px rgba(0,0,0,0.65),
+    0 0 0 1px rgba(245,158,11,0.08) inset,
+    0 0 60px rgba(245,158,11,0.06);
+}
+.pw-update-card .logo-mark{margin:0 auto 1.15rem}
+.pw-update-title{
+  font-family:'Outfit','Rajdhani',sans-serif;
+  font-size:1.5rem;
+  text-align:center;
+  color:var(--white);
+  margin-bottom:10px;
+  letter-spacing:0.04em;
+}
+.pw-update-lead{
+  text-align:center;
+  color:var(--text2);
+  font-size:0.88rem;
+  line-height:1.55;
+  margin-bottom:1.25rem;
+}
+.pw-update-status{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;
+  color:var(--teal);
+  text-align:center;
+  line-height:1.5;
+  margin-bottom:4px;
+}
+.pw-update-status--warn{color:var(--text2)}
+.pw-update-form{margin-top:1rem}
+.pw-update-form .form-group{margin-bottom:14px}
+.pw-update-submit{width:100%;margin-top:6px;justify-content:center}
+.pw-update-err{
+  margin:10px 0 0;
+  padding:10px 12px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(255,45,107,0.45);
+  background:rgba(255,45,107,0.1);
+  color:#fecaca;
+  font-size:0.8rem;
+  text-align:center;
+}

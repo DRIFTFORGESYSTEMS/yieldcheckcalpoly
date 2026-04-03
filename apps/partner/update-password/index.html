@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Update credentials — DRIFTFORGE Partner</title>
+<link rel="canonical" href="https://partner.driftforgesystems.com/update-password/">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../partner.css">
+</head>
+<body class="pw-update-body">
+<div class="fx-aurora" aria-hidden="true"></div>
+<div id="toast" class="pw-update-toast" role="status" aria-live="polite"></div>
+
+<main class="pw-update-page">
+  <div class="pw-update-card">
+    <div class="logo-mark">DF</div>
+    <h1 class="pw-update-title" id="pw-title">Update credentials</h1>
+    <p class="pw-update-lead">Invite or recovery link required. Set a strong password, then enter the command center.</p>
+
+    <p id="pw-status-busy" class="pw-update-status">Establishing secure session…</p>
+    <p id="pw-status-wait" class="pw-update-status pw-update-status--warn" hidden>No active session. Open this page from your Supabase <strong>invite</strong> or <strong>password recovery</strong> email link.</p>
+
+    <form id="pw-form" class="pw-update-form" hidden>
+      <div class="form-group">
+        <label class="form-label" for="pw-new">New password</label>
+        <input type="password" id="pw-new" class="form-input" autocomplete="new-password" minlength="6" required placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pw-confirm">Confirm password</label>
+        <input type="password" id="pw-confirm" class="form-input" autocomplete="new-password" minlength="6" required placeholder="••••••••">
+      </div>
+      <p id="pw-err" class="pw-update-err" role="alert" hidden></p>
+      <button type="submit" class="btn-primary pw-update-submit" id="pw-submit">Update credentials</button>
+    </form>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="../update-password.js"></script>
+</body>
+</html>
