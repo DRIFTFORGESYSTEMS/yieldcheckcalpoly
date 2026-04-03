@@ -646,7 +646,6 @@ async function executeIntakeHandoff() {
 
   console.warn('[DF Partner] Supabase client unavailable — partner_intakes not updated (check host + keys).');
   showToast('Saved locally only — Supabase not connected', false);
-  resetIntakeFormAfterSuccess();
 }
 
 let __intakeHandshakeInFlight = false;
