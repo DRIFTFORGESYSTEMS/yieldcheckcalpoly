@@ -674,21 +674,12 @@ async function executeIntakeHandoff() {
     const payload = masterRow;
     /* If SENDING appears but Network has no request to Supabase REST, window.supabase / createClient failed or sb is stale. */
     console.log('SENDING TO SUPABASE:', payload);
-    const { data, error } = await sb.from(PARTNER_INTAKES_TABLE).insert([payload]).select();
+    /* Avoid .select() after insert — without a SELECT RLS policy, PostgREST fails the whole request even when the row inserts. */
+    const { data, error } = await sb.from(PARTNER_INTAKES_TABLE).insert([payload]);
     console.log('SUPABASE RESPONSE:', { data, error });
     if (error) {
       console.error('VAULT REJECTION:', error);
-      const msg = error.message || String(error);
-      if (/row-level security/i.test(msg)) {
-        localStorage.removeItem(LS_LOGIN_UNTIL);
-        const gate = document.getElementById('login-gate');
-        if (gate) gate.hidden = false;
-        alert(
-          'Vault Error: Session not accepted for insert. Please sign out, sign in again with your partner email, then resubmit.'
-        );
-        return;
-      }
-      alert('Vault Error: ' + msg);
+      alert('Vault Error: ' + (error.message || String(error)));
       return;
     }
     showToast('DEAL SECURED', true);
