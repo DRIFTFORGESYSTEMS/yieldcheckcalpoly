@@ -110,13 +110,28 @@ export function extractDocRefsFromMeta(subtitle?: string, title?: string): DocNa
   return dedupeNavTargets(found);
 }
 
+/** When nothing in the question text resolves to a bundle anchor, map the audit section to a primary SOP. */
+const SECTION_FALLBACK_DOC: Record<string, DocNavTarget> = {
+  management: { bundle: "fsms", anchor: "fsms-1-1", label: "SOP FSMS 1.1" },
+  documents: { bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" },
+  sops: { bundle: "fsms", anchor: "fsms-3-1-3-2", label: "SOP FSMS 3.1-3.2" },
+  audits: { bundle: "fsms", anchor: "fsms-4-1", label: "SOP FSMS 4.1" },
+  equipment: { bundle: "gap", anchor: "gap-7-0", label: "SOP GAP 7.0" },
+  product: { bundle: "fsms", anchor: "fsms-5-3", label: "SOP FSMS 5.3" },
+  suppliers: { bundle: "fsms", anchor: "fsms-6-3", label: "SOP FSMS 6.3" },
+  lab: { bundle: "fsms", anchor: "fsms-5-3", label: "SOP FSMS 5.3" },
+  trace: { bundle: "fsms", anchor: "fsms-7-1", label: "SOP FSMS 7.1" },
+  defense: { bundle: "fsms", anchor: "fsms-8-1", label: "SOP FSMS 8.1" },
+};
+
 /** All document links for a checklist row (body + headings + answer option text). */
 export function extractDocRefsForItem(
   prompt: string,
   referenceResponse: string,
   sectionTitle?: string,
   sectionSubtitle?: string,
-  optionLabels?: string[]
+  optionLabels?: string[],
+  sectionId?: string
 ): DocNavTarget[] {
   const fromBody = extractDocRefsFromText(`${prompt}\n${referenceResponse}`);
   const fromMeta = extractDocRefsFromMeta(sectionSubtitle, sectionTitle);
@@ -124,7 +139,12 @@ export function extractDocRefsForItem(
     optionLabels && optionLabels.length > 0
       ? dedupeNavTargets(optionLabels.flatMap((t) => extractDocRefsFromText(t)))
       : [];
-  return dedupeNavTargets([...fromBody, ...fromMeta, ...fromOpts]);
+  const merged = dedupeNavTargets([...fromBody, ...fromMeta, ...fromOpts]);
+  if (merged.length > 0) return merged;
+  if (sectionId && SECTION_FALLBACK_DOC[sectionId]) {
+    return [SECTION_FALLBACK_DOC[sectionId]!];
+  }
+  return [];
 }
 
 export function resolveDocRef(label: string): DocNavTarget | null {

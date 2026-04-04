@@ -167,23 +167,31 @@ export default function App() {
     [openRef]
   );
 
+  const options = useMemo(() => {
+    if (!item) return [];
+    return buildMimicOptions(item.referenceResponse, item.id);
+  }, [item]);
+
   const docRefsForItem = useMemo(() => {
     if (!item) return [];
-    const optLabels = buildMimicOptions(item.referenceResponse, item.id).map((o) => o.label);
     return extractDocRefsForItem(
       item.prompt,
       item.referenceResponse,
       item.sectionTitle,
       item.sectionSubtitle,
-      optLabels
+      options.map((o) => o.refScanLabel),
+      item.sectionId
     );
-  }, [item]);
+  }, [item, options]);
 
   const chosen = item ? answers[item.id] : undefined;
   const gotItRight = chosen != null && isCorrectSelection(chosen);
-  const options = item ? buildMimicOptions(item.referenceResponse, item.id) : [];
   const displayOptions = useMemo(
-    () => options.map((o) => ({ ...o, displayLabel: formatAnswerDisplay(o.label) })),
+    () =>
+      options.map((o) => ({
+        ...o,
+        displayLabel: o.blankDuplicate ? "" : formatAnswerDisplay(o.label),
+      })),
     [options]
   );
 
@@ -433,25 +441,23 @@ export default function App() {
               <div className="wizard-prompt">
                 <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
               </div>
-              {docRefsForItem.length > 0 ? (
-                <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">
-                  <p className="wizard-doc-refs-heading">Open in reference</p>
-                  <ul className="wizard-doc-ref-list">
-                    {docRefsForItem.map((r) => (
-                      <li key={`${r.bundle}-${r.anchor}`}>
-                        <button
-                          type="button"
-                          className="wizard-doc-ref-chip"
-                          onClick={() => openRef(r.bundle, r.anchor)}
-                        >
-                          <span className="wizard-doc-ref-chip-label">{r.label}</span>
-                          <span className="wizard-doc-ref-chip-hint">view</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
+              <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">
+                <p className="wizard-doc-refs-heading">Open in reference</p>
+                <ul className="wizard-doc-ref-list">
+                  {docRefsForItem.map((r) => (
+                    <li key={`${r.bundle}-${r.anchor}`}>
+                      <button
+                        type="button"
+                        className="wizard-doc-ref-chip"
+                        onClick={() => openRef(r.bundle, r.anchor)}
+                      >
+                        <span className="wizard-doc-ref-chip-label">{r.label}</span>
+                        <span className="wizard-doc-ref-chip-hint">view</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <div
@@ -459,16 +465,15 @@ export default function App() {
               role="group"
               aria-label="Answer choices"
               data-verdict-shown={chosen != null ? "true" : undefined}
-              style={{
-                gridTemplateRows: `repeat(${Math.max(displayOptions.length, 1)}, minmax(3rem, 1fr))`,
-              }}
             >
               {displayOptions.map((opt) => {
                 const isSelected = chosen === opt.key;
                 const isCorrectOpt = opt.key === "correct";
                 const showVerdict = chosen != null;
+                const isBlankDup = Boolean(opt.blankDuplicate);
 
                 const cls = ["wizard-choice-btn"];
+                if (isBlankDup) cls.push("wizard-choice-btn-blank-dup");
                 if (isSelected) cls.push("wizard-choice-btn-selected");
                 if (showVerdict && isCorrectOpt) cls.push("wizard-choice-btn-correct");
                 if (showVerdict && !isCorrectOpt && isSelected) cls.push("wizard-choice-btn-wrong");
@@ -479,14 +484,30 @@ export default function App() {
                     type="button"
                     className={cls.join(" ")}
                     aria-pressed={isSelected}
-                    onClick={() => setChoice(item.id, opt.key)}
+                    aria-label={
+                      isBlankDup
+                        ? "Duplicate answer (same wording as another option); not selectable."
+                        : undefined
+                    }
+                    disabled={isBlankDup}
+                    onClick={() => {
+                      if (!isBlankDup) setChoice(item.id, opt.key);
+                    }}
                   >
-                    <span className="wizard-choice-label">
-                      <RichDocText
-                        text={opt.displayLabel}
-                        onOpenRef={onOpenRefTarget}
-                        linksAsSpan
-                      />
+                    <span
+                      className={
+                        isBlankDup
+                          ? "wizard-choice-label wizard-choice-label--blank-dup"
+                          : "wizard-choice-label"
+                      }
+                    >
+                      {isBlankDup ? null : (
+                        <RichDocText
+                          text={opt.displayLabel}
+                          onOpenRef={onOpenRefTarget}
+                          linksAsSpan
+                        />
+                      )}
                     </span>
                   </button>
                 );

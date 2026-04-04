@@ -1,3 +1,5 @@
+import { formatAnswerDisplay } from "./displayText";
+
 /** Stable shuffle from string seed (Fisher–Yates) */
 function seededOrder(length: number, seed: string): number[] {
   const indices = Array.from({ length }, (_, i) => i);
@@ -32,7 +34,11 @@ export type AnswerKey = "correct" | "decoy1" | "decoy2" | "decoy3";
 
 export interface MimicOption {
   key: AnswerKey;
+  /** Shown in the UI (empty when duplicate of another choice after display normalization). */
   label: string;
+  blankDuplicate?: boolean;
+  /** Original line before duplicate blanking — used only to find citations in option text. */
+  refScanLabel: string;
 }
 
 /** Small wording swaps: output stays a plausible positive audit-style sentence. */
@@ -128,6 +134,30 @@ function threeUniqueDecoys(ref: string, itemId: string): [string, string, string
   return [out[0]!, out[1]!, out[2]!];
 }
 
+function displayDedupeKey(label: string): string {
+  return formatAnswerDisplay(label).trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/** After shuffle: if two options show the same text once prefixes are stripped, blank extras (prefer keeping the real audit line). */
+function applyDisplayDedupe(options: MimicOption[]): void {
+  const byKey = new Map<string, MimicOption[]>();
+  for (const o of options) {
+    const k = displayDedupeKey(o.refScanLabel);
+    if (!byKey.has(k)) byKey.set(k, []);
+    byKey.get(k)!.push(o);
+  }
+  for (const group of byKey.values()) {
+    if (group.length <= 1) continue;
+    const keeper = group.find((o) => o.key === "correct") ?? group[0]!;
+    for (const o of group) {
+      if (o !== keeper) {
+        o.label = "";
+        o.blankDuplicate = true;
+      }
+    }
+  }
+}
+
 /**
  * Four similar positive audit-style lines; one is the completed Mar 2026 audit text.
  */
@@ -135,13 +165,15 @@ export function buildMimicOptions(referenceResponse: string, itemId: string): Mi
   const correct = referenceResponse.trim();
   const [a, b, c] = threeUniqueDecoys(correct, itemId);
   const pool: MimicOption[] = [
-    { key: "correct", label: correct },
-    { key: "decoy1", label: a },
-    { key: "decoy2", label: b },
-    { key: "decoy3", label: c },
+    { key: "correct", label: correct, refScanLabel: correct },
+    { key: "decoy1", label: a, refScanLabel: a },
+    { key: "decoy2", label: b, refScanLabel: b },
+    { key: "decoy3", label: c, refScanLabel: c },
   ];
   const order = seededOrder(4, itemId);
-  return order.map((i) => pool[i]!);
+  const shuffled = order.map((i) => ({ ...pool[i]! }));
+  applyDisplayDedupe(shuffled);
+  return shuffled;
 }
 
 export function isCorrectSelection(key: AnswerKey): boolean {
