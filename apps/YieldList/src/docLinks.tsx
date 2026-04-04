@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { ReferenceBundle } from "./referenceSources";
 
-const DOC_REF_RE =
+export const DOC_REF_RE =
   /(SOP FSMS \d+\.\d+-\d+\.\d+|SOP FSMS \d+\.\d+|SOP GAP \d+\.\d+|FSMS Section \d+)/g;
 
 export interface DocNavTarget {
@@ -16,6 +16,23 @@ function toFsmsAnchor(nums: string): string {
 
 function toGapAnchor(nums: string): string {
   return `gap-${nums.replace(/\./g, "-")}`;
+}
+
+/** Collect unique document links from prompt + audit text (e.g. for “Referenced in …”). */
+export function extractDocRefsFromText(text: string): DocNavTarget[] {
+  const seen = new Set<string>();
+  const out: DocNavTarget[] = [];
+  const re = new RegExp(DOC_REF_RE.source, "g");
+  for (const m of text.matchAll(re)) {
+    const label = m[0]!;
+    const nav = resolveDocRef(label);
+    if (!nav) continue;
+    const key = `${nav.bundle}:${nav.anchor}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(nav);
+  }
+  return out;
 }
 
 export function resolveDocRef(label: string): DocNavTarget | null {

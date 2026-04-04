@@ -15,14 +15,22 @@ export interface ReferencePanelProps {
 
 export function ReferencePanel(props: ReferencePanelProps) {
   const { open, bundle, scrollToId, onClose, onBundleChange } = props;
-  const panelRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const sections = sectionsForBundle(bundle);
 
   useEffect(() => {
-    if (!open || !scrollToId) return;
+    if (!open) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    if (!scrollToId) {
+      el.scrollTop = 0;
+      return;
+    }
     const t = window.setTimeout(() => {
-      const el = document.getElementById(`ref-${scrollToId}`);
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(`ref-${scrollToId}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }, 120);
     return () => window.clearTimeout(t);
   }, [open, scrollToId, bundle]);
@@ -41,9 +49,12 @@ export function ReferencePanel(props: ReferencePanelProps) {
   return (
     <div className="ref-overlay" role="dialog" aria-modal="true" aria-label="Reference documents">
       <button type="button" className="ref-backdrop" aria-label="Close reference" onClick={onClose} />
-      <div className="ref-panel" ref={panelRef}>
+      <div className="ref-panel ref-panel-full">
         <div className="ref-panel-head">
-          <h2 className="ref-panel-title">Reference</h2>
+          <div className="ref-panel-head-text">
+            <h2 className="ref-panel-title">Reference documents</h2>
+            <p className="ref-panel-sub">Full FSMS and SOP GAP text for this module</p>
+          </div>
           <button type="button" className="ref-close btn secondary" onClick={onClose}>
             Close
           </button>
@@ -56,7 +67,7 @@ export function ReferencePanel(props: ReferencePanelProps) {
             className={`ref-tab ${bundle === "fsms" ? "ref-tab-active" : ""}`}
             onClick={() => onBundleChange("fsms")}
           >
-            FSMS
+            FSMS (full)
           </button>
           <button
             type="button"
@@ -65,10 +76,10 @@ export function ReferencePanel(props: ReferencePanelProps) {
             className={`ref-tab ${bundle === "gap" ? "ref-tab-active" : ""}`}
             onClick={() => onBundleChange("gap")}
           >
-            SOP GAP
+            SOP GAP (full)
           </button>
         </div>
-        <div className="ref-scroll" tabIndex={-1}>
+        <div ref={scrollRef} className="ref-scroll" tabIndex={-1}>
           {sections.map((sec) => (
             <article key={sec.id} id={`ref-${sec.id}`} className="ref-section">
               <h3 className="ref-section-title">{sec.title}</h3>

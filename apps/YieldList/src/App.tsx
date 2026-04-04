@@ -5,7 +5,7 @@ import {
   type AnswerKey,
   isCorrectSelection,
 } from "./optionBuilder";
-import { RichDocText, type DocNavTarget } from "./docLinks";
+import { extractDocRefsFromText } from "./docLinks";
 import { ReferencePanel } from "./ReferencePanel";
 import type { ReferenceBundle } from "./referenceSources";
 
@@ -133,9 +133,10 @@ export default function App() {
     setRefOpen(true);
   }, []);
 
-  const onOpenRefTarget = useCallback((t: DocNavTarget) => {
-    openRef(t.bundle, t.anchor);
-  }, [openRef]);
+  const docRefsForItem = useMemo(() => {
+    if (!item) return [];
+    return extractDocRefsFromText(`${item.prompt}\n${item.referenceResponse}`);
+  }, [item]);
 
   const chosen = item ? answers[item.id] : undefined;
   const gotItRight = chosen != null && isCorrectSelection(chosen);
@@ -172,35 +173,38 @@ export default function App() {
     <div className="app">
       <header className="hero">
         <div className="hero-inner">
-          <p className="eyebrow">Internal audit checklist</p>
-          <h1 className="hero-title">{AUDIT_META.title}</h1>
-          <p className="hero-sub">
-            {AUDIT_META.location} · {AUDIT_META.period}
-          </p>
-          <p className="hero-note">{AUDIT_META.conductedNote}</p>
-          <div className="hero-ref-row">
-            <button
-              type="button"
-              className="btn secondary hero-ref-btn"
-              onClick={() => {
-                setRefBundle("fsms");
-                setRefScrollId(null);
-                setRefOpen(true);
-              }}
-            >
-              Reference: FSMS
-            </button>
-            <button
-              type="button"
-              className="btn secondary hero-ref-btn"
-              onClick={() => {
-                setRefBundle("gap");
-                setRefScrollId(null);
-                setRefOpen(true);
-              }}
-            >
-              Reference: SOP GAP
-            </button>
+          <div className="hero-top-row">
+            <div className="hero-top-main">
+              <p className="eyebrow">Internal audit checklist</p>
+              <h1 className="hero-title">{AUDIT_META.title}</h1>
+              <p className="hero-sub">
+                {AUDIT_META.location} · {AUDIT_META.period} · {AUDIT_META.conductedNote}
+              </p>
+            </div>
+            <div className="hero-ref-row">
+              <button
+                type="button"
+                className="btn secondary hero-ref-btn"
+                onClick={() => {
+                  setRefBundle("fsms");
+                  setRefScrollId(null);
+                  setRefOpen(true);
+                }}
+              >
+                FSMS doc
+              </button>
+              <button
+                type="button"
+                className="btn secondary hero-ref-btn"
+                onClick={() => {
+                  setRefBundle("gap");
+                  setRefScrollId(null);
+                  setRefOpen(true);
+                }}
+              >
+                SOP GAP doc
+              </button>
+            </div>
           </div>
           <div className="progress-wrap" aria-label="Question progress">
             <div className="progress-label">
@@ -215,24 +219,15 @@ export default function App() {
           </div>
           {answered > 0 ? (
             <p className="score-line" aria-live="polite">
-              Correct so far: {correctCount} / {answered} answered
+              Correct: {correctCount} / {answered}
             </p>
           ) : null}
         </div>
       </header>
 
       <main className="main wizard-main">
-        <p className="disclaimer">
-          One question per screen. Tap the answer that matches the completed March 2026 audit record.
-          Other choices are meant to sound similar. Use{" "}
-          <button type="button" className="linkish" onClick={() => openRef("fsms", "fsms-intro")}>
-            FSMS
-          </button>{" "}
-          or{" "}
-          <button type="button" className="linkish" onClick={() => openRef("gap", "gap-intro")}>
-            SOP GAP
-          </button>{" "}
-          any time.
+        <p className="disclaimer disclaimer-compact">
+          Tap the line that matches the March 2026 audit. Top buttons open the full reference documents.
         </p>
 
         {item ? (
@@ -243,12 +238,28 @@ export default function App() {
                 <span className="wizard-section-sub">{item.sectionSubtitle}</span>
               ) : null}
             </div>
-            <div className="wizard-prompt">
-              <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
-            </div>
+            <div className="wizard-prompt">{item.prompt}</div>
+            {docRefsForItem.length > 0 ? (
+              <div className="wizard-doc-refs" role="navigation" aria-label="Document references">
+                <span className="wizard-doc-refs-label">Referenced in</span>
+                <span className="wizard-doc-refs-list">
+                  {docRefsForItem.map((r, i) => (
+                    <span key={`${r.bundle}-${r.anchor}`} className="wizard-doc-ref-wrap">
+                      {i > 0 ? <span className="wizard-doc-ref-sep"> · </span> : null}
+                      <button
+                        type="button"
+                        className="wizard-doc-ref-btn"
+                        onClick={() => openRef(r.bundle, r.anchor)}
+                      >
+                        {r.label}
+                      </button>
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ) : null}
 
-            <fieldset className="wizard-choices">
-              <legend className="sr-only">Choose the response that matches the audit record</legend>
+            <div className="wizard-choices" role="group" aria-label="Answer choices">
               {options.map((opt) => {
                 const isSelected = chosen === opt.key;
                 const isCorrectOpt = opt.key === "correct";
@@ -267,13 +278,11 @@ export default function App() {
                     aria-pressed={isSelected}
                     onClick={() => setChoice(item.id, opt.key)}
                   >
-                    <span className="wizard-choice-label">
-                      <RichDocText text={opt.label} onOpenRef={onOpenRefTarget} />
-                    </span>
+                    <span className="wizard-choice-label">{opt.label}</span>
                   </button>
                 );
               })}
-            </fieldset>
+            </div>
 
             {chosen != null ? (
               <div
@@ -284,12 +293,9 @@ export default function App() {
                 {gotItRight ? (
                   <p className="verdict-banner-text">Correct — that matches the audit file.</p>
                 ) : (
-                  <div className="verdict-banner-text">
-                    <strong>Correct answer:</strong>{" "}
-                    <span className="verdict-inline">
-                      <RichDocText text={item.referenceResponse.trim()} onOpenRef={onOpenRefTarget} />
-                    </span>
-                  </div>
+                  <p className="verdict-banner-text">
+                    <strong>Correct answer:</strong> {item.referenceResponse.trim()}
+                  </p>
                 )}
               </div>
             ) : null}
