@@ -361,7 +361,8 @@ body {
   justify-content: center;
   background: var(--bg);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
-  padding: 1.5rem var(--app-pad);
+  padding: clamp(2.5rem, 8vh, 5rem) var(--app-pad);
+  gap: 0;
 }
 
 .profile-card {

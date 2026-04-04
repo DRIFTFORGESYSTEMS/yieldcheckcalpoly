@@ -9,14 +9,14 @@ import { sectionsForBundle, type ReferenceBundle } from "./referenceSources";
 const DOC_REF_SOURCE =
   "SOP FSMS \\d+\\.\\d+-\\d+\\.\\d+" +
   "|SOP FSMS \\d+\\.\\d+[a-z](?![0-9])" +
-  "|SOP FSMS \\d+\\.\\d+(?![0-9a-z.])" +
-  "|SOP GAP \\d+\\.\\d+" +
-  "|GAP \\d+\\.\\d+(?!\\d)" +
+  "|SOP FSMS \\d+\\.\\d+(?![0-9a-z]|\\.[0-9])" +
+  "|SOP GAP \\d+\\.\\d+(?![0-9a-z]|\\.[0-9])" +
+  "|GAP \\d+\\.\\d+(?![0-9a-z]|\\.[0-9])" +
   "|FSMS Section \\d+" +
-  "|(?<![\\w/])FSMS \\d+\\.\\d+-\\d+\\.\\d+(?![0-9a-z.])" +
+  "|(?<![\\w/])FSMS \\d+\\.\\d+-\\d+\\.\\d+(?![0-9a-z]|\\.[0-9])" +
   "|(?<![\\w/])FSMS \\d+\\.\\d+[a-z](?![0-9])" +
-  "|(?<![\\w/])FSMS \\d+\\.\\d+(?![0-9a-z.])" +
-  "|(?<![\\w/])SOP \\d+\\.\\d+(?![0-9a-z.])(?! FSMS)(?! GAP)";
+  "|(?<![\\w/])FSMS \\d+\\.\\d+(?![0-9a-z]|\\.[0-9])" +
+  "|(?<![\\w/])SOP \\d+\\.\\d+(?![0-9a-z]|\\.[0-9])(?! FSMS)(?! GAP)";
 
 export const DOC_REF_RE = new RegExp(DOC_REF_SOURCE, "gi");
 
@@ -210,7 +210,7 @@ export function RichDocText(props: {
   linksAsSpan?: boolean;
 }): ReactNode {
   const { text, onOpenRef, linksAsSpan } = props;
-  const re = new RegExp(DOC_REF_SOURCE, "gi");
+  const re = new RegExp(`(${DOC_REF_SOURCE})`, "gi");
   const parts = text.split(re);
   return parts.map((part, i) => {
     if (i % 2 === 0) {

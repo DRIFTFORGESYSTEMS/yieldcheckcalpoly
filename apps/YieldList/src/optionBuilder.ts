@@ -35,7 +35,6 @@ export type AnswerKey = "correct" | "decoy1" | "decoy2" | "decoy3";
 export interface MimicOption {
   key: AnswerKey;
   label: string;
-  refScanLabel: string;
 }
 
 /** Small wording swaps: output stays a plausible positive audit-style sentence. */
@@ -147,10 +146,10 @@ export function buildMimicOptions(referenceResponse: string, itemId: string): Mi
   const correct = referenceResponse.trim();
   const [a, b, c] = threeUniqueDecoys(correct, itemId);
   const pool: MimicOption[] = [
-    { key: "correct", label: correct, refScanLabel: correct },
-    { key: "decoy1", label: a, refScanLabel: a },
-    { key: "decoy2", label: b, refScanLabel: b },
-    { key: "decoy3", label: c, refScanLabel: c },
+    { key: "correct", label: correct },
+    { key: "decoy1", label: a },
+    { key: "decoy2", label: b },
+    { key: "decoy3", label: c },
   ];
   const order = seededOrder(4, itemId);
   return order.map((i) => ({ ...pool[i]! }));
