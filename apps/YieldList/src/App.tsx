@@ -179,10 +179,9 @@ export default function App() {
       item.referenceResponse,
       item.sectionTitle,
       item.sectionSubtitle,
-      options.map((o) => o.refScanLabel),
-      item.sectionId
+      item.id
     );
-  }, [item, options]);
+  }, [item]);
 
   const chosen = item ? answers[item.id] : undefined;
   const gotItRight = chosen != null && isCorrectSelection(chosen);
@@ -190,7 +189,7 @@ export default function App() {
     () =>
       options.map((o) => ({
         ...o,
-        displayLabel: o.blankDuplicate ? "" : formatAnswerDisplay(o.label),
+        displayLabel: formatAnswerDisplay(o.label),
       })),
     [options]
   );
@@ -470,10 +469,8 @@ export default function App() {
                 const isSelected = chosen === opt.key;
                 const isCorrectOpt = opt.key === "correct";
                 const showVerdict = chosen != null;
-                const isBlankDup = Boolean(opt.blankDuplicate);
 
                 const cls = ["wizard-choice-btn"];
-                if (isBlankDup) cls.push("wizard-choice-btn-blank-dup");
                 if (isSelected) cls.push("wizard-choice-btn-selected");
                 if (showVerdict && isCorrectOpt) cls.push("wizard-choice-btn-correct");
                 if (showVerdict && !isCorrectOpt && isSelected) cls.push("wizard-choice-btn-wrong");
@@ -484,30 +481,14 @@ export default function App() {
                     type="button"
                     className={cls.join(" ")}
                     aria-pressed={isSelected}
-                    aria-label={
-                      isBlankDup
-                        ? "Duplicate answer (same wording as another option); not selectable."
-                        : undefined
-                    }
-                    disabled={isBlankDup}
-                    onClick={() => {
-                      if (!isBlankDup) setChoice(item.id, opt.key);
-                    }}
+                    onClick={() => setChoice(item.id, opt.key)}
                   >
-                    <span
-                      className={
-                        isBlankDup
-                          ? "wizard-choice-label wizard-choice-label--blank-dup"
-                          : "wizard-choice-label"
-                      }
-                    >
-                      {isBlankDup ? null : (
-                        <RichDocText
-                          text={opt.displayLabel}
-                          onOpenRef={onOpenRefTarget}
-                          linksAsSpan
-                        />
-                      )}
+                    <span className="wizard-choice-label">
+                      <RichDocText
+                        text={opt.displayLabel}
+                        onOpenRef={onOpenRefTarget}
+                        linksAsSpan
+                      />
                     </span>
                   </button>
                 );

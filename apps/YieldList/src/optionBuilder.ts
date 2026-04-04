@@ -34,10 +34,7 @@ export type AnswerKey = "correct" | "decoy1" | "decoy2" | "decoy3";
 
 export interface MimicOption {
   key: AnswerKey;
-  /** Shown in the UI (empty when duplicate of another choice after display normalization). */
   label: string;
-  blankDuplicate?: boolean;
-  /** Original line before duplicate blanking — used only to find citations in option text. */
   refScanLabel: string;
 }
 
@@ -112,22 +109,27 @@ function applyDecoyPipeline(ref: string, itemId: string, slot: number, salt: num
 function threeUniqueDecoys(ref: string, itemId: string): [string, string, string] {
   const correct = ref.trim();
   const seen = new Set<string>([correct]);
+  const seenDisplay = new Set<string>([displayDedupeKey(correct)]);
   const out: string[] = [];
   let salt = 0;
   while (out.length < 3 && salt < 200) {
     const d = applyDecoyPipeline(correct, itemId, out.length, salt).trim();
+    const displayKey = displayDedupeKey(d);
     salt++;
-    if (!seen.has(d)) {
+    if (!seen.has(d) && !seenDisplay.has(displayKey)) {
       seen.add(d);
+      seenDisplay.add(displayKey);
       out.push(d);
     }
   }
   let i = 0;
   while (out.length < 3) {
     const fallback = `${correct.slice(0, -1)}, alternate evidence is filed under the ${["2024", "archive", "QA shared drive"][i % 3]} binder.`;
+    const displayKey = displayDedupeKey(fallback);
     i++;
-    if (!seen.has(fallback)) {
+    if (!seen.has(fallback) && !seenDisplay.has(displayKey)) {
       seen.add(fallback);
+      seenDisplay.add(displayKey);
       out.push(fallback);
     }
   }
@@ -136,26 +138,6 @@ function threeUniqueDecoys(ref: string, itemId: string): [string, string, string
 
 function displayDedupeKey(label: string): string {
   return formatAnswerDisplay(label).trim().toLowerCase().replace(/\s+/g, " ");
-}
-
-/** After shuffle: if two options show the same text once prefixes are stripped, blank extras (prefer keeping the real audit line). */
-function applyDisplayDedupe(options: MimicOption[]): void {
-  const byKey = new Map<string, MimicOption[]>();
-  for (const o of options) {
-    const k = displayDedupeKey(o.refScanLabel);
-    if (!byKey.has(k)) byKey.set(k, []);
-    byKey.get(k)!.push(o);
-  }
-  for (const group of byKey.values()) {
-    if (group.length <= 1) continue;
-    const keeper = group.find((o) => o.key === "correct") ?? group[0]!;
-    for (const o of group) {
-      if (o !== keeper) {
-        o.label = "";
-        o.blankDuplicate = true;
-      }
-    }
-  }
 }
 
 /**
@@ -171,9 +153,7 @@ export function buildMimicOptions(referenceResponse: string, itemId: string): Mi
     { key: "decoy3", label: c, refScanLabel: c },
   ];
   const order = seededOrder(4, itemId);
-  const shuffled = order.map((i) => ({ ...pool[i]! }));
-  applyDisplayDedupe(shuffled);
-  return shuffled;
+  return order.map((i) => ({ ...pool[i]! }));
 }
 
 export function isCorrectSelection(key: AnswerKey): boolean {

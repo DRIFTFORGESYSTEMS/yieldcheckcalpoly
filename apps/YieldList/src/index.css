@@ -764,28 +764,10 @@ body {
   border-color: var(--border);
 }
 
-.wizard-choice-btn-blank-dup,
-.wizard-choice-btn-blank-dup:disabled {
-  cursor: not-allowed;
-  color: var(--muted);
-  background: #f1f5f9;
-  border-color: var(--border) !important;
-  opacity: 0.55;
-}
-.wizard-choice-btn-blank-dup:hover,
-.wizard-choice-btn-blank-dup:disabled:hover {
-  background: #f1f5f9;
-  border-color: var(--border) !important;
-}
-
 .wizard-choice-label {
   display: block;
   width: 100%;
   min-width: 0;
-}
-
-.wizard-choice-label--blank-dup {
-  min-height: 0.5rem;
 }
 
 /* ─── Post-choice (verdict + confirm) ─── */
