@@ -5,21 +5,42 @@ import {
   type AnswerKey,
   isCorrectSelection,
 } from "./optionBuilder";
+import { stripAuditYesPrefix } from "./displayText";
 import { extractDocRefsFromText } from "./docLinks";
 import { ReferencePanel } from "./ReferencePanel";
 import type { ReferenceBundle } from "./referenceSources";
 
-const STORAGE_KEY = "yieldlist-module1-coachella-2026-v4";
+const STORAGE_KEY = "yieldlist-module1-coachella-2026-v6";
+
+export type LearnerProfile = {
+  name: string;
+  email: string;
+  phone: string;
+};
 
 type Persisted = {
+  profile: LearnerProfile | null;
   answers: Record<string, AnswerKey>;
   step: number;
 };
 
+function isProfile(p: unknown): p is LearnerProfile {
+  if (!p || typeof p !== "object") return false;
+  const o = p as Record<string, unknown>;
+  return (
+    typeof o.name === "string" &&
+    typeof o.email === "string" &&
+    typeof o.phone === "string" &&
+    o.name.trim().length > 0 &&
+    o.email.trim().length > 0 &&
+    o.phone.trim().length > 0
+  );
+}
+
 function loadState(): Persisted {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { answers: {}, step: 0 };
+    if (!raw) return { profile: null, answers: {}, step: 0 };
     const p = JSON.parse(raw) as Record<string, unknown>;
     const answers: Record<string, AnswerKey> = {};
     if (p.answers && typeof p.answers === "object" && p.answers !== null) {
@@ -35,9 +56,10 @@ function loadState(): Persisted {
     if (typeof p.step === "number" && Number.isFinite(p.step)) {
       step = Math.max(0, Math.floor(p.step));
     }
-    return { answers, step };
+    const profile = isProfile(p.profile) ? (p.profile as LearnerProfile) : null;
+    return { profile, answers, step };
   } catch {
-    return { answers: {}, step: 0 };
+    return { profile: null, answers: {}, step: 0 };
   }
 }
 
@@ -68,15 +90,16 @@ export default function App() {
     );
   }, []);
 
-  const [{ answers, step }, setPersisted] = useState<Persisted>(() => loadState());
+  const [{ profile, answers, step }, setPersisted] = useState<Persisted>(() => loadState());
 
   useEffect(() => {
     const serial: Persisted = {
+      profile,
       answers,
       step: Math.min(step, Math.max(0, flatItems.length - 1)),
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(serial));
-  }, [answers, step, flatItems.length]);
+  }, [profile, answers, step, flatItems.length]);
 
   const safeStep = Math.min(step, Math.max(0, flatItems.length - 1));
   const item = flatItems[safeStep];
@@ -87,7 +110,7 @@ export default function App() {
   }, []);
 
   const clearAll = useCallback(() => {
-    setPersisted({ answers: {}, step: 0 });
+    setPersisted({ profile: null, answers: {}, step: 0 });
     localStorage.removeItem(STORAGE_KEY);
   }, []);
 
@@ -108,6 +131,7 @@ export default function App() {
   const exportJson = useCallback(() => {
     const payload = {
       meta: AUDIT_META,
+      learner: profile,
       completedAt: new Date().toISOString(),
       answers,
       step: safeStep,
@@ -121,7 +145,7 @@ export default function App() {
     a.download = "module1-audit-coachella-2026.json";
     a.click();
     URL.revokeObjectURL(a.href);
-  }, [answers, correctCount, answered, safeStep]);
+  }, [answers, correctCount, answered, safeStep, profile]);
 
   const [refOpen, setRefOpen] = useState(false);
   const [refBundle, setRefBundle] = useState<ReferenceBundle>("fsms");
@@ -141,6 +165,10 @@ export default function App() {
   const chosen = item ? answers[item.id] : undefined;
   const gotItRight = chosen != null && isCorrectSelection(chosen);
   const options = item ? buildMimicOptions(item.referenceResponse, item.id) : [];
+  const displayOptions = useMemo(
+    () => options.map((o) => ({ ...o, displayLabel: stripAuditYesPrefix(o.label) })),
+    [options]
+  );
 
   const goNext = useCallback(() => {
     setPersisted((prev) => ({
@@ -169,8 +197,96 @@ export default function App() {
     goNext();
   }, [isLast, goNext]);
 
+  const [profileDraft, setProfileDraft] = useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  const saveProfile = useCallback(() => {
+    const name = profileDraft.name.trim();
+    const email = profileDraft.email.trim();
+    const phone = profileDraft.phone.trim();
+    if (!name || !email || !phone) {
+      setProfileError("Please fill in name, email, and phone.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setProfileError("Please enter a valid email address.");
+      return;
+    }
+    setProfileError(null);
+    setPersisted((prev) => ({
+      ...prev,
+      profile: { name, email, phone },
+      step: 0,
+    }));
+  }, [profileDraft]);
+
+  const inQuiz = profile != null;
+
   return (
     <div className="app">
+      {!inQuiz ? (
+        <main className="main profile-main">
+          <div className="profile-card">
+            <p className="eyebrow profile-eyebrow">Before you begin</p>
+            <h1 className="profile-title">Your details</h1>
+            <p className="profile-lead">
+              Enter your name, email, and phone. This is stored on this device only and included if
+              you export your results.
+            </p>
+            <form
+              className="profile-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveProfile();
+              }}
+            >
+              <label className="profile-field">
+                <span className="profile-label">Full name</span>
+                <input
+                  className="profile-input"
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  value={profileDraft.name}
+                  onChange={(e) => setProfileDraft((d) => ({ ...d, name: e.target.value }))}
+                />
+              </label>
+              <label className="profile-field">
+                <span className="profile-label">Email</span>
+                <input
+                  className="profile-input"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={profileDraft.email}
+                  onChange={(e) => setProfileDraft((d) => ({ ...d, email: e.target.value }))}
+                />
+              </label>
+              <label className="profile-field">
+                <span className="profile-label">Phone</span>
+                <input
+                  className="profile-input"
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  value={profileDraft.phone}
+                  onChange={(e) => setProfileDraft((d) => ({ ...d, phone: e.target.value }))}
+                />
+              </label>
+              {profileError ? <p className="profile-error">{profileError}</p> : null}
+              <button type="submit" className="btn confirm-next profile-submit">
+                Continue to module
+              </button>
+            </form>
+          </div>
+        </main>
+      ) : null}
+
+      {inQuiz ? (
       <header className="hero">
         <div className="hero-inner">
           <div className="hero-top-row">
@@ -217,14 +333,11 @@ export default function App() {
               <div className="progress-fill" style={{ width: `${pct}%` }} />
             </div>
           </div>
-          {answered > 0 ? (
-            <p className="score-line" aria-live="polite">
-              Correct: {correctCount} / {answered}
-            </p>
-          ) : null}
         </div>
       </header>
+      ) : null}
 
+      {inQuiz ? (
       <main className="main wizard-main">
         <p className="disclaimer disclaimer-compact">
           Tap the line that matches the March 2026 audit. Top buttons open the full reference documents.
@@ -260,7 +373,7 @@ export default function App() {
             ) : null}
 
             <div className="wizard-choices" role="group" aria-label="Answer choices">
-              {options.map((opt) => {
+              {displayOptions.map((opt) => {
                 const isSelected = chosen === opt.key;
                 const isCorrectOpt = opt.key === "correct";
                 const showVerdict = chosen != null;
@@ -278,7 +391,7 @@ export default function App() {
                     aria-pressed={isSelected}
                     onClick={() => setChoice(item.id, opt.key)}
                   >
-                    <span className="wizard-choice-label">{opt.label}</span>
+                    <span className="wizard-choice-label">{opt.displayLabel}</span>
                   </button>
                 );
               })}
@@ -294,7 +407,8 @@ export default function App() {
                   <p className="verdict-banner-text">Correct — that matches the audit file.</p>
                 ) : (
                   <p className="verdict-banner-text">
-                    <strong>Correct answer:</strong> {item.referenceResponse.trim()}
+                    <strong>Correct answer:</strong>{" "}
+                    {stripAuditYesPrefix(item.referenceResponse.trim())}
                   </p>
                 )}
               </div>
@@ -323,7 +437,9 @@ export default function App() {
           </div>
         ) : null}
       </main>
+      ) : null}
 
+      {inQuiz ? (
       <footer className="toolbar">
         <button type="button" className="btn secondary" onClick={goPrev} disabled={safeStep <= 0}>
           Previous
@@ -338,6 +454,7 @@ export default function App() {
           Print / PDF
         </button>
       </footer>
+      ) : null}
 
       <ReferencePanel
         open={refOpen}
