@@ -9,7 +9,12 @@ import {
   isCorrectSelection,
 } from "./optionBuilder";
 import { formatAnswerDisplay } from "./displayText";
-import { extractDocRefsForItem, RichDocText, type DocNavTarget } from "./docLinks";
+import {
+  augmentPromptWithDocRefs,
+  extractDocRefsForItem,
+  RichDocText,
+  type DocNavTarget,
+} from "./docLinks";
 import { ReferencePanel } from "./ReferencePanel";
 import type { ReferenceBundle } from "./referenceSources";
 
@@ -176,6 +181,11 @@ export default function App() {
       item.sectionSubtitle
     );
   }, [item]);
+
+  const promptForDisplay = useMemo(
+    () => (item ? augmentPromptWithDocRefs(item.prompt, docRefsForItem) : ""),
+    [item, docRefsForItem]
+  );
 
   const chosen = item ? answers[item.id] : undefined;
   const gotItRight = chosen != null && isCorrectSelection(chosen);
@@ -376,7 +386,7 @@ export default function App() {
                 {AUDIT_META.location} · {AUDIT_META.period} · {AUDIT_META.conductedNote}
               </p>
             </div>
-            <div className="hero-ref-row" aria-label="Reference and export">
+            <div className="hero-ref-row">
               <button
                 type="button"
                 className="btn secondary hero-ref-btn"
@@ -386,7 +396,7 @@ export default function App() {
                   setRefOpen(true);
                 }}
               >
-                FSMS
+                FSMS doc
               </button>
               <button
                 type="button"
@@ -397,13 +407,7 @@ export default function App() {
                   setRefOpen(true);
                 }}
               >
-                SOP GAP
-              </button>
-              <button type="button" className="btn secondary hero-ref-btn" onClick={exportJson}>
-                Export JSON
-              </button>
-              <button type="button" className="btn secondary hero-ref-btn" onClick={() => window.print()}>
-                Print / PDF
+                SOP GAP doc
               </button>
             </div>
           </div>
@@ -425,8 +429,7 @@ export default function App() {
       {inQuiz ? (
       <main className="main wizard-main">
         <p className="disclaimer disclaimer-compact">
-          Select the line that matches the March 2026 audit record. Reference PDFs and export tools are in the
-          header.
+          Tap the line that matches the March 2026 audit. Top buttons open the full reference documents.
         </p>
 
         {item ? (
@@ -439,7 +442,7 @@ export default function App() {
                 ) : null}
               </div>
               <div className="wizard-prompt">
-                <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
+                <RichDocText text={promptForDisplay} onOpenRef={onOpenRefTarget} />
               </div>
               {docRefsForItem.length > 0 ? (
                 <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">
@@ -467,9 +470,6 @@ export default function App() {
               role="group"
               aria-label="Answer choices"
               data-verdict-shown={chosen != null ? "true" : undefined}
-              style={{
-                gridTemplateRows: `repeat(${Math.max(displayOptions.length, 1)}, minmax(3.1rem, 1fr))`,
-              }}
             >
               {displayOptions.map((opt) => {
                 const isSelected = chosen === opt.key;
@@ -532,8 +532,7 @@ export default function App() {
                 <div className="wizard-complete" role="status">
                   <p className="wizard-complete-title">You&apos;ve reached the end of this module.</p>
                   <p className="wizard-complete-sub">
-                    Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> in the header if you need a
-                    record.
+                    Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> below if you need a record.
                   </p>
                 </div>
               ) : null}
@@ -544,12 +543,18 @@ export default function App() {
       ) : null}
 
       {inQuiz ? (
-      <footer className="toolbar toolbar--audit">
+      <footer className="toolbar">
         <button type="button" className="btn secondary" onClick={goPrev} disabled={safeStep <= 0}>
           Previous
         </button>
         <button type="button" className="btn secondary" onClick={clearAll}>
           Clear all
+        </button>
+        <button type="button" className="btn primary" onClick={exportJson}>
+          Export JSON
+        </button>
+        <button type="button" className="btn secondary" onClick={() => window.print()}>
+          Print / PDF
         </button>
       </footer>
       ) : null}

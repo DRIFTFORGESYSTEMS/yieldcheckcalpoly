@@ -90,6 +90,20 @@ export function extractDocRefsForItem(
   return dedupeNavTargets([...fromBody, ...fromMeta]);
 }
 
+/**
+ * Appends FSMS / GAP citation labels not already in the prompt so `RichDocText` renders inline links.
+ * (Many prompts omit SOP ids that appear only in the audit response.)
+ */
+export function augmentPromptWithDocRefs(prompt: string, refs: DocNavTarget[]): string {
+  if (!refs.length) return prompt;
+  const missing = refs.filter((r) => !prompt.includes(r.label));
+  if (!missing.length) return prompt;
+  const suffix = missing.map((r) => r.label).join(" · ");
+  const base = prompt.trimEnd();
+  const joiner = /[.!?]\s*$/.test(base) ? " " : ". ";
+  return `${base}${joiner}${suffix}`;
+}
+
 export function resolveDocRef(label: string): DocNavTarget | null {
   let m = label.match(/^SOP FSMS (\d+\.\d+-\d+\.\d+)$/);
   if (m) return { bundle: "fsms", anchor: toFsmsAnchor(m[1]!), label };

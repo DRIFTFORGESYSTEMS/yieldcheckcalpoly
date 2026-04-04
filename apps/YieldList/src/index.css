@@ -79,7 +79,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 0.55rem var(--app-pad-x) calc(var(--toolbar-h) + env(safe-area-inset-bottom, 0px) + 0.35rem);
+  padding: 0.55rem var(--app-pad-x) calc(var(--toolbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
 }
 
 /* ─── Admin (PIN is bundled if set via VITE_* — demo / low-stakes only) ─── */
@@ -489,17 +489,13 @@ body {
 
 /* ─── Verdict banners ─── */
 .verdict-banner {
-  margin-top: 0;
+  margin-top: 0.5rem;
   padding: 0.65rem 0.85rem;
   border-radius: var(--radius-md);
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.45;
   flex-shrink: 0;
-  text-align: center;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
 }
 
 .verdict-banner-ok {
@@ -526,7 +522,6 @@ body {
   display: block;
   -webkit-line-clamp: unset;
   overflow: visible;
-  text-align: center;
 }
 
 .verdict-banner-bad .doc-inline-link {
@@ -716,7 +711,7 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 
 .disclaimer-compact {
@@ -737,48 +732,46 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 1rem 1.1rem 1rem;
+  padding: 1.1rem 1.1rem 1.15rem;
   box-shadow: var(--shadow-md);
-  flex: 0 1 auto;
-  width: 100%;
+  flex: 1 1 auto;
   min-height: 0;
-  max-height: max(14rem, calc(100dvh - var(--toolbar-h) - 10.5rem));
   display: grid;
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto 1fr auto;
   grid-template-columns: 1fr;
-  row-gap: 0.4rem;
-  align-content: start;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
 }
 
 .wizard-card-top {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.65rem;
   min-height: 0;
-  padding-top: 0.1rem;
+  padding-top: 0.25rem;
+  text-align: center;
 }
 
 .wizard-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.06rem;
+  align-items: center;
+  gap: 0.35rem;
   margin: 0;
   flex-shrink: 0;
+  width: 100%;
 }
 
 .wizard-section-pill {
   display: inline-block;
-  align-self: flex-start;
+  align-self: center;
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-dark);
   background: var(--accent-soft);
-  padding: 0.28rem 0.55rem;
+  padding: 0.3rem 0.65rem;
   border-radius: 999px;
   border: 1px solid rgba(13, 148, 136, 0.2);
 }
@@ -787,17 +780,22 @@ body {
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--muted);
-  line-height: 1.32;
+  line-height: 1.38;
+  max-width: 36rem;
+  margin: 0 auto;
 }
 
 .wizard-prompt {
   margin: 0;
   font-weight: 800;
   font-size: clamp(0.98rem, 2.7vw, 1.14rem);
-  line-height: 1.4;
+  line-height: 1.45;
   flex-shrink: 0;
   color: var(--ink);
   letter-spacing: -0.015em;
+  text-align: center;
+  max-width: 36rem;
+  width: 100%;
 }
 
 .wizard-prompt .doc-inline-link {
@@ -814,20 +812,24 @@ body {
 
 .wizard-doc-refs {
   margin: 0;
-  padding: 0.65rem 0.8rem;
+  padding: 0.65rem 0.85rem;
   background: linear-gradient(145deg, var(--surface-muted) 0%, var(--surface-warm) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   flex-shrink: 0;
+  width: 100%;
+  max-width: 36rem;
+  text-align: center;
 }
 
 .wizard-doc-refs-heading {
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.5rem;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+  text-align: center;
 }
 
 .wizard-doc-ref-list {
@@ -836,7 +838,8 @@ body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  align-items: stretch;
+  gap: 0.5rem;
 }
 
 .wizard-doc-ref-chip {
@@ -882,29 +885,31 @@ body {
 
 .wizard-choices {
   margin: 0;
-  padding: 0;
+  padding: 0 0 0.65rem;
   border: 0;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  align-content: stretch;
-  overflow: visible;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+  gap: 0.55rem;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .wizard-choice-btn {
-  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  flex: 0 0 auto;
-  min-height: 3.35rem;
+  min-height: 3.2rem;
+  height: 100%;
+  box-sizing: border-box;
   text-align: center;
-  padding: 0.72rem 1.1rem;
+  padding: 0.65rem 1rem;
   font-family: var(--font-sans);
   font-size: clamp(0.86rem, 2.1vw, 0.97rem);
-  line-height: 1.42;
+  line-height: 1.38;
   font-weight: 800;
   color: var(--ink);
   background: var(--surface-muted);
@@ -914,7 +919,7 @@ body {
   transition:
     border-color 0.14s ease,
     background 0.14s ease,
-    color 0.14s ease;
+    box-shadow 0.14s ease;
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
@@ -922,7 +927,7 @@ body {
 .wizard-choice-btn:hover {
   border-color: var(--border-strong);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
 .wizard-choice-btn-selected:not(.wizard-choice-btn-correct):not(.wizard-choice-btn-wrong) {
@@ -934,58 +939,62 @@ body {
 .wizard-choice-btn-correct {
   border: 2px solid var(--success);
   background: var(--success-soft);
-  box-shadow: var(--shadow-sm);
-}
-
-.wizard-choice-btn-correct:hover {
-  border-color: var(--success);
-  background: var(--success-soft);
-  box-shadow: var(--shadow-sm);
 }
 
 .wizard-choice-btn-wrong {
   border: 2px solid #dc2626;
   background: #fee2e2;
   color: #7f1d1d;
-  box-shadow: var(--shadow-sm);
 }
 
 .wizard-choice-btn.wizard-choice-btn-wrong:hover {
   border-color: #b91c1c;
   background: #fecaca;
   color: #450a0a;
-  box-shadow: var(--shadow-sm);
+  transform: none;
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.18);
+}
+
+.wizard-choices[data-verdict-shown="true"] .wizard-choice-btn:not(.wizard-choice-btn-wrong):hover {
+  transform: none;
 }
 
 .wizard-choices[data-verdict-shown="true"] .wizard-choice-btn:not(.wizard-choice-btn-wrong):not(.wizard-choice-btn-correct):hover {
   background: var(--surface-muted);
   border-color: var(--border);
-  box-shadow: var(--shadow-sm);
 }
 
 .wizard-choice-label {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: 5;
   overflow: hidden;
-  width: 100%;
   text-align: center;
-  margin: 0;
+  width: 100%;
+  word-break: break-word;
 }
 
 .wizard-post {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
+  gap: 0.75rem;
   flex-shrink: 0;
   min-height: 0;
-  padding-top: 0.1rem;
-  width: 100%;
+  max-height: min(38vh, 20rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 0.85rem;
+  margin-top: 0.15rem;
+  border-top: 1px solid var(--border);
 }
 
 .wizard-post .verdict-banner {
   margin-top: 0;
+  text-align: center;
+}
+
+.wizard-post .verdict-banner-text {
+  text-align: center;
 }
 
 .confirm-block {
@@ -994,9 +1003,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.4rem;
-  width: 100%;
-  max-width: 22rem;
+  gap: 0.55rem;
+  text-align: center;
 }
 
 .confirm-next {
@@ -1024,7 +1032,6 @@ body {
   line-height: 1.32;
   color: var(--muted);
   text-align: center;
-  padding: 0 0.25rem;
 }
 
 .wizard-complete {
@@ -1035,9 +1042,6 @@ body {
   border: 1px solid #6ee7b7;
   flex-shrink: 0;
   text-align: center;
-  width: 100%;
-  max-width: 22rem;
-  box-sizing: border-box;
 }
 
 .wizard-complete-title {
@@ -1407,8 +1411,7 @@ body {
   }
 
   .wizard-card {
-    padding: 1.05rem 1.25rem 1rem;
-    max-height: max(15rem, calc(100dvh - var(--toolbar-h) - 11rem));
+    padding: 1.2rem 1.25rem 1.25rem;
   }
 
   .profile-card {
@@ -1433,8 +1436,12 @@ body {
   }
 
   .wizard-card {
-    padding: 1.1rem 1.4rem 1.05rem;
-    max-height: max(16rem, calc(100dvh - var(--toolbar-h) - 11.5rem));
+    padding: 1.3rem 1.4rem 1.35rem;
+  }
+
+  .wizard-choice-btn {
+    padding: 0.68rem 1rem 0.72rem;
+    min-height: 3.25rem;
   }
 
   .profile-card {
