@@ -9,11 +9,7 @@ import {
   isCorrectSelection,
 } from "./optionBuilder";
 import { formatAnswerDisplay } from "./displayText";
-import {
-  extractDocRefsForItem,
-  RichDocText,
-  type DocNavTarget,
-} from "./docLinks";
+import { extractDocRefsForItem, RichDocText, type DocNavTarget } from "./docLinks";
 import { ReferencePanel } from "./ReferencePanel";
 import type { ReferenceBundle } from "./referenceSources";
 
@@ -180,19 +176,6 @@ export default function App() {
       item.sectionSubtitle
     );
   }, [item]);
-
-  /** Citations not already visible in the prompt or section heading lines (shown under the question). */
-  const docRefsPromptLine = useMemo((): DocNavTarget[] => {
-    if (!item) return [];
-    const meta = `${item.sectionSubtitle ?? ""} ${item.sectionTitle}`;
-    return docRefsForItem.filter((r) => {
-      if (item.prompt.includes(r.label)) return false;
-      const bare = r.label.replace(/^SOP /, "");
-      if (item.prompt.includes(bare)) return false;
-      if (meta.includes(r.label) || meta.includes(bare)) return false;
-      return true;
-    });
-  }, [item, docRefsForItem]);
 
   const chosen = item ? answers[item.id] : undefined;
   const gotItRight = chosen != null && isCorrectSelection(chosen);
@@ -445,21 +428,11 @@ export default function App() {
               <div className="wizard-meta">
                 <span className="wizard-section-pill">{item.sectionTitle}</span>
                 {item.sectionSubtitle ? (
-                  <span className="wizard-section-sub">
-                    <RichDocText text={item.sectionSubtitle} onOpenRef={onOpenRefTarget} />
-                  </span>
+                  <span className="wizard-section-sub">{item.sectionSubtitle}</span>
                 ) : null}
               </div>
               <div className="wizard-prompt">
                 <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
-                {docRefsPromptLine.length > 0 ? (
-                  <p className="wizard-prompt-refs">
-                    <RichDocText
-                      text={`References: ${docRefsPromptLine.map((r) => r.label).join(", ")}.`}
-                      onOpenRef={onOpenRefTarget}
-                    />
-                  </p>
-                ) : null}
               </div>
               {docRefsForItem.length > 0 ? (
                 <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">
@@ -487,6 +460,9 @@ export default function App() {
               role="group"
               aria-label="Answer choices"
               data-verdict-shown={chosen != null ? "true" : undefined}
+              style={{
+                gridTemplateRows: `repeat(${Math.max(displayOptions.length, 1)}, minmax(3rem, 1fr))`,
+              }}
             >
               {displayOptions.map((opt) => {
                 const isSelected = chosen === opt.key;
