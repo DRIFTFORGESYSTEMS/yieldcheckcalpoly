@@ -90,6 +90,22 @@ const OPS: Op[] = [
   (s) => s.replace(/\bvisitors and contractors\b/gi, "delivery drivers only"),
 ];
 
+/** Fully rewritten lines — never start as “correct sentence + comma …” (avoids lookalike answers). */
+const DIVERGENT_DECOY_TEMPLATES = [
+  "Controls for this row are described in the site QA playbook rather than the numbered FSMS SOP set.",
+  "Evidence is kept in the shared drive using a non-standard folder name for this control point.",
+  "The site relies on the customer-facing checklist instead of a standalone internal SOP for this item.",
+  "This requirement is covered verbally in monthly operations meetings; written procedure is filed under HR only.",
+  "Applicability is noted on the commodity addendum; the core FSMS binder does not list this row separately.",
+  "Records are consolidated into the prior audit binder and are not duplicated in the current master set.",
+  "The responsible lead maintains a personal worksheet; nothing is posted to the official document system.",
+];
+
+function divergentDecoyLine(itemId: string, slot: number, salt: number): string {
+  const idx = hash32(`${itemId}|div|${slot}|${salt}`) % DIVERGENT_DECOY_TEMPLATES.length;
+  return DIVERGENT_DECOY_TEMPLATES[idx]!;
+}
+
 function applyDecoyPipeline(ref: string, itemId: string, slot: number, salt: number): string {
   let out = ref;
   let h = hash32(`${itemId}|${slot}|${salt}`);
@@ -100,37 +116,71 @@ function applyDecoyPipeline(ref: string, itemId: string, slot: number, salt: num
     h = hash32(`${h}|${i}|${out.slice(0, 40)}`);
   }
   if (out.trim() === ref.trim()) {
-    out = ref.replace(/\.$/, ", per the regional QA playbook rather than the site FSMS.");
+    out = divergentDecoyLine(itemId, slot, salt);
   }
   return out;
+}
+
+/** True if `candidate` reads like the audit line plus extra clauses (comma continuation), or shares a long blind prefix with `base`. */
+function isConfusableContinuation(base: string, candidate: string): boolean {
+  const b = formatAnswerDisplay(base).trim();
+  const c = formatAnswerDisplay(candidate).trim();
+  if (c === b) return true;
+  const bStem = b.replace(/[.!?]+$/, "").trim();
+  if (bStem.length >= 12 && c.startsWith(bStem) && c.length > b.length) {
+    const next = c.charAt(bStem.length);
+    if (next === "," || next === " " || c.startsWith(`${bStem},`)) return true;
+  }
+  const maxCompare = Math.min(b.length, c.length, 48);
+  let shared = 0;
+  for (; shared < maxCompare && b[shared] === c[shared]; shared++);
+  return shared >= 28 && c.length > b.length;
+}
+
+function acceptableDecoy(correct: string, chosen: string[], candidate: string): boolean {
+  const d = candidate.trim();
+  if (!d) return false;
+  const displayKey = displayDedupeKey(d);
+  if (chosen.some((x) => displayDedupeKey(x) === displayKey)) return false;
+  if (isConfusableContinuation(correct, d)) return false;
+  for (const prev of chosen) {
+    if (isConfusableContinuation(prev, d) || isConfusableContinuation(d, prev)) return false;
+  }
+  return true;
 }
 
 function threeUniqueDecoys(ref: string, itemId: string): [string, string, string] {
   const correct = ref.trim();
   const seen = new Set<string>([correct]);
-  const seenDisplay = new Set<string>([displayDedupeKey(correct)]);
   const out: string[] = [];
   let salt = 0;
-  while (out.length < 3 && salt < 200) {
-    const d = applyDecoyPipeline(correct, itemId, out.length, salt).trim();
-    const displayKey = displayDedupeKey(d);
+  while (out.length < 3 && salt < 400) {
+    let d = applyDecoyPipeline(correct, itemId, out.length, salt).trim();
     salt++;
-    if (!seen.has(d) && !seenDisplay.has(displayKey)) {
-      seen.add(d);
-      seenDisplay.add(displayKey);
-      out.push(d);
+    if (!acceptableDecoy(correct, out, d)) {
+      d = divergentDecoyLine(itemId, out.length, salt + 17);
+      salt++;
     }
+    if (!acceptableDecoy(correct, out, d)) continue;
+    if (seen.has(d)) continue;
+    seen.add(d);
+    out.push(d);
   }
-  let i = 0;
-  while (out.length < 3) {
-    const fallback = `${correct.slice(0, -1)}, alternate evidence is filed under the ${["2024", "archive", "QA shared drive"][i % 3]} binder.`;
-    const displayKey = displayDedupeKey(fallback);
-    i++;
-    if (!seen.has(fallback) && !seenDisplay.has(displayKey)) {
-      seen.add(fallback);
-      seenDisplay.add(displayKey);
-      out.push(fallback);
-    }
+  let extra = 0;
+  while (out.length < 3 && extra < 120) {
+    const d = divergentDecoyLine(itemId, out.length, extra * 31 + 5);
+    extra++;
+    if (!acceptableDecoy(correct, out, d) || seen.has(d)) continue;
+    seen.add(d);
+    out.push(d);
+  }
+  let panic = 0;
+  while (out.length < 3 && panic < 200) {
+    const d = `${divergentDecoyLine(itemId, out.length + 9, panic)} Alternate filing: binder ${(panic % 9) + 1}.`;
+    panic++;
+    if (!acceptableDecoy(correct, out, d) || seen.has(d)) continue;
+    seen.add(d);
+    out.push(d);
   }
   return [out[0]!, out[1]!, out[2]!];
 }

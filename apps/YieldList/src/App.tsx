@@ -153,6 +153,7 @@ export default function App() {
   const [refOpen, setRefOpen] = useState(false);
   const [refBundle, setRefBundle] = useState<ReferenceBundle>("fsms");
   const [refScrollId, setRefScrollId] = useState<string | null>(null);
+  const [refJumpGen, setRefJumpGen] = useState(0);
   const [adminOpen, setAdminOpen] = useState(false);
   const completionLoggedRef = useRef(false);
 
@@ -160,6 +161,7 @@ export default function App() {
     setRefBundle(bundle);
     setRefScrollId(anchor);
     setRefOpen(true);
+    setRefJumpGen((g) => g + 1);
   }, []);
 
   const onOpenRefTarget = useCallback(
@@ -305,7 +307,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app${!inQuiz && !adminOpen ? " app--profile-pad" : ""}`}>
       {adminEnabled ? (
         <button
           type="button"
@@ -569,6 +571,7 @@ export default function App() {
         open={refOpen}
         bundle={refBundle}
         scrollToId={refScrollId}
+        scrollGeneration={refJumpGen}
         onClose={() => {
           setRefOpen(false);
           setRefScrollId(null);

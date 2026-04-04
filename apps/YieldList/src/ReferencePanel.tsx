@@ -8,12 +8,14 @@ export interface ReferencePanelProps {
   open: boolean;
   bundle: ReferenceBundle;
   scrollToId: string | null;
+  /** Increment on each navigation so repeated opens to different sections always scroll + re-highlight. */
+  scrollGeneration?: number;
   onClose: () => void;
   onBundleChange: (b: ReferenceBundle) => void;
 }
 
 export function ReferencePanel(props: ReferencePanelProps) {
-  const { open, bundle, scrollToId, onClose, onBundleChange } = props;
+  const { open, bundle, scrollToId, scrollGeneration = 0, onClose, onBundleChange } = props;
   const scrollRef = useRef<HTMLDivElement>(null);
   const sections = sectionsForBundle(bundle);
   const jumpTargetId =
@@ -21,20 +23,29 @@ export function ReferencePanel(props: ReferencePanelProps) {
 
   useEffect(() => {
     if (!open) return;
-    const el = scrollRef.current;
-    if (!el) return;
-    if (!scrollToId) {
-      el.scrollTop = 0;
+    const container = scrollRef.current;
+    if (!container) return;
+    if (!scrollToId || !sections.some((s) => s.id === scrollToId)) {
+      if (!scrollToId) container.scrollTop = 0;
       return;
     }
-    const t = window.setTimeout(() => {
-      document.getElementById(`ref-${scrollToId}`)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }, 120);
-    return () => window.clearTimeout(t);
-  }, [open, scrollToId, bundle]);
+    const id = `ref-${scrollToId}`;
+    const scrollTargetIntoView = () => {
+      const target = document.getElementById(id);
+      if (!target || !container.contains(target)) return;
+      const pad = 10;
+      const cRect = container.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const delta = tRect.top - cRect.top + container.scrollTop - pad;
+      container.scrollTo({ top: Math.max(0, delta), behavior: "smooth" });
+    };
+    const t1 = window.setTimeout(scrollTargetIntoView, 50);
+    const t2 = window.setTimeout(scrollTargetIntoView, 280);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [open, scrollToId, bundle, scrollGeneration, sections]);
 
   useEffect(() => {
     if (!open) return;
@@ -94,7 +105,11 @@ export function ReferencePanel(props: ReferencePanelProps) {
           ) : (
             sections.map((sec) => (
               <article
-                key={sec.id}
+                key={
+                  jumpTargetId === sec.id
+                    ? `${sec.id}-jump-${scrollGeneration}`
+                    : sec.id
+                }
                 id={`ref-${sec.id}`}
                 className={`ref-section${jumpTargetId === sec.id ? " ref-section--jump-target" : ""}`}
               >
