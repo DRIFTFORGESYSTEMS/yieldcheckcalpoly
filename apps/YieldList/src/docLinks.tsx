@@ -1,13 +1,24 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { ReferenceBundle } from "./referenceSources";
 
 /**
  * FSMS: ranges first, then dotted versions with letter suffix (e.g. 2.1a), then plain x.y
  * so 2.10 is not split as 2.1 + 0.
+ * Also: "GAP x.y", bare "FSMS x.y" (not after SOP), "SOP x.y" → GAP, "FSMS Section n".
  */
-/** Bare `FSMS 2.1` (not after `SOP `) links to the same anchor as `SOP FSMS 2.1`. */
-export const DOC_REF_RE =
-  /(SOP FSMS \d+\.\d+-\d+\.\d+|SOP FSMS \d+\.\d+[a-z](?![0-9])|SOP FSMS \d+\.\d+(?![0-9a-z.])|SOP GAP \d+\.\d+|FSMS Section \d+|(?<!SOP )FSMS \d+\.\d+(?![0-9a-z.]))/g;
+const DOC_REF_SOURCE =
+  "SOP FSMS \\d+\\.\\d+-\\d+\\.\\d+" +
+  "|SOP FSMS \\d+\\.\\d+[a-z](?![0-9])" +
+  "|SOP FSMS \\d+\\.\\d+(?![0-9a-z.])" +
+  "|SOP GAP \\d+\\.\\d+" +
+  "|GAP \\d+\\.\\d+(?!\\d)" +
+  "|FSMS Section \\d+" +
+  "|(?<![\\w/])FSMS \\d+\\.\\d+-\\d+\\.\\d+(?![0-9a-z.])" +
+  "|(?<![\\w/])FSMS \\d+\\.\\d+[a-z](?![0-9])" +
+  "|(?<![\\w/])FSMS \\d+\\.\\d+(?![0-9a-z.])" +
+  "|(?<![\\w/])SOP \\d+\\.\\d+(?![0-9a-z.])(?! FSMS)(?! GAP)";
+
+export const DOC_REF_RE = new RegExp(DOC_REF_SOURCE, "gi");
 
 export interface DocNavTarget {
   bundle: ReferenceBundle;
@@ -35,14 +46,30 @@ function dedupeNavTargets(list: DocNavTarget[]): DocNavTarget[] {
   return out;
 }
 
+function normalizeRefLabel(raw: string): string {
+  const s = raw.trim();
+  if (/^GAP \d+\.\d+$/i.test(s)) {
+    return `SOP GAP ${s.replace(/^GAP\s+/i, "")}`;
+  }
+  if (/^FSMS Section \d+$/i.test(s)) return s;
+  if (/^SOP FSMS /i.test(s) || /^SOP GAP /i.test(s)) return s;
+  if (/^FSMS \d/i.test(s)) {
+    return `SOP ${s}`;
+  }
+  if (/^SOP \d+\.\d+$/i.test(s)) {
+    return `SOP GAP ${s.replace(/^SOP\s+/i, "")}`;
+  }
+  return s;
+}
+
 /** Collect unique document links from prompt + audit text (e.g. for “Referenced in …”). */
 export function extractDocRefsFromText(text: string): DocNavTarget[] {
   const out: DocNavTarget[] = [];
-  const re = new RegExp(DOC_REF_RE.source, "g");
+  const re = new RegExp(DOC_REF_SOURCE, "gi");
   for (const m of text.matchAll(re)) {
     const label = m[0]!;
-    const nav = resolveDocRef(label);
-    if (nav) out.push(nav);
+    const nav = resolveDocRef(normalizeRefLabel(label));
+    if (nav) out.push({ ...nav, label: m[0]!.trim() });
   }
   return dedupeNavTargets(out);
 }
@@ -76,19 +103,28 @@ export function extractDocRefsFromMeta(subtitle?: string, title?: string): DocNa
     push(`SOP FSMS ${m[1]}`);
   }
 
+  for (const m of text.matchAll(/\bGAP (\d+\.\d+)\b/gi)) {
+    push(`SOP GAP ${m[1]}`);
+  }
+
   return dedupeNavTargets(found);
 }
 
-/** All document links for a checklist row (body text + section headings). */
+/** All document links for a checklist row (body + headings + answer option text). */
 export function extractDocRefsForItem(
   prompt: string,
   referenceResponse: string,
   sectionTitle?: string,
-  sectionSubtitle?: string
+  sectionSubtitle?: string,
+  optionLabels?: string[]
 ): DocNavTarget[] {
   const fromBody = extractDocRefsFromText(`${prompt}\n${referenceResponse}`);
   const fromMeta = extractDocRefsFromMeta(sectionSubtitle, sectionTitle);
-  return dedupeNavTargets([...fromBody, ...fromMeta]);
+  const fromOpts =
+    optionLabels && optionLabels.length > 0
+      ? dedupeNavTargets(optionLabels.flatMap((t) => extractDocRefsFromText(t)))
+      : [];
+  return dedupeNavTargets([...fromBody, ...fromMeta, ...fromOpts]);
 }
 
 export function resolveDocRef(label: string): DocNavTarget | null {
@@ -102,29 +138,53 @@ export function resolveDocRef(label: string): DocNavTarget | null {
   if (m) return { bundle: "gap", anchor: toGapAnchor(m[1]!), label };
   m = label.match(/^FSMS Section (\d+)$/);
   if (m) return { bundle: "fsms", anchor: `fsms-section-${m[1]!}`, label };
-  m = label.match(/^FSMS (\d+\.\d+)$/);
-  if (m) return { bundle: "fsms", anchor: toFsmsAnchor(m[1]!), label };
   return null;
 }
 
 export function RichDocText(props: {
   text: string;
   onOpenRef: (target: DocNavTarget) => void;
+  /** Use inside a parent <button> — renders span + stopPropagation (valid HTML). */
+  linksAsSpan?: boolean;
 }): ReactNode {
-  const { text, onOpenRef } = props;
-  const parts = text.split(DOC_REF_RE);
+  const { text, onOpenRef, linksAsSpan } = props;
+  const re = new RegExp(DOC_REF_SOURCE, "gi");
+  const parts = text.split(re);
   return parts.map((part, i) => {
     if (i % 2 === 0) {
       return part ? <span key={i}>{part}</span> : null;
     }
-    const nav = resolveDocRef(part);
+    const nav = resolveDocRef(normalizeRefLabel(part));
     if (!nav) return <span key={i}>{part}</span>;
+    const open = (e: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => {
+      e.stopPropagation();
+      onOpenRef({ ...nav, label: part.trim() });
+    };
+    if (linksAsSpan) {
+      return (
+        <span
+          key={i}
+          role="link"
+          tabIndex={0}
+          className="doc-inline-link doc-inline-link--nested"
+          onClick={open}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              open(e);
+            }
+          }}
+        >
+          {part}
+        </span>
+      );
+    }
     return (
       <button
         key={i}
         type="button"
         className="doc-inline-link"
-        onClick={() => onOpenRef(nav)}
+        onClick={() => onOpenRef({ ...nav, label: part.trim() })}
       >
         {part}
       </button>

@@ -703,7 +703,7 @@ body {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.5rem;
-  padding: 0.85rem 1rem 0;
+  padding: 0.85rem 1rem 0.35rem;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -723,10 +723,11 @@ body {
   line-height: 1.45;
   color: var(--ink-2);
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: var(--r-sm);
   cursor: pointer;
   transition: border-color 0.12s, background 0.12s, color 0.12s;
+  box-sizing: border-box;
 }
 .wizard-choice-btn:hover {
   border-color: var(--border-md);
@@ -735,7 +736,6 @@ body {
 
 .wizard-choice-btn-selected:not(.wizard-choice-btn-correct):not(.wizard-choice-btn-wrong) {
   border-color: var(--teal);
-  border-width: 2px;
   background: var(--teal-soft);
   color: var(--teal-dark);
   font-weight: 600;
@@ -743,7 +743,6 @@ body {
 
 .wizard-choice-btn-correct {
   border-color: var(--success);
-  border-width: 2px;
   background: var(--success-bg);
   color: #14532d;
   font-weight: 600;
@@ -751,7 +750,6 @@ body {
 
 .wizard-choice-btn-wrong {
   border-color: var(--danger);
-  border-width: 2px;
   background: var(--danger-bg);
   color: #881337;
   font-weight: 600;
@@ -778,8 +776,11 @@ body {
 .wizard-post {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem max(1rem, 0.75rem);
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem 1rem max(1rem, 0.75rem);
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -828,10 +829,23 @@ body {
   color: #fff;
   border: none;
   cursor: pointer;
-  transition: background 0.12s, transform 0.1s;
+  transition: background 0.12s, transform 0.1s, opacity 0.12s;
 }
-.confirm-next:hover { background: var(--teal-dark); }
-.confirm-next:active { transform: scale(0.985); }
+.confirm-next:hover:not(:disabled) {
+  background: var(--teal-dark);
+}
+.confirm-next:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.confirm-next:disabled {
+  background: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+  transform: none;
+}
+.confirm-next:disabled:hover {
+  background: #e2e8f0;
+}
 
 .confirm-ack {
   margin: 0;
@@ -880,6 +894,14 @@ body {
 .doc-inline-link:hover {
   color: var(--teal);
   text-decoration-color: var(--teal);
+}
+
+.doc-inline-link--nested {
+  border-radius: 2px;
+}
+.doc-inline-link--nested:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
 }
 
 /* ─── Bottom toolbar ─── */

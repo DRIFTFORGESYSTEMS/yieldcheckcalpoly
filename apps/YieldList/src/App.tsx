@@ -169,11 +169,13 @@ export default function App() {
 
   const docRefsForItem = useMemo(() => {
     if (!item) return [];
+    const optLabels = buildMimicOptions(item.referenceResponse, item.id).map((o) => o.label);
     return extractDocRefsForItem(
       item.prompt,
       item.referenceResponse,
       item.sectionTitle,
-      item.sectionSubtitle
+      item.sectionSubtitle,
+      optLabels
     );
   }, [item]);
 
@@ -479,45 +481,19 @@ export default function App() {
                     aria-pressed={isSelected}
                     onClick={() => setChoice(item.id, opt.key)}
                   >
-                    <span className="wizard-choice-label">{opt.displayLabel}</span>
+                    <span className="wizard-choice-label">
+                      <RichDocText
+                        text={opt.displayLabel}
+                        onOpenRef={onOpenRefTarget}
+                        linksAsSpan
+                      />
+                    </span>
                   </button>
                 );
               })}
             </div>
 
             <div className="wizard-post">
-              {chosen != null ? (
-                <div
-                  className={`verdict-banner ${gotItRight ? "verdict-banner-ok" : "verdict-banner-bad"}`}
-                  role="status"
-                  aria-live="polite"
-                >
-                  {gotItRight ? (
-                    <p className="verdict-banner-text">Correct — that matches the audit file.</p>
-                  ) : (
-                    <div className="verdict-banner-text verdict-banner-rich">
-                      <strong>Correct answer:</strong>{" "}
-                      <RichDocText
-                        text={formatAnswerDisplay(item.referenceResponse.trim())}
-                        onOpenRef={onOpenRefTarget}
-                      />
-                    </div>
-                  )}
-                </div>
-              ) : null}
-
-              {chosen != null && !moduleComplete ? (
-                <div className="confirm-block">
-                  <button type="button" className="btn confirm-next" onClick={handleConfirmNext}>
-                    {isLast ? "Confirm and finish" : "Confirm and next"}
-                  </button>
-                  <p className="confirm-ack">
-                    By continuing, you confirm you have read the feedback above and understand which
-                    line matches the audit record for this question.
-                  </p>
-                </div>
-              ) : null}
-
               {moduleComplete && isLast ? (
                 <div className="wizard-complete" role="status">
                   <p className="wizard-complete-title">You&apos;ve reached the end of this module.</p>
@@ -525,7 +501,45 @@ export default function App() {
                     Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> below if you need a record.
                   </p>
                 </div>
-              ) : null}
+              ) : (
+                <>
+                  {chosen != null ? (
+                    <div
+                      className={`verdict-banner ${gotItRight ? "verdict-banner-ok" : "verdict-banner-bad"}`}
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {gotItRight ? (
+                        <p className="verdict-banner-text">Correct — that matches the audit file.</p>
+                      ) : (
+                        <div className="verdict-banner-text verdict-banner-rich">
+                          <strong>Correct answer:</strong>{" "}
+                          <RichDocText
+                            text={formatAnswerDisplay(item.referenceResponse.trim())}
+                            onOpenRef={onOpenRefTarget}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  <div className="confirm-block">
+                    <button
+                      type="button"
+                      className="btn confirm-next"
+                      disabled={chosen == null}
+                      onClick={handleConfirmNext}
+                    >
+                      {isLast ? "Confirm and finish" : "Confirm and next"}
+                    </button>
+                    <p className="confirm-ack">
+                      {chosen == null
+                        ? "Select an answer above, then confirm to continue."
+                        : "By continuing, you confirm you have read the feedback above and understand which line matches the audit record for this question."}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         ) : null}
