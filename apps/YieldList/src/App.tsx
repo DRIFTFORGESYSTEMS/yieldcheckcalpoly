@@ -5,7 +5,7 @@ import {
   type AnswerKey,
   isCorrectSelection,
 } from "./optionBuilder";
-import { stripAuditYesPrefix } from "./displayText";
+import { formatAnswerDisplay } from "./displayText";
 import { extractDocRefsForItem, RichDocText, type DocNavTarget } from "./docLinks";
 import { ReferencePanel } from "./ReferencePanel";
 import type { ReferenceBundle } from "./referenceSources";
@@ -176,7 +176,7 @@ export default function App() {
   const gotItRight = chosen != null && isCorrectSelection(chosen);
   const options = item ? buildMimicOptions(item.referenceResponse, item.id) : [];
   const displayOptions = useMemo(
-    () => options.map((o) => ({ ...o, displayLabel: stripAuditYesPrefix(o.label) })),
+    () => options.map((o) => ({ ...o, displayLabel: formatAnswerDisplay(o.label) })),
     [options]
   );
 
@@ -421,7 +421,7 @@ export default function App() {
                   <div className="verdict-banner-text verdict-banner-rich">
                     <strong>Correct answer:</strong>{" "}
                     <RichDocText
-                      text={stripAuditYesPrefix(item.referenceResponse.trim())}
+                      text={formatAnswerDisplay(item.referenceResponse.trim())}
                       onOpenRef={onOpenRefTarget}
                     />
                   </div>
