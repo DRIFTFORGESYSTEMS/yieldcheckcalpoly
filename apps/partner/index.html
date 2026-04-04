@@ -45,38 +45,7 @@
         <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
         <p class="login-note">Sign in with your partner Supabase account. Attestation required. Session is stored on this device.</p>
         <p class="login-alt-actions">
-          <button type="button" class="login-link-btn" id="login-show-signup">Create partner account</button>
-          <span class="login-alt-sep" aria-hidden="true">·</span>
           <button type="button" class="login-link-btn" id="login-show-forgot">Forgot password?</button>
-        </p>
-      </div>
-      <div id="login-mode-signup" hidden>
-        <h1 id="signup-title">Create partner account</h1>
-        <p class="login-sub">Confirm via email before full access. Redirects stay on the partner subdomain.</p>
-        <div class="form-group" style="margin-bottom:12px">
-          <label class="form-label">Partner email</label>
-          <input type="email" id="signup-email" class="form-input" placeholder="you@company.com" autocomplete="email">
-        </div>
-        <div class="form-group" style="margin-bottom:12px">
-          <label class="form-label">Password</label>
-          <input type="password" id="signup-pass" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">
-        </div>
-        <div class="form-group" style="margin-bottom:12px">
-          <label class="form-label">Confirm password</label>
-          <input type="password" id="signup-pass2" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">
-        </div>
-        <div class="login-ack-box">
-          <label>
-            <input type="checkbox" id="signup-ack-partner">
-            <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
-          </label>
-        </div>
-        <div class="login-auth-error-wrap">
-          <div id="signup-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
-        </div>
-        <button type="button" class="btn-primary" id="signup-btn" style="width:100%;margin-top:14px;justify-content:center">Create account</button>
-        <p class="login-alt-actions">
-          <button type="button" class="login-link-btn" id="login-back-signin-from-signup">Back to sign in</button>
         </p>
       </div>
       <div id="login-mode-forgot" hidden>
@@ -93,9 +62,22 @@
         </p>
       </div>
     </div>
+    <div id="set-password-gate" class="set-password-gate password-recovery-gate" hidden>
+      <h1 id="set-password-gate-title" class="reset-password-title">Set your password</h1>
+      <p class="login-sub">Partner invite accepted. Choose a strong password to activate your Vanguard access.</p>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label" for="set-password-new">New password</label>
+        <input type="password" id="set-password-new" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label" for="set-password-confirm">Confirm password</label>
+        <input type="password" id="set-password-confirm" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">
+      </div>
+      <button type="button" class="btn-primary" id="set-password-confirm-btn" style="width:100%;margin-top:14px;justify-content:center">Confirm</button>
+    </div>
     <div id="password-recovery-gate" class="password-recovery-gate" hidden>
       <h1 id="pw-recovery-vault-title" class="reset-password-title">Credential hardening</h1>
-      <p class="login-sub">Invite or recovery session active. Set a strong password to secure this account.</p>
+      <p class="login-sub">Password recovery session active. Set a strong new password to restore access.</p>
       <div class="form-group" style="margin-bottom:12px">
         <label class="form-label" for="new-password">New password</label>
         <input type="password" id="new-password" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">

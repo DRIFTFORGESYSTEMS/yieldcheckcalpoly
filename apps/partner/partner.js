@@ -107,6 +107,11 @@ function getSupabaseClient() {
 const PARTNER_INTAKES_TABLE = 'partner_intakes';
 
 let __dfPasswordRecoveryActive = false;
+let __dfInviteSetPasswordActive = false;
+
+function partnerCredentialGateActive() {
+  return __dfPasswordRecoveryActive || __dfInviteSetPasswordActive;
+}
 
 /** Published list tiers: net billed MRR + setup fee per entity. */
 const ECON_TIERS = [
@@ -630,7 +635,7 @@ async function restoreSupabaseSessionUi() {
   const sb = getSupabaseClient();
   const gate = document.getElementById('login-gate');
   if (!sb || !gate) return;
-  if (__dfPasswordRecoveryActive) return;
+  if (partnerCredentialGateActive()) return;
   const { data, error } = await sb.auth.getSession();
   if (error || !data.session) return;
   gate.hidden = true;
@@ -707,22 +712,37 @@ function clearPartnerAuthUrlFragments() {
   }
 }
 
-function partnerAuthUrlIsRecoveryOrInvite() {
-  if (typeof window === 'undefined' || typeof location === 'undefined') return false;
-  const frag = String(location.hash || '') + String(location.search || '');
-  return frag.includes('type=recovery') || frag.includes('type=invite');
+function partnerAuthUrlFragment() {
+  if (typeof location === 'undefined') return '';
+  return String(location.hash || '') + String(location.search || '');
+}
+
+function partnerAuthUrlIsRecovery() {
+  return partnerAuthUrlFragment().includes('type=recovery');
+}
+
+/** Invite link in URL; recovery takes precedence if both appear. */
+function partnerAuthUrlIsInviteOnly() {
+  const f = partnerAuthUrlFragment();
+  return f.includes('type=invite') && !f.includes('type=recovery');
 }
 
 function showPasswordRecoveryUi() {
   __dfPasswordRecoveryActive = true;
+  __dfInviteSetPasswordActive = false;
   const gate = document.getElementById('login-gate');
   const standard = document.getElementById('login-standard-section');
   const vault = document.getElementById('password-recovery-gate');
+  const inviteEl = document.getElementById('set-password-gate');
   if (gate) {
     gate.hidden = false;
     gate.setAttribute('aria-labelledby', 'pw-recovery-vault-title');
   }
   if (standard) standard.hidden = true;
+  if (inviteEl) {
+    inviteEl.hidden = true;
+    inviteEl.setAttribute('hidden', '');
+  }
   if (vault) {
     vault.removeAttribute('hidden');
     vault.hidden = false;
@@ -731,23 +751,55 @@ function showPasswordRecoveryUi() {
   if (inp) inp.value = '';
 }
 
-function hidePasswordRecoveryUi() {
+function showSetPasswordGateUi() {
+  __dfInviteSetPasswordActive = true;
   __dfPasswordRecoveryActive = false;
   const gate = document.getElementById('login-gate');
   const standard = document.getElementById('login-standard-section');
   const vault = document.getElementById('password-recovery-gate');
+  const inviteEl = document.getElementById('set-password-gate');
+  if (gate) {
+    gate.hidden = false;
+    gate.setAttribute('aria-labelledby', 'set-password-gate-title');
+  }
+  if (standard) standard.hidden = true;
+  if (vault) {
+    vault.hidden = true;
+    vault.setAttribute('hidden', '');
+  }
+  if (inviteEl) {
+    inviteEl.removeAttribute('hidden');
+    inviteEl.hidden = false;
+  }
+  const a = document.getElementById('set-password-new');
+  const b = document.getElementById('set-password-confirm');
+  if (a) a.value = '';
+  if (b) b.value = '';
+}
+
+function hidePasswordRecoveryUi() {
+  __dfPasswordRecoveryActive = false;
+  __dfInviteSetPasswordActive = false;
+  const gate = document.getElementById('login-gate');
+  const standard = document.getElementById('login-standard-section');
+  const vault = document.getElementById('password-recovery-gate');
+  const inviteEl = document.getElementById('set-password-gate');
   if (gate) gate.setAttribute('aria-labelledby', 'login-title');
   if (standard) standard.hidden = false;
   if (vault) {
     vault.hidden = true;
     vault.setAttribute('hidden', '');
   }
+  if (inviteEl) {
+    inviteEl.hidden = true;
+    inviteEl.setAttribute('hidden', '');
+  }
   setLoginGateMode('signin');
 }
 
 /** When auth session becomes active from URL/email flows while the gate is still up, enter the dashboard. */
 function partnerPromoteSessionToDashboard(session) {
-  if (!session?.user || __dfPasswordRecoveryActive) return;
+  if (!session?.user || partnerCredentialGateActive()) return;
   const gate = document.getElementById('login-gate');
   if (!gate || gate.hidden) return;
   localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
@@ -761,91 +813,24 @@ function partnerPromoteSessionToDashboard(session) {
 
 function setLoginGateMode(mode) {
   const signin = document.getElementById('login-mode-signin');
-  const signup = document.getElementById('login-mode-signup');
   const forgot = document.getElementById('login-mode-forgot');
   const gate = document.getElementById('login-gate');
-  if (!signin || !signup || !forgot) return;
-  const m = mode === 'signup' || mode === 'forgot' ? mode : 'signin';
+  if (!signin || !forgot) return;
+  const m = mode === 'forgot' ? 'forgot' : 'signin';
   signin.hidden = m !== 'signin';
-  signup.hidden = m !== 'signup';
   forgot.hidden = m !== 'forgot';
-  const labelledBy =
-    m === 'signup' ? 'signup-title' : m === 'forgot' ? 'forgot-title' : 'login-title';
+  const labelledBy = m === 'forgot' ? 'forgot-title' : 'login-title';
   if (gate) gate.setAttribute('aria-labelledby', labelledBy);
 }
 
-function setSignupAuthError(visible, message) {
-  const el = document.getElementById('signup-auth-error');
-  if (!el) return;
-  if (visible && message) {
-    el.textContent = message;
-    el.hidden = false;
-  } else {
-    el.textContent = '';
-    el.hidden = true;
-  }
-}
-
-function initPartnerSignupAndForgot() {
-  document.getElementById('login-show-signup')?.addEventListener('click', () => {
-    setSignupAuthError(false);
-    setLoginGateMode('signup');
-  });
+function initPartnerForgotPassword() {
   document.getElementById('login-show-forgot')?.addEventListener('click', () => {
     setLoginGateMode('forgot');
     const le = document.getElementById('login-email');
     const fe = document.getElementById('forgot-email');
     if (le && fe && le.value) fe.value = le.value.trim();
   });
-  document.getElementById('login-back-signin-from-signup')?.addEventListener('click', () => {
-    setSignupAuthError(false);
-    setLoginGateMode('signin');
-  });
   document.getElementById('login-back-signin-from-forgot')?.addEventListener('click', () => setLoginGateMode('signin'));
-
-  document.getElementById('signup-btn')?.addEventListener('click', async () => {
-    setSignupAuthError(false);
-    const email = document.getElementById('signup-email')?.value.trim() || '';
-    const pass = document.getElementById('signup-pass')?.value || '';
-    const pass2 = document.getElementById('signup-pass2')?.value || '';
-    const ack = document.getElementById('signup-ack-partner')?.checked;
-    if (!ack || pass.length < 6 || pass !== pass2 || !email.includes('@')) {
-      showToast('Email, matching passwords (6+ characters), and attestation required');
-      return;
-    }
-    const client = getSupabaseClient();
-    if (!client) {
-      showToast('Partner auth unavailable');
-      return;
-    }
-    const btn = document.getElementById('signup-btn');
-    if (btn) btn.disabled = true;
-    const { data, error } = await client.auth.signUp({
-      email,
-      password: pass,
-      options: {
-        emailRedirectTo: PARTNER_AUTH_EMAIL_REDIRECT
-      }
-    });
-    if (btn) btn.disabled = false;
-    if (error) {
-      setSignupAuthError(true, error.message || 'Could not create account');
-      showToast(error.message || 'Could not create account');
-      return;
-    }
-    if (data.session) {
-      localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
-      if (data.user?.email) localStorage.setItem(LS_PARTNER_EMAIL, data.user.email);
-      setPartnerHeaderLabel();
-      const gate = document.getElementById('login-gate');
-      if (gate) gate.hidden = true;
-      showToast('Signed in', true);
-      goToHomeAfterLogin();
-      return;
-    }
-    showToast('Check your email to confirm, then sign in.', true);
-    setLoginGateMode('signin');
-  });
 
   document.getElementById('forgot-send-btn')?.addEventListener('click', async () => {
     const email = document.getElementById('forgot-email')?.value.trim() || '';
@@ -886,16 +871,22 @@ function initPasswordRecoveryAuthListener() {
       void syncPartnerEconomicsFromSession(session);
       return;
     }
+    if (event === 'INVITE') {
+      showSetPasswordGateUi();
+      void syncPartnerEconomicsFromSession(session);
+      return;
+    }
     void syncPartnerEconomicsFromSession(session);
 
-    const urlHardening = partnerAuthUrlIsRecoveryOrInvite();
-    if (
-      session?.user &&
-      (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') &&
-      urlHardening
-    ) {
-      showPasswordRecoveryUi();
-      return;
+    if (session?.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+      if (partnerAuthUrlIsRecovery()) {
+        showPasswordRecoveryUi();
+        return;
+      }
+      if (partnerAuthUrlIsInviteOnly()) {
+        showSetPasswordGateUi();
+        return;
+      }
     }
 
     if (
@@ -909,10 +900,50 @@ function initPasswordRecoveryAuthListener() {
 
 function probePasswordRecoveryFromUrl() {
   if (typeof window === 'undefined') return;
-  const h = window.location.hash || '';
-  if (h.includes('type=recovery') || h.includes('type=invite')) {
+  const frag = partnerAuthUrlFragment();
+  if (!frag) return;
+  if (frag.includes('type=recovery')) {
     showPasswordRecoveryUi();
+  } else if (partnerAuthUrlIsInviteOnly()) {
+    showSetPasswordGateUi();
   }
+}
+
+function initSetPasswordGateConfirmButton() {
+  document.getElementById('set-password-confirm-btn')?.addEventListener('click', async () => {
+    const sb = getSupabaseClient();
+    if (!sb) return;
+    const newPassword = document.getElementById('set-password-new')?.value || '';
+    const confirm = document.getElementById('set-password-confirm')?.value || '';
+    if (newPassword.length < 6) {
+      showToast('Password must be at least 6 characters', false);
+      return;
+    }
+    if (newPassword !== confirm) {
+      showToast('Passwords do not match', false);
+      return;
+    }
+    const btn = document.getElementById('set-password-confirm-btn');
+    if (btn) btn.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: newPassword });
+    if (btn) btn.disabled = false;
+    if (error) {
+      showToast(error.message || 'Could not update password', false);
+      return;
+    }
+    clearPartnerAuthUrlFragments();
+    hidePasswordRecoveryUi();
+    const { data } = await sb.auth.getSession();
+    if (data?.session?.user?.email) {
+      localStorage.setItem(LS_PARTNER_EMAIL, data.session.user.email);
+      setPartnerHeaderLabel();
+    }
+    localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+    const gate = document.getElementById('login-gate');
+    if (gate) gate.hidden = true;
+    showToast('CREDENTIALS SECURED: WELCOME TO THE VANGUARD', true);
+    goToHomeAfterLogin();
+  });
 }
 
 function initCredentialHardeningSaveButton() {
@@ -2009,7 +2040,7 @@ function exportVaultCsv() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   loadPartnerPortalTheme();
-  /** Hash probe before auth listener so recovery links set __dfPasswordRecoveryActive before INITIAL_SESSION. */
+  /** Hash probe before auth listener so recovery / invite gates win before INITIAL_SESSION. */
   probePasswordRecoveryFromUrl();
   initPasswordRecoveryAuthListener();
   initCredentialHardeningSaveButton();
@@ -2023,7 +2054,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     await syncPartnerEconomicsFromSession(null);
   }
   initLoginGate();
-  initPartnerSignupAndForgot();
+  initPartnerForgotPassword();
+  initSetPasswordGateConfirmButton();
   initPartnerAccountMenu();
   setPartnerHeaderLabel();
   initCapacityReadout();
