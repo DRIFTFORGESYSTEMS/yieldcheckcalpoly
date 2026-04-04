@@ -6,7 +6,7 @@ import {
   isCorrectSelection,
 } from "./optionBuilder";
 import { stripAuditYesPrefix } from "./displayText";
-import { extractDocRefsFromText } from "./docLinks";
+import { extractDocRefsForItem, RichDocText, type DocNavTarget } from "./docLinks";
 import { ReferencePanel } from "./ReferencePanel";
 import type { ReferenceBundle } from "./referenceSources";
 
@@ -157,9 +157,19 @@ export default function App() {
     setRefOpen(true);
   }, []);
 
+  const onOpenRefTarget = useCallback(
+    (t: DocNavTarget) => openRef(t.bundle, t.anchor),
+    [openRef]
+  );
+
   const docRefsForItem = useMemo(() => {
     if (!item) return [];
-    return extractDocRefsFromText(`${item.prompt}\n${item.referenceResponse}`);
+    return extractDocRefsForItem(
+      item.prompt,
+      item.referenceResponse,
+      item.sectionTitle,
+      item.sectionSubtitle
+    );
   }, [item]);
 
   const chosen = item ? answers[item.id] : undefined;
@@ -351,24 +361,26 @@ export default function App() {
                 <span className="wizard-section-sub">{item.sectionSubtitle}</span>
               ) : null}
             </div>
-            <div className="wizard-prompt">{item.prompt}</div>
+            <div className="wizard-prompt">
+              <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
+            </div>
             {docRefsForItem.length > 0 ? (
-              <div className="wizard-doc-refs" role="navigation" aria-label="Document references">
-                <span className="wizard-doc-refs-label">Referenced in</span>
-                <span className="wizard-doc-refs-list">
-                  {docRefsForItem.map((r, i) => (
-                    <span key={`${r.bundle}-${r.anchor}`} className="wizard-doc-ref-wrap">
-                      {i > 0 ? <span className="wizard-doc-ref-sep"> · </span> : null}
+              <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">
+                <p className="wizard-doc-refs-heading">Open in reference</p>
+                <ul className="wizard-doc-ref-list">
+                  {docRefsForItem.map((r) => (
+                    <li key={`${r.bundle}-${r.anchor}`}>
                       <button
                         type="button"
-                        className="wizard-doc-ref-btn"
+                        className="wizard-doc-ref-chip"
                         onClick={() => openRef(r.bundle, r.anchor)}
                       >
-                        {r.label}
+                        <span className="wizard-doc-ref-chip-label">{r.label}</span>
+                        <span className="wizard-doc-ref-chip-hint">View section</span>
                       </button>
-                    </span>
+                    </li>
                   ))}
-                </span>
+                </ul>
               </div>
             ) : null}
 
@@ -406,10 +418,13 @@ export default function App() {
                 {gotItRight ? (
                   <p className="verdict-banner-text">Correct — that matches the audit file.</p>
                 ) : (
-                  <p className="verdict-banner-text">
+                  <div className="verdict-banner-text verdict-banner-rich">
                     <strong>Correct answer:</strong>{" "}
-                    {stripAuditYesPrefix(item.referenceResponse.trim())}
-                  </p>
+                    <RichDocText
+                      text={stripAuditYesPrefix(item.referenceResponse.trim())}
+                      onOpenRef={onOpenRefTarget}
+                    />
+                  </div>
                 )}
               </div>
             ) : null}

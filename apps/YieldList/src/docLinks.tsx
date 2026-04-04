@@ -22,21 +22,72 @@ function toGapAnchor(nums: string): string {
   return `gap-${nums.replace(/\./g, "-")}`;
 }
 
-/** Collect unique document links from prompt + audit text (e.g. for “Referenced in …”). */
-export function extractDocRefsFromText(text: string): DocNavTarget[] {
+function dedupeNavTargets(list: DocNavTarget[]): DocNavTarget[] {
   const seen = new Set<string>();
   const out: DocNavTarget[] = [];
-  const re = new RegExp(DOC_REF_RE.source, "g");
-  for (const m of text.matchAll(re)) {
-    const label = m[0]!;
-    const nav = resolveDocRef(label);
-    if (!nav) continue;
+  for (const nav of list) {
     const key = `${nav.bundle}:${nav.anchor}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(nav);
   }
   return out;
+}
+
+/** Collect unique document links from prompt + audit text (e.g. for “Referenced in …”). */
+export function extractDocRefsFromText(text: string): DocNavTarget[] {
+  const out: DocNavTarget[] = [];
+  const re = new RegExp(DOC_REF_RE.source, "g");
+  for (const m of text.matchAll(re)) {
+    const label = m[0]!;
+    const nav = resolveDocRef(label);
+    if (nav) out.push(nav);
+  }
+  return dedupeNavTargets(out);
+}
+
+/**
+ * Picks up citations from section title/subtitle (e.g. "FSMS 2.1", "FSMS Section 4")
+ * when the question body does not repeat them.
+ */
+export function extractDocRefsFromMeta(subtitle?: string, title?: string): DocNavTarget[] {
+  const text = [subtitle, title].filter(Boolean).join(" ");
+  if (!text.trim()) return [];
+
+  const found: DocNavTarget[] = [];
+
+  const push = (label: string) => {
+    const nav = resolveDocRef(label);
+    if (nav) found.push(nav);
+  };
+
+  for (const m of text.matchAll(/FSMS Section (\d+)/gi)) {
+    push(`FSMS Section ${m[1]}`);
+  }
+
+  for (const m of text.matchAll(
+    /(SOP FSMS \d+\.\d+-\d+\.\d+|SOP FSMS \d+\.\d+[a-z]|SOP FSMS \d+\.\d+|SOP GAP \d+\.\d+)/gi
+  )) {
+    push(m[1]!);
+  }
+
+  for (const m of text.matchAll(/\bFSMS (\d+\.\d+-\d+\.\d+|\d+\.\d+[a-z]|\d+\.\d+)\b/gi)) {
+    push(`SOP FSMS ${m[1]}`);
+  }
+
+  return dedupeNavTargets(found);
+}
+
+/** All document links for a checklist row (body text + section headings). */
+export function extractDocRefsForItem(
+  prompt: string,
+  referenceResponse: string,
+  sectionTitle?: string,
+  sectionSubtitle?: string
+): DocNavTarget[] {
+  const fromBody = extractDocRefsFromText(`${prompt}\n${referenceResponse}`);
+  const fromMeta = extractDocRefsFromMeta(sectionSubtitle, sectionTitle);
+  return dedupeNavTargets([...fromBody, ...fromMeta]);
 }
 
 export function resolveDocRef(label: string): DocNavTarget | null {
