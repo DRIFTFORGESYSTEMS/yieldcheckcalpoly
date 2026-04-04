@@ -707,21 +707,27 @@ function clearPartnerAuthUrlFragments() {
   }
 }
 
+function partnerAuthUrlIsRecoveryOrInvite() {
+  if (typeof window === 'undefined' || typeof location === 'undefined') return false;
+  const frag = String(location.hash || '') + String(location.search || '');
+  return frag.includes('type=recovery') || frag.includes('type=invite');
+}
+
 function showPasswordRecoveryUi() {
   __dfPasswordRecoveryActive = true;
   const gate = document.getElementById('login-gate');
   const standard = document.getElementById('login-standard-section');
-  const reset = document.getElementById('reset-password-section');
+  const vault = document.getElementById('password-recovery-gate');
   if (gate) {
     gate.hidden = false;
-    gate.setAttribute('aria-labelledby', 'reset-password-title');
+    gate.setAttribute('aria-labelledby', 'pw-recovery-vault-title');
   }
   if (standard) standard.hidden = true;
-  if (reset) {
-    reset.removeAttribute('hidden');
-    reset.hidden = false;
+  if (vault) {
+    vault.removeAttribute('hidden');
+    vault.hidden = false;
   }
-  const inp = document.getElementById('reset-password-new');
+  const inp = document.getElementById('new-password');
   if (inp) inp.value = '';
 }
 
@@ -729,12 +735,12 @@ function hidePasswordRecoveryUi() {
   __dfPasswordRecoveryActive = false;
   const gate = document.getElementById('login-gate');
   const standard = document.getElementById('login-standard-section');
-  const reset = document.getElementById('reset-password-section');
+  const vault = document.getElementById('password-recovery-gate');
   if (gate) gate.setAttribute('aria-labelledby', 'login-title');
   if (standard) standard.hidden = false;
-  if (reset) {
-    reset.hidden = true;
-    reset.setAttribute('hidden', '');
+  if (vault) {
+    vault.hidden = true;
+    vault.setAttribute('hidden', '');
   }
   setLoginGateMode('signin');
 }
@@ -881,6 +887,17 @@ function initPasswordRecoveryAuthListener() {
       return;
     }
     void syncPartnerEconomicsFromSession(session);
+
+    const urlHardening = partnerAuthUrlIsRecoveryOrInvite();
+    if (
+      session?.user &&
+      (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') &&
+      urlHardening
+    ) {
+      showPasswordRecoveryUi();
+      return;
+    }
+
     if (
       session?.user &&
       (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')
@@ -891,29 +908,32 @@ function initPasswordRecoveryAuthListener() {
 }
 
 function probePasswordRecoveryFromUrl() {
-  if (typeof window === 'undefined' || !window.location.hash) return;
-  if (window.location.hash.includes('type=recovery')) {
+  if (typeof window === 'undefined') return;
+  const h = window.location.hash || '';
+  if (h.includes('type=recovery') || h.includes('type=invite')) {
     showPasswordRecoveryUi();
   }
 }
 
-function initResetPasswordSaveButton() {
-  document.getElementById('reset-password-save')?.addEventListener('click', async () => {
+function initCredentialHardeningSaveButton() {
+  document.getElementById('save-password-btn')?.addEventListener('click', async () => {
     const sb = getSupabaseClient();
     if (!sb) return;
-    const newPassword = document.getElementById('reset-password-new')?.value || '';
+    const newPassword = document.getElementById('new-password')?.value || '';
     if (newPassword.length < 6) {
       showToast('Password must be at least 6 characters', false);
       return;
     }
+    const btn = document.getElementById('save-password-btn');
+    if (btn) btn.disabled = true;
     const { error } = await sb.auth.updateUser({ password: newPassword });
+    if (btn) btn.disabled = false;
     if (error) {
       showToast(error.message || 'Could not update password', false);
       return;
     }
-    showToast('VAULT ACCESS RESTORED', true);
-    hidePasswordRecoveryUi();
     clearPartnerAuthUrlFragments();
+    hidePasswordRecoveryUi();
     const { data } = await sb.auth.getSession();
     if (data?.session?.user?.email) {
       localStorage.setItem(LS_PARTNER_EMAIL, data.session.user.email);
@@ -922,6 +942,7 @@ function initResetPasswordSaveButton() {
     localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
     const gate = document.getElementById('login-gate');
     if (gate) gate.hidden = true;
+    showToast('CREDENTIALS HARDENED: ACCESS GRANTED', true);
     goToHomeAfterLogin();
   });
 }
@@ -1991,7 +2012,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /** Hash probe before auth listener so recovery links set __dfPasswordRecoveryActive before INITIAL_SESSION. */
   probePasswordRecoveryFromUrl();
   initPasswordRecoveryAuthListener();
-  initResetPasswordSaveButton();
+  initCredentialHardeningSaveButton();
   await restoreSupabaseSessionUi();
   initEconomicsCalculatorUi();
   const sb0 = getSupabaseClient();
