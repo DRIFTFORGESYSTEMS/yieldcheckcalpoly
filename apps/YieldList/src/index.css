@@ -71,6 +71,7 @@ body {
 
 .app {
   --toolbar-h: 4rem;
+  --app-pad-x: 0.85rem;
   max-width: 34rem;
   margin: 0 auto;
   height: 100dvh;
@@ -78,7 +79,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 0.55rem 0.85rem calc(var(--toolbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  padding: 0.55rem var(--app-pad-x) calc(var(--toolbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
 }
 
 /* ─── Hero ─── */
@@ -220,12 +221,12 @@ body {
 
 /* ─── Verdict banners ─── */
 .verdict-banner {
-  margin-top: 0.45rem;
-  padding: 0.55rem 0.65rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.85rem;
   border-radius: var(--radius-md);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  line-height: 1.38;
+  line-height: 1.45;
   flex-shrink: 0;
 }
 
@@ -276,9 +277,9 @@ body {
   max-width: 32rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
   justify-content: center;
-  padding: 0.5rem 0.65rem;
+  padding: 0.55rem 0.75rem;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(16px) saturate(1.2);
   border: 1px solid var(--border);
@@ -442,16 +443,16 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 
 .disclaimer-compact {
   flex-shrink: 0;
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.85rem;
   font-size: 0.8rem;
   font-weight: 700;
-  line-height: 1.38;
+  line-height: 1.42;
   border-radius: var(--radius-md);
   color: var(--ink);
   background: var(--surface);
@@ -463,7 +464,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 1rem 1rem 1.05rem;
+  padding: 1.1rem 1.1rem 1.15rem;
   box-shadow: var(--shadow-md);
   flex: 1 1 auto;
   min-height: 0;
@@ -477,8 +478,8 @@ body {
   content: "";
   position: absolute;
   top: 0;
-  left: 1.25rem;
-  right: 1.25rem;
+  left: 1.35rem;
+  right: 1.35rem;
   height: 3px;
   border-radius: 0 0 4px 4px;
   background: linear-gradient(90deg, var(--accent), #2dd4bf);
@@ -488,8 +489,8 @@ body {
 .wizard-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.12rem;
-  margin: 0.35rem 0 0.4rem;
+  gap: 0.18rem;
+  margin: 0.25rem 0 0.55rem;
   flex-shrink: 0;
 }
 
@@ -515,10 +516,10 @@ body {
 }
 
 .wizard-prompt {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.55rem;
   font-weight: 800;
   font-size: clamp(0.98rem, 2.7vw, 1.14rem);
-  line-height: 1.34;
+  line-height: 1.4;
   flex-shrink: 0;
   color: var(--ink);
   letter-spacing: -0.015em;
@@ -537,8 +538,8 @@ body {
 }
 
 .wizard-doc-refs {
-  margin: 0 0 0.5rem;
-  padding: 0.55rem 0.65rem;
+  margin: 0 0 0.6rem;
+  padding: 0.65rem 0.8rem;
   background: linear-gradient(145deg, var(--surface-muted) 0%, var(--surface-warm) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -546,7 +547,7 @@ body {
 }
 
 .wizard-doc-refs-heading {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.45rem;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -560,17 +561,17 @@ body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .wizard-doc-ref-chip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.55rem;
+  gap: 0.65rem;
   width: 100%;
   text-align: left;
-  padding: 0.52rem 0.65rem;
+  padding: 0.62rem 0.8rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -589,10 +590,10 @@ body {
 }
 
 .wizard-doc-ref-chip-label {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 800;
   color: var(--link);
-  line-height: 1.28;
+  line-height: 1.38;
 }
 
 .wizard-doc-ref-chip-hint {
@@ -612,22 +613,22 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.5rem;
   align-content: flex-start;
   overflow-y: auto;
 }
 
 .wizard-choice-btn {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   width: 100%;
   flex: 1 1 0;
-  min-height: 2.75rem;
+  min-height: 3.15rem;
   text-align: left;
-  padding: 0.32rem 0.55rem;
+  padding: 0.62rem 0.9rem 0.68rem;
   font-family: var(--font-sans);
-  font-size: clamp(0.93rem, 2.5vw, 1.06rem);
-  line-height: 1.26;
+  font-size: clamp(0.86rem, 2.1vw, 0.97rem);
+  line-height: 1.42;
   font-weight: 800;
   color: var(--ink);
   background: var(--surface-muted);
@@ -671,15 +672,16 @@ body {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 6;
   overflow: hidden;
+  padding-top: 0.06rem;
 }
 
 .confirm-block {
-  margin-top: 0.45rem;
+  margin-top: 0.55rem;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.3rem;
+  gap: 0.4rem;
 }
 
 .confirm-next {
@@ -710,8 +712,8 @@ body {
 }
 
 .wizard-complete {
-  margin-top: 0.45rem;
-  padding: 0.55rem 0.65rem;
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.85rem;
   border-radius: var(--radius-md);
   background: var(--success-soft);
   border: 1px solid #6ee7b7;
@@ -1064,6 +1066,104 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+}
+
+/* ─── Wider layout on desktop (readable, not edge-to-edge) ─── */
+@media (min-width: 768px) {
+  .app {
+    max-width: 42rem;
+    --app-pad-x: 1.25rem;
+  }
+
+  .toolbar {
+    max-width: 40rem;
+    width: calc(100% - 2.25rem);
+    gap: 0.5rem;
+    padding: 0.58rem 0.85rem;
+  }
+
+  .hero-inner {
+    padding: 0.85rem 1.15rem 0.95rem;
+  }
+
+  .wizard-card {
+    padding: 1.2rem 1.25rem 1.25rem;
+  }
+
+  .wizard-card::before {
+    left: 1.5rem;
+    right: 1.5rem;
+  }
+
+  .profile-card {
+    max-width: 26rem;
+    padding: 1.5rem 1.5rem 1.65rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app {
+    max-width: 48rem;
+    --app-pad-x: 1.5rem;
+  }
+
+  .toolbar {
+    max-width: 46rem;
+    width: calc(100% - 3rem);
+  }
+
+  .hero-inner {
+    padding: 0.95rem 1.35rem 1.05rem;
+  }
+
+  .wizard-card {
+    padding: 1.3rem 1.4rem 1.35rem;
+  }
+
+  .wizard-card::before {
+    left: 1.65rem;
+    right: 1.65rem;
+  }
+
+  .wizard-choice-btn {
+    padding: 0.68rem 1rem 0.72rem;
+    min-height: 3.25rem;
+  }
+
+  .profile-card {
+    max-width: 28rem;
+  }
+
+  .ref-overlay {
+    justify-content: flex-end;
+  }
+
+  .ref-panel-full {
+    max-width: min(44rem, 94vw);
+    height: 100%;
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+    border-left: 1px solid var(--border);
+    box-shadow: -12px 0 48px rgba(15, 23, 42, 0.12);
+  }
+
+  .ref-panel-head {
+    border-radius: var(--radius-xl) 0 0 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .app {
+    max-width: 54rem;
+    --app-pad-x: 1.75rem;
+  }
+
+  .toolbar {
+    max-width: 52rem;
+  }
+
+  .ref-panel-full {
+    max-width: min(48rem, 94vw);
+  }
 }
 
 @media print {
