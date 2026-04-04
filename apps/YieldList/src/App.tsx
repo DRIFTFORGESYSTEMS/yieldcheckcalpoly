@@ -460,6 +460,9 @@ export default function App() {
               role="group"
               aria-label="Answer choices"
               data-verdict-shown={chosen != null ? "true" : undefined}
+              style={{
+                gridTemplateRows: `repeat(${Math.max(displayOptions.length, 1)}, minmax(3.1rem, 1fr))`,
+              }}
             >
               {displayOptions.map((opt) => {
                 const isSelected = chosen === opt.key;
