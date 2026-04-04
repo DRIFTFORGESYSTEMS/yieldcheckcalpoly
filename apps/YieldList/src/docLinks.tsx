@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import type { ReferenceBundle } from "./referenceSources";
 
+/**
+ * FSMS: ranges first, then dotted versions with letter suffix (e.g. 2.1a), then plain x.y
+ * so 2.10 is not split as 2.1 + 0.
+ */
 export const DOC_REF_RE =
-  /(SOP FSMS \d+\.\d+-\d+\.\d+|SOP FSMS \d+\.\d+|SOP GAP \d+\.\d+|FSMS Section \d+)/g;
+  /(SOP FSMS \d+\.\d+-\d+\.\d+|SOP FSMS \d+\.\d+[a-z](?![0-9])|SOP FSMS \d+\.\d+(?![0-9a-z.])|SOP GAP \d+\.\d+|FSMS Section \d+)/g;
 
 export interface DocNavTarget {
   bundle: ReferenceBundle;
@@ -36,7 +40,11 @@ export function extractDocRefsFromText(text: string): DocNavTarget[] {
 }
 
 export function resolveDocRef(label: string): DocNavTarget | null {
-  let m = label.match(/^SOP FSMS (\d+\.\d+-\d+\.\d+|\d+\.\d+)$/);
+  let m = label.match(/^SOP FSMS (\d+\.\d+-\d+\.\d+)$/);
+  if (m) return { bundle: "fsms", anchor: toFsmsAnchor(m[1]!), label };
+  m = label.match(/^SOP FSMS (\d+\.\d+[a-z])$/);
+  if (m) return { bundle: "fsms", anchor: toFsmsAnchor(m[1]!), label };
+  m = label.match(/^SOP FSMS (\d+\.\d+)$/);
   if (m) return { bundle: "fsms", anchor: toFsmsAnchor(m[1]!), label };
   m = label.match(/^SOP GAP (\d+\.\d+)$/);
   if (m) return { bundle: "gap", anchor: toGapAnchor(m[1]!), label };

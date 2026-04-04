@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "extract-docs": "node scripts/extract-reference-docs.mjs",
+    "prebuild": "npm run extract-docs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
@@ -16,7 +18,10 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "mammoth": "^1.11.0",
     "typescript": "~5.9.3",
-    "vite": "^8.0.1"
+    "vite": "^8.0.1",
+    "word-extractor": "^1.0.4",
+    "xlsx": "^0.18.5"
   }
 }

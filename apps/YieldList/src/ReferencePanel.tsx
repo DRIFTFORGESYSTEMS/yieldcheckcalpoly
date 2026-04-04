@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { formatReferenceBody } from "./parseReferenceMarkdown";
 import {
   type ReferenceBundle,
   sectionsForBundle,
@@ -53,7 +52,10 @@ export function ReferencePanel(props: ReferencePanelProps) {
         <div className="ref-panel-head">
           <div className="ref-panel-head-text">
             <h2 className="ref-panel-title">Reference documents</h2>
-            <p className="ref-panel-sub">Full FSMS and SOP GAP text for this module</p>
+            <p className="ref-panel-sub">
+              Full FSMS and SOP GAP source files (as in <code>Files/FSMS</code> and{" "}
+              <code>Files/SOP GAP</code>)
+            </p>
           </div>
           <button type="button" className="ref-close btn secondary" onClick={onClose}>
             Close
@@ -67,7 +69,7 @@ export function ReferencePanel(props: ReferencePanelProps) {
             className={`ref-tab ${bundle === "fsms" ? "ref-tab-active" : ""}`}
             onClick={() => onBundleChange("fsms")}
           >
-            FSMS (full)
+            FSMS
           </button>
           <button
             type="button"
@@ -76,20 +78,33 @@ export function ReferencePanel(props: ReferencePanelProps) {
             className={`ref-tab ${bundle === "gap" ? "ref-tab-active" : ""}`}
             onClick={() => onBundleChange("gap")}
           >
-            SOP GAP (full)
+            SOP GAP
           </button>
         </div>
         <div ref={scrollRef} className="ref-scroll" tabIndex={-1}>
-          {sections.map((sec) => (
-            <article key={sec.id} id={`ref-${sec.id}`} className="ref-section">
-              <h3 className="ref-section-title">{sec.title}</h3>
-              <div className="ref-section-body">
-                {formatReferenceBody(sec.body).map((para, idx) => (
-                  <p key={idx}>{para}</p>
-                ))}
-              </div>
-            </article>
-          ))}
+          {sections.length === 0 ? (
+            <p className="ref-empty-hint">
+              No documents loaded. Copy your <strong>.docx</strong>, <strong>.xlsx</strong>, and{" "}
+              <strong>.doc</strong> files into <code>apps/YieldList/Files/FSMS</code> and{" "}
+              <code>apps/YieldList/Files/SOP GAP</code>, then run{" "}
+              <code>npm run extract-docs</code> in this app folder, and rebuild or refresh dev.
+            </p>
+          ) : (
+            sections.map((sec) => (
+              <article key={sec.id} id={`ref-${sec.id}`} className="ref-section">
+                <h3 className="ref-section-title">{sec.title}</h3>
+                {sec.sourceFile ? (
+                  <p className="ref-section-file">
+                    <span className="ref-section-file-label">File:</span> {sec.sourceFile}
+                  </p>
+                ) : null}
+                <div
+                  className="ref-section-body ref-doc-html"
+                  dangerouslySetInnerHTML={{ __html: sec.html }}
+                />
+              </article>
+            ))
+          )}
         </div>
       </div>
     </div>
