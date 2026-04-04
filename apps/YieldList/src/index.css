@@ -79,7 +79,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 0.55rem var(--app-pad-x) calc(var(--toolbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  padding: 0.55rem var(--app-pad-x) calc(var(--toolbar-h) + env(safe-area-inset-bottom, 0px) + 0.35rem);
 }
 
 /* ─── Admin (PIN is bundled if set via VITE_* — demo / low-stakes only) ─── */
@@ -489,13 +489,17 @@ body {
 
 /* ─── Verdict banners ─── */
 .verdict-banner {
-  margin-top: 0.5rem;
+  margin-top: 0;
   padding: 0.65rem 0.85rem;
   border-radius: var(--radius-md);
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.45;
   flex-shrink: 0;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .verdict-banner-ok {
@@ -522,6 +526,7 @@ body {
   display: block;
   -webkit-line-clamp: unset;
   overflow: visible;
+  text-align: center;
 }
 
 .verdict-banner-bad .doc-inline-link {
@@ -711,7 +716,7 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.45rem;
 }
 
 .disclaimer-compact {
@@ -732,28 +737,34 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 1.1rem 1.1rem 1.15rem;
+  padding: 1rem 1.1rem 1rem;
   box-shadow: var(--shadow-md);
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  width: 100%;
   min-height: 0;
+  max-height: max(14rem, calc(100dvh - var(--toolbar-h) - 10.5rem));
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto auto;
   grid-template-columns: 1fr;
-  overflow: hidden;
+  row-gap: 0.4rem;
+  align-content: start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .wizard-card-top {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.4rem;
   min-height: 0;
-  padding-top: 0.2rem;
+  padding-top: 0.1rem;
 }
 
 .wizard-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: 0.06rem;
   margin: 0;
   flex-shrink: 0;
 }
@@ -878,8 +889,7 @@ body {
   flex-direction: column;
   gap: 0.65rem;
   align-content: stretch;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
 }
 
 .wizard-choice-btn {
@@ -966,13 +976,12 @@ body {
 .wizard-post {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  align-items: center;
+  gap: 0.4rem;
   flex-shrink: 0;
   min-height: 0;
-  max-height: min(38vh, 20rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-top: 0.35rem;
+  padding-top: 0.1rem;
+  width: 100%;
 }
 
 .wizard-post .verdict-banner {
@@ -986,6 +995,8 @@ body {
   flex-direction: column;
   align-items: stretch;
   gap: 0.4rem;
+  width: 100%;
+  max-width: 22rem;
 }
 
 .confirm-next {
@@ -1013,6 +1024,7 @@ body {
   line-height: 1.32;
   color: var(--muted);
   text-align: center;
+  padding: 0 0.25rem;
 }
 
 .wizard-complete {
@@ -1022,6 +1034,10 @@ body {
   background: var(--success-soft);
   border: 1px solid #6ee7b7;
   flex-shrink: 0;
+  text-align: center;
+  width: 100%;
+  max-width: 22rem;
+  box-sizing: border-box;
 }
 
 .wizard-complete-title {
@@ -1391,7 +1407,8 @@ body {
   }
 
   .wizard-card {
-    padding: 1.2rem 1.25rem 1.25rem;
+    padding: 1.05rem 1.25rem 1rem;
+    max-height: max(15rem, calc(100dvh - var(--toolbar-h) - 11rem));
   }
 
   .profile-card {
@@ -1416,7 +1433,8 @@ body {
   }
 
   .wizard-card {
-    padding: 1.3rem 1.4rem 1.35rem;
+    padding: 1.1rem 1.4rem 1.05rem;
+    max-height: max(16rem, calc(100dvh - var(--toolbar-h) - 11.5rem));
   }
 
   .profile-card {
