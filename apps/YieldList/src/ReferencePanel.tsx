@@ -16,6 +16,8 @@ export function ReferencePanel(props: ReferencePanelProps) {
   const { open, bundle, scrollToId, onClose, onBundleChange } = props;
   const scrollRef = useRef<HTMLDivElement>(null);
   const sections = sectionsForBundle(bundle);
+  const jumpTargetId =
+    open && scrollToId && sections.some((s) => s.id === scrollToId) ? scrollToId : null;
 
   useEffect(() => {
     if (!open) return;
@@ -91,7 +93,11 @@ export function ReferencePanel(props: ReferencePanelProps) {
             </p>
           ) : (
             sections.map((sec) => (
-              <article key={sec.id} id={`ref-${sec.id}`} className="ref-section">
+              <article
+                key={sec.id}
+                id={`ref-${sec.id}`}
+                className={`ref-section${jumpTargetId === sec.id ? " ref-section--jump-target" : ""}`}
+              >
                 <h3 className="ref-section-title">{sec.title}</h3>
                 {sec.sourceFile ? (
                   <p className="ref-section-file">
