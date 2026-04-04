@@ -39,11 +39,10 @@ function formatTime(iso: string): string {
 }
 
 type Props = {
-  open: boolean;
   onClose: () => void;
 };
 
-export function AdminPanel({ open, onClose }: Props) {
+export function AdminDashboard({ onClose }: Props) {
   const [authed, setAuthed] = useState(() => isAdminSessionValid());
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
@@ -56,12 +55,11 @@ export function AdminPanel({ open, onClose }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
     setAuthed(isAdminSessionValid());
     refresh();
     const id = window.setInterval(refresh, 4000);
     return () => window.clearInterval(id);
-  }, [open, refresh]);
+  }, [refresh]);
 
   const inProgress = useMemo(
     () => roster.filter((r) => r.status === "in_progress"),
@@ -99,65 +97,62 @@ export function AdminPanel({ open, onClose }: Props) {
     refresh();
   };
 
-  if (!open) return null;
-
   return (
-    <div
-      className="admin-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admin-panel-title"
-    >
-      <button type="button" className="admin-overlay-dismiss" aria-label="Close" onClick={onClose}>
-        ×
-      </button>
-      <div className="admin-panel">
-        <div className="admin-panel-head">
-          <h2 id="admin-panel-title" className="admin-panel-title">
-            Admin
-          </h2>
-          <p className="admin-panel-lead">
-            Roster and completions are stored in <strong>this browser only</strong>. Each device keeps its
-            own list; there is no server sync unless you add one later.
-          </p>
+    <div className="admin-dashboard" role="application" aria-label="Administration">
+      <header className="admin-dashboard-header">
+        <div className="admin-dashboard-header-inner">
+          <h1 className="admin-dashboard-brand">Administration</h1>
+          <button type="button" className="btn admin-dashboard-back-btn admin-dash-btn" onClick={onClose}>
+            Back to training
+          </button>
         </div>
+      </header>
 
+      <div className="admin-dashboard-body">
         {!authed ? (
-          <form className="admin-login-form" onSubmit={handleLogin}>
-            <label className="admin-login-label">
-              <span>PIN</span>
-              <input
-                type="password"
-                className="admin-login-input"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                autoComplete="current-password"
-                placeholder="Enter admin PIN"
-              />
-            </label>
-            {pinError ? <p className="admin-login-error">{pinError}</p> : null}
-            <button type="submit" className="btn primary admin-login-submit">
-              Sign in
-            </button>
-          </form>
-        ) : (
-          <>
-            <div className="admin-toolbar">
-              <button type="button" className="btn secondary" onClick={refresh}>
-                Refresh
+          <div className="admin-dashboard-center">
+            <p className="admin-dashboard-tagline">Sign in to view learner activity on this device</p>
+            <form className="admin-login-form" onSubmit={handleLogin}>
+              <label className="admin-login-label">
+                <span>PIN</span>
+                <input
+                  type="password"
+                  className="admin-login-input"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  autoComplete="current-password"
+                  placeholder="Enter admin PIN"
+                />
+              </label>
+              {pinError ? <p className="admin-login-error">{pinError}</p> : null}
+              <button type="submit" className="btn primary admin-dash-btn">
+                Sign in
               </button>
-              <button type="button" className="btn secondary" onClick={handleLogout}>
+            </form>
+          </div>
+        ) : (
+          <div className="admin-dashboard-center admin-dashboard-center-wide">
+            <p className="admin-dashboard-lead">
+              Roster and completions are stored on <strong>this browser only</strong>. Other devices keep
+              separate lists unless you add a server later.
+            </p>
+
+            <div className="admin-dash-actions">
+              <button type="button" className="btn secondary admin-dash-btn" onClick={refresh}>
+                Refresh data
+              </button>
+              <button type="button" className="btn secondary admin-dash-btn" onClick={handleLogout}>
                 Sign out
               </button>
-              <button type="button" className="btn secondary admin-danger" onClick={handleClearData}>
+              <button type="button" className="btn secondary admin-dash-btn admin-danger" onClick={handleClearData}>
                 Clear roster history
               </button>
             </div>
 
             <section className="admin-section" aria-labelledby="admin-in-progress-heading">
-              <h3 id="admin-in-progress-heading" className="admin-section-title">
+              <h2 id="admin-in-progress-heading" className="admin-section-title">
                 In progress ({inProgress.length})
-              </h3>
+              </h2>
               {inProgress.length === 0 ? (
                 <p className="admin-empty">No active learners recorded on this device.</p>
               ) : (
@@ -168,7 +163,7 @@ export function AdminPanel({ open, onClose }: Props) {
                         <th>Name</th>
                         <th>Email</th>
                         <th>Progress</th>
-                        <th>Score</th>
+                        <th>Responses</th>
                         <th>Last active</th>
                       </tr>
                     </thead>
@@ -176,19 +171,18 @@ export function AdminPanel({ open, onClose }: Props) {
                       {inProgress.map((r) => (
                         <tr key={r.email}>
                           <td>{r.name}</td>
-                          <td className="admin-cell-muted">{r.email}</td>
+                          <td>{r.email}</td>
                           <td>
                             {r.percentProgress}%
                             <span className="admin-sub">
-                              {" "}
-                              (Q{r.step + 1}/{r.totalQuestions})
+                              <br />
+                              Question {r.step + 1} of {r.totalQuestions}
                             </span>
                           </td>
                           <td>
-                            {r.correctCount}/{r.answeredCount}
-                            <span className="admin-sub"> ans</span>
+                            {r.answeredCount} of {r.totalQuestions}
                           </td>
-                          <td className="admin-cell-muted">{formatTime(r.lastActiveAt)}</td>
+                          <td>{formatTime(r.lastActiveAt)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -198,9 +192,9 @@ export function AdminPanel({ open, onClose }: Props) {
             </section>
 
             <section className="admin-section" aria-labelledby="admin-completed-heading">
-              <h3 id="admin-completed-heading" className="admin-section-title">
+              <h2 id="admin-completed-heading" className="admin-section-title">
                 Completed ({completions.length})
-              </h3>
+              </h2>
               {completions.length === 0 ? (
                 <p className="admin-empty">No completion records yet. Finishing the module creates an entry.</p>
               ) : (
@@ -211,19 +205,16 @@ export function AdminPanel({ open, onClose }: Props) {
                         <th>Completed</th>
                         <th>Name</th>
                         <th>Email</th>
-                        <th>Score</th>
+                        <th>Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {completions.map((c, i) => (
                         <tr key={`${c.email}-${c.completedAt}-${i}`}>
-                          <td className="admin-cell-muted">{formatTime(c.completedAt)}</td>
+                          <td>{formatTime(c.completedAt)}</td>
                           <td>{c.name}</td>
-                          <td className="admin-cell-muted">{c.email}</td>
-                          <td>
-                            {c.correctCount}/{c.answered}
-                            <span className="admin-sub"> ({c.totalQuestions} Q)</span>
-                          </td>
+                          <td>{c.email}</td>
+                          <td>Module finished</td>
                         </tr>
                       ))}
                     </tbody>
@@ -231,7 +222,7 @@ export function AdminPanel({ open, onClose }: Props) {
                 </div>
               )}
             </section>
-          </>
+          </div>
         )}
       </div>
     </div>

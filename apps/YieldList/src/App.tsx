@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AdminPanel } from "./AdminPanel";
+import { AdminDashboard } from "./AdminDashboard";
 import { adminEnabled } from "./adminConfig";
 import { appendCompletion, upsertRosterFromSession } from "./adminStorage";
 import { AUDIT_META, SECTIONS, allItemIds } from "./auditData";
@@ -287,6 +287,14 @@ export default function App() {
 
   const inQuiz = profile != null;
 
+  if (adminEnabled && adminOpen) {
+    return (
+      <div className="app app--admin-shell">
+        <AdminDashboard onClose={() => setAdminOpen(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="app">
       {adminEnabled ? (
@@ -298,7 +306,6 @@ export default function App() {
           Admin
         </button>
       ) : null}
-      <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} />
 
       {!inQuiz ? (
         <main className="main profile-main">
@@ -448,7 +455,12 @@ export default function App() {
               ) : null}
             </div>
 
-            <div className="wizard-choices" role="group" aria-label="Answer choices">
+            <div
+              className="wizard-choices"
+              role="group"
+              aria-label="Answer choices"
+              data-verdict-shown={chosen != null ? "true" : undefined}
+            >
               {displayOptions.map((opt) => {
                 const isSelected = chosen === opt.key;
                 const isCorrectOpt = opt.key === "correct";
