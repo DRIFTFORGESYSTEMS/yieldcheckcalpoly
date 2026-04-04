@@ -5,42 +5,92 @@ import {
   type AnswerKey,
   isCorrectSelection,
 } from "./optionBuilder";
+import { RichDocText, type DocNavTarget } from "./docLinks";
+import { ReferencePanel } from "./ReferencePanel";
+import type { ReferenceBundle } from "./referenceSources";
 
-const STORAGE_KEY = "yieldlist-module1-coachella-2026-v3";
+const STORAGE_KEY = "yieldlist-module1-coachella-2026-v4";
 
-function loadState(): Record<string, AnswerKey | undefined> {
+type Persisted = {
+  answers: Record<string, AnswerKey>;
+  step: number;
+};
+
+function loadState(): Persisted {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const p = JSON.parse(raw) as Record<string, string>;
-    const out: Record<string, AnswerKey | undefined> = {};
-    for (const id of allItemIds()) {
-      const v = p[id];
-      if (v === "correct" || v === "decoy1" || v === "decoy2" || v === "decoy3") {
-        out[id] = v;
+    if (!raw) return { answers: {}, step: 0 };
+    const p = JSON.parse(raw) as Record<string, unknown>;
+    const answers: Record<string, AnswerKey> = {};
+    if (p.answers && typeof p.answers === "object" && p.answers !== null) {
+      const a = p.answers as Record<string, string>;
+      for (const id of allItemIds()) {
+        const v = a[id];
+        if (v === "correct" || v === "decoy1" || v === "decoy2" || v === "decoy3") {
+          answers[id] = v;
+        }
       }
     }
-    return out;
+    let step = 0;
+    if (typeof p.step === "number" && Number.isFinite(p.step)) {
+      step = Math.max(0, Math.floor(p.step));
+    }
+    return { answers, step };
   } catch {
-    return {};
+    return { answers: {}, step: 0 };
   }
 }
 
+export type FlatItem = {
+  id: string;
+  prompt: string;
+  referenceResponse: string;
+  sectionId: string;
+  sectionTitle: string;
+  sectionSubtitle?: string;
+  globalIndex: number;
+};
+
 export default function App() {
-  const [answers, setAnswers] = useState<Record<string, AnswerKey | undefined>>(() =>
-    loadState()
-  );
+  const flatItems = useMemo<FlatItem[]>(() => {
+    let g = 0;
+    return SECTIONS.flatMap((section) =>
+      section.items.map((item) => {
+        const cur = g++;
+        return {
+          ...item,
+          sectionId: section.id,
+          sectionTitle: section.title,
+          sectionSubtitle: section.subtitle,
+          globalIndex: cur,
+        };
+      })
+    );
+  }, []);
+
+  const [{ answers, step }, setPersisted] = useState<Persisted>(() => loadState());
 
   useEffect(() => {
-    const serial: Record<string, string> = {};
-    for (const id of allItemIds()) {
-      const v = answers[id];
-      if (v) serial[id] = v;
-    }
+    const serial: Persisted = {
+      answers,
+      step: Math.min(step, Math.max(0, flatItems.length - 1)),
+    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(serial));
-  }, [answers]);
+  }, [answers, step, flatItems.length]);
 
-  const total = allItemIds().length;
+  const safeStep = Math.min(step, Math.max(0, flatItems.length - 1));
+  const item = flatItems[safeStep];
+  const total = flatItems.length;
+
+  const setChoice = useCallback((id: string, c: AnswerKey) => {
+    setPersisted((prev) => ({ ...prev, answers: { ...prev.answers, [id]: c } }));
+  }, []);
+
+  const clearAll = useCallback(() => {
+    setPersisted({ answers: {}, step: 0 });
+    localStorage.removeItem(STORAGE_KEY);
+  }, []);
+
   const answered = useMemo(
     () => allItemIds().filter((id) => answers[id] != null).length,
     [answers]
@@ -55,20 +105,12 @@ export default function App() {
     [answers]
   );
 
-  const setChoice = useCallback((id: string, c: AnswerKey) => {
-    setAnswers((prev) => ({ ...prev, [id]: c }));
-  }, []);
-
-  const clearAll = useCallback(() => {
-    setAnswers({});
-    localStorage.removeItem(STORAGE_KEY);
-  }, []);
-
   const exportJson = useCallback(() => {
     const payload = {
       meta: AUDIT_META,
       completedAt: new Date().toISOString(),
       answers,
+      step: safeStep,
       score: { correct: correctCount, answered },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -79,9 +121,52 @@ export default function App() {
     a.download = "module1-audit-coachella-2026.json";
     a.click();
     URL.revokeObjectURL(a.href);
-  }, [answers, correctCount, answered]);
+  }, [answers, correctCount, answered, safeStep]);
 
-  const pct = total ? Math.round((answered / total) * 100) : 0;
+  const [refOpen, setRefOpen] = useState(false);
+  const [refBundle, setRefBundle] = useState<ReferenceBundle>("fsms");
+  const [refScrollId, setRefScrollId] = useState<string | null>(null);
+
+  const openRef = useCallback((bundle: ReferenceBundle, anchor: string) => {
+    setRefBundle(bundle);
+    setRefScrollId(anchor);
+    setRefOpen(true);
+  }, []);
+
+  const onOpenRefTarget = useCallback((t: DocNavTarget) => {
+    openRef(t.bundle, t.anchor);
+  }, [openRef]);
+
+  const chosen = item ? answers[item.id] : undefined;
+  const gotItRight = chosen != null && isCorrectSelection(chosen);
+  const options = item ? buildMimicOptions(item.referenceResponse, item.id) : [];
+
+  const goNext = useCallback(() => {
+    setPersisted((prev) => ({
+      ...prev,
+      step: Math.min(prev.step + 1, Math.max(0, flatItems.length - 1)),
+    }));
+  }, [flatItems.length]);
+
+  const goPrev = useCallback(() => {
+    setPersisted((prev) => ({ ...prev, step: Math.max(0, prev.step - 1) }));
+  }, []);
+
+  const pct = total ? Math.round(((safeStep + 1) / total) * 100) : 0;
+  const isLast = safeStep >= total - 1;
+
+  const [moduleComplete, setModuleComplete] = useState(false);
+  useEffect(() => {
+    setModuleComplete(false);
+  }, [safeStep]);
+
+  const handleConfirmNext = useCallback(() => {
+    if (isLast) {
+      setModuleComplete(true);
+      return;
+    }
+    goNext();
+  }, [isLast, goNext]);
 
   return (
     <div className="app">
@@ -93,11 +178,35 @@ export default function App() {
             {AUDIT_META.location} · {AUDIT_META.period}
           </p>
           <p className="hero-note">{AUDIT_META.conductedNote}</p>
-          <div className="progress-wrap" aria-label="Completion progress">
+          <div className="hero-ref-row">
+            <button
+              type="button"
+              className="btn secondary hero-ref-btn"
+              onClick={() => {
+                setRefBundle("fsms");
+                setRefScrollId(null);
+                setRefOpen(true);
+              }}
+            >
+              Reference: FSMS
+            </button>
+            <button
+              type="button"
+              className="btn secondary hero-ref-btn"
+              onClick={() => {
+                setRefBundle("gap");
+                setRefScrollId(null);
+                setRefOpen(true);
+              }}
+            >
+              Reference: SOP GAP
+            </button>
+          </div>
+          <div className="progress-wrap" aria-label="Question progress">
             <div className="progress-label">
-              <span>Progress</span>
+              <span>Question</span>
               <span className="progress-count">
-                {answered} / {total}
+                {total ? safeStep + 1 : 0} / {total}
               </span>
             </div>
             <div className="progress-track">
@@ -106,94 +215,113 @@ export default function App() {
           </div>
           {answered > 0 ? (
             <p className="score-line" aria-live="polite">
-              Correct: {correctCount} / {answered} answered
+              Correct so far: {correctCount} / {answered} answered
             </p>
           ) : null}
         </div>
       </header>
 
-      <main className="main">
+      <main className="main wizard-main">
         <p className="disclaimer">
-          Pick the response that matches the completed March 2026 audit record. The other options
-          are written to sound similar. Requirement wording in the source Word file was mostly in
-          images; prompts are paraphrased to match those records.
+          One question per screen. Tap the answer that matches the completed March 2026 audit record.
+          Other choices are meant to sound similar. Use{" "}
+          <button type="button" className="linkish" onClick={() => openRef("fsms", "fsms-intro")}>
+            FSMS
+          </button>{" "}
+          or{" "}
+          <button type="button" className="linkish" onClick={() => openRef("gap", "gap-intro")}>
+            SOP GAP
+          </button>{" "}
+          any time.
         </p>
 
-        {SECTIONS.map((section) => (
-          <section key={section.id} className="section" id={`sec-${section.id}`}>
-            <div className="section-head">
-              <h2 className="section-title">{section.title}</h2>
-              {section.subtitle ? (
-                <p className="section-sub">{section.subtitle}</p>
+        {item ? (
+          <div className="wizard-card">
+            <div className="wizard-meta">
+              <span className="wizard-section-pill">{item.sectionTitle}</span>
+              {item.sectionSubtitle ? (
+                <span className="wizard-section-sub">{item.sectionSubtitle}</span>
               ) : null}
             </div>
+            <div className="wizard-prompt">
+              <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
+            </div>
 
-            <ul className="card-list">
-              {section.items.map((item, idx) => {
-                const options = buildMimicOptions(item.referenceResponse, item.id);
-                const chosen = answers[item.id];
-                const gotItRight = chosen != null && isCorrectSelection(chosen);
+            <fieldset className="wizard-choices">
+              <legend className="sr-only">Choose the response that matches the audit record</legend>
+              {options.map((opt) => {
+                const isSelected = chosen === opt.key;
+                const isCorrectOpt = opt.key === "correct";
+                const showVerdict = chosen != null;
+
+                const cls = ["wizard-choice-btn"];
+                if (isSelected) cls.push("wizard-choice-btn-selected");
+                if (showVerdict && isCorrectOpt) cls.push("wizard-choice-btn-correct");
+                if (showVerdict && !isCorrectOpt && isSelected) cls.push("wizard-choice-btn-wrong");
 
                 return (
-                  <li key={item.id} className="card">
-                    <div className="card-top">
-                      <span className="item-index">{idx + 1}</span>
-                      <p className="item-prompt">{item.prompt}</p>
-                    </div>
-                    <fieldset className="choices">
-                      <legend className="sr-only">Response for {item.prompt}</legend>
-                      {options.map((opt) => {
-                        const isSelected = chosen === opt.key;
-                        const isCorrectOpt = opt.key === "correct";
-                        const showVerdict = chosen != null;
-
-                        const parts = ["choice"];
-                        if (isSelected) parts.push("selected");
-                        if (showVerdict && isCorrectOpt && isSelected) parts.push("verdict-correct");
-                        if (showVerdict && isCorrectOpt && !isSelected && !gotItRight) {
-                          parts.push("verdict-reveal");
-                        }
-                        if (showVerdict && !isCorrectOpt && isSelected) parts.push("verdict-wrong");
-
-                        return (
-                          <label key={opt.key} className={parts.join(" ")}>
-                            <input
-                              type="radio"
-                              name={item.id}
-                              value={opt.key}
-                              checked={isSelected}
-                              onChange={() => setChoice(item.id, opt.key)}
-                            />
-                            <span className="choice-ui" aria-hidden="true" />
-                            <span className="choice-text">{opt.label}</span>
-                          </label>
-                        );
-                      })}
-                    </fieldset>
-                    {chosen != null ? (
-                      <div
-                        className={`verdict-banner ${gotItRight ? "verdict-banner-ok" : "verdict-banner-bad"}`}
-                        role="status"
-                        aria-live="polite"
-                      >
-                        {gotItRight ? (
-                          <p className="verdict-banner-text">Correct — that matches the audit file.</p>
-                        ) : (
-                          <p className="verdict-banner-text">
-                            <strong>Correct answer:</strong> {item.referenceResponse.trim()}
-                          </p>
-                        )}
-                      </div>
-                    ) : null}
-                  </li>
+                  <button
+                    key={opt.key}
+                    type="button"
+                    className={cls.join(" ")}
+                    aria-pressed={isSelected}
+                    onClick={() => setChoice(item.id, opt.key)}
+                  >
+                    <span className="wizard-choice-label">
+                      <RichDocText text={opt.label} onOpenRef={onOpenRefTarget} />
+                    </span>
+                  </button>
                 );
               })}
-            </ul>
-          </section>
-        ))}
+            </fieldset>
+
+            {chosen != null ? (
+              <div
+                className={`verdict-banner ${gotItRight ? "verdict-banner-ok" : "verdict-banner-bad"}`}
+                role="status"
+                aria-live="polite"
+              >
+                {gotItRight ? (
+                  <p className="verdict-banner-text">Correct — that matches the audit file.</p>
+                ) : (
+                  <div className="verdict-banner-text">
+                    <strong>Correct answer:</strong>{" "}
+                    <span className="verdict-inline">
+                      <RichDocText text={item.referenceResponse.trim()} onOpenRef={onOpenRefTarget} />
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : null}
+
+            {chosen != null && !moduleComplete ? (
+              <div className="confirm-block">
+                <button type="button" className="btn confirm-next" onClick={handleConfirmNext}>
+                  {isLast ? "Confirm and finish" : "Confirm and next"}
+                </button>
+                <p className="confirm-ack">
+                  By continuing, you confirm you have read the feedback above and understand which
+                  line matches the audit record for this question.
+                </p>
+              </div>
+            ) : null}
+
+            {moduleComplete && isLast ? (
+              <div className="wizard-complete" role="status">
+                <p className="wizard-complete-title">You&apos;ve reached the end of this module.</p>
+                <p className="wizard-complete-sub">
+                  Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> below if you need a record.
+                </p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </main>
 
       <footer className="toolbar">
+        <button type="button" className="btn secondary" onClick={goPrev} disabled={safeStep <= 0}>
+          Previous
+        </button>
         <button type="button" className="btn secondary" onClick={clearAll}>
           Clear all
         </button>
@@ -204,6 +332,20 @@ export default function App() {
           Print / PDF
         </button>
       </footer>
+
+      <ReferencePanel
+        open={refOpen}
+        bundle={refBundle}
+        scrollToId={refScrollId}
+        onClose={() => {
+          setRefOpen(false);
+          setRefScrollId(null);
+        }}
+        onBundleChange={(b) => {
+          setRefBundle(b);
+          setRefScrollId(null);
+        }}
+      />
     </div>
   );
 }
