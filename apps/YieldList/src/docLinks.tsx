@@ -5,8 +5,9 @@ import type { ReferenceBundle } from "./referenceSources";
  * FSMS: ranges first, then dotted versions with letter suffix (e.g. 2.1a), then plain x.y
  * so 2.10 is not split as 2.1 + 0.
  */
+/** Bare `FSMS 2.1` (not after `SOP `) links to the same anchor as `SOP FSMS 2.1`. */
 export const DOC_REF_RE =
-  /(SOP FSMS \d+\.\d+-\d+\.\d+|SOP FSMS \d+\.\d+[a-z](?![0-9])|SOP FSMS \d+\.\d+(?![0-9a-z.])|SOP GAP \d+\.\d+|FSMS Section \d+)/g;
+  /(SOP FSMS \d+\.\d+-\d+\.\d+|SOP FSMS \d+\.\d+[a-z](?![0-9])|SOP FSMS \d+\.\d+(?![0-9a-z.])|SOP GAP \d+\.\d+|FSMS Section \d+|(?<!SOP )FSMS \d+\.\d+(?![0-9a-z.]))/g;
 
 export interface DocNavTarget {
   bundle: ReferenceBundle;
@@ -90,20 +91,6 @@ export function extractDocRefsForItem(
   return dedupeNavTargets([...fromBody, ...fromMeta]);
 }
 
-/**
- * Appends FSMS / GAP citation labels not already in the prompt so `RichDocText` renders inline links.
- * (Many prompts omit SOP ids that appear only in the audit response.)
- */
-export function augmentPromptWithDocRefs(prompt: string, refs: DocNavTarget[]): string {
-  if (!refs.length) return prompt;
-  const missing = refs.filter((r) => !prompt.includes(r.label));
-  if (!missing.length) return prompt;
-  const suffix = missing.map((r) => r.label).join(" · ");
-  const base = prompt.trimEnd();
-  const joiner = /[.!?]\s*$/.test(base) ? " " : ". ";
-  return `${base}${joiner}${suffix}`;
-}
-
 export function resolveDocRef(label: string): DocNavTarget | null {
   let m = label.match(/^SOP FSMS (\d+\.\d+-\d+\.\d+)$/);
   if (m) return { bundle: "fsms", anchor: toFsmsAnchor(m[1]!), label };
@@ -115,6 +102,8 @@ export function resolveDocRef(label: string): DocNavTarget | null {
   if (m) return { bundle: "gap", anchor: toGapAnchor(m[1]!), label };
   m = label.match(/^FSMS Section (\d+)$/);
   if (m) return { bundle: "fsms", anchor: `fsms-section-${m[1]!}`, label };
+  m = label.match(/^FSMS (\d+\.\d+)$/);
+  if (m) return { bundle: "fsms", anchor: toFsmsAnchor(m[1]!), label };
   return null;
 }
 

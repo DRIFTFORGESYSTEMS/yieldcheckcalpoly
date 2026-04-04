@@ -10,7 +10,6 @@ import {
 } from "./optionBuilder";
 import { formatAnswerDisplay } from "./displayText";
 import {
-  augmentPromptWithDocRefs,
   extractDocRefsForItem,
   RichDocText,
   type DocNavTarget,
@@ -182,10 +181,18 @@ export default function App() {
     );
   }, [item]);
 
-  const promptForDisplay = useMemo(
-    () => (item ? augmentPromptWithDocRefs(item.prompt, docRefsForItem) : ""),
-    [item, docRefsForItem]
-  );
+  /** Citations not already visible in the prompt or section heading lines (shown under the question). */
+  const docRefsPromptLine = useMemo((): DocNavTarget[] => {
+    if (!item) return [];
+    const meta = `${item.sectionSubtitle ?? ""} ${item.sectionTitle}`;
+    return docRefsForItem.filter((r) => {
+      if (item.prompt.includes(r.label)) return false;
+      const bare = r.label.replace(/^SOP /, "");
+      if (item.prompt.includes(bare)) return false;
+      if (meta.includes(r.label) || meta.includes(bare)) return false;
+      return true;
+    });
+  }, [item, docRefsForItem]);
 
   const chosen = item ? answers[item.id] : undefined;
   const gotItRight = chosen != null && isCorrectSelection(chosen);
@@ -438,11 +445,21 @@ export default function App() {
               <div className="wizard-meta">
                 <span className="wizard-section-pill">{item.sectionTitle}</span>
                 {item.sectionSubtitle ? (
-                  <span className="wizard-section-sub">{item.sectionSubtitle}</span>
+                  <span className="wizard-section-sub">
+                    <RichDocText text={item.sectionSubtitle} onOpenRef={onOpenRefTarget} />
+                  </span>
                 ) : null}
               </div>
               <div className="wizard-prompt">
-                <RichDocText text={promptForDisplay} onOpenRef={onOpenRefTarget} />
+                <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
+                {docRefsPromptLine.length > 0 ? (
+                  <p className="wizard-prompt-refs">
+                    <RichDocText
+                      text={`References: ${docRefsPromptLine.map((r) => r.label).join(", ")}.`}
+                      onOpenRef={onOpenRefTarget}
+                    />
+                  </p>
+                ) : null}
               </div>
               {docRefsForItem.length > 0 ? (
                 <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">

@@ -745,33 +745,29 @@ body {
 .wizard-card-top {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   min-height: 0;
-  padding-top: 0.25rem;
-  text-align: center;
+  padding-top: 0.2rem;
 }
 
 .wizard-meta {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
+  gap: 0.18rem;
   margin: 0;
   flex-shrink: 0;
-  width: 100%;
 }
 
 .wizard-section-pill {
   display: inline-block;
-  align-self: center;
+  align-self: flex-start;
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-dark);
   background: var(--accent-soft);
-  padding: 0.3rem 0.65rem;
+  padding: 0.28rem 0.55rem;
   border-radius: 999px;
   border: 1px solid rgba(13, 148, 136, 0.2);
 }
@@ -780,22 +776,50 @@ body {
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--muted);
-  line-height: 1.38;
-  max-width: 36rem;
-  margin: 0 auto;
+  line-height: 1.32;
+}
+
+.wizard-section-sub .doc-inline-link {
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--link);
+}
+
+.wizard-section-sub .doc-inline-link:hover {
+  color: var(--coral);
 }
 
 .wizard-prompt {
   margin: 0;
   font-weight: 800;
   font-size: clamp(0.98rem, 2.7vw, 1.14rem);
-  line-height: 1.45;
+  line-height: 1.4;
   flex-shrink: 0;
   color: var(--ink);
   letter-spacing: -0.015em;
-  text-align: center;
-  max-width: 36rem;
-  width: 100%;
+}
+
+.wizard-prompt-refs {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: clamp(0.86rem, 2.2vw, 0.98rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.wizard-prompt-refs .doc-inline-link {
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--link);
+}
+
+.wizard-prompt-refs .doc-inline-link:hover {
+  color: var(--coral);
 }
 
 .wizard-prompt .doc-inline-link {
@@ -812,24 +836,20 @@ body {
 
 .wizard-doc-refs {
   margin: 0;
-  padding: 0.65rem 0.85rem;
+  padding: 0.65rem 0.8rem;
   background: linear-gradient(145deg, var(--surface-muted) 0%, var(--surface-warm) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   flex-shrink: 0;
-  width: 100%;
-  max-width: 36rem;
-  text-align: center;
 }
 
 .wizard-doc-refs-heading {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.45rem;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  text-align: center;
 }
 
 .wizard-doc-ref-list {
@@ -838,8 +858,7 @@ body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .wizard-doc-ref-chip {
@@ -885,14 +904,13 @@ body {
 
 .wizard-choices {
   margin: 0;
-  padding: 0 0 0.65rem;
+  padding: 0;
   border: 0;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-auto-rows: 1fr;
-  gap: 0.55rem;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+  align-content: flex-start;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -902,14 +920,14 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 3.2rem;
-  height: 100%;
+  flex: 0 0 auto;
   box-sizing: border-box;
+  min-height: 3.35rem;
   text-align: center;
-  padding: 0.65rem 1rem;
+  padding: 0.65rem 1.15rem;
   font-family: var(--font-sans);
   font-size: clamp(0.86rem, 2.1vw, 0.97rem);
-  line-height: 1.38;
+  line-height: 1.42;
   font-weight: 800;
   color: var(--ink);
   background: var(--surface-muted);
@@ -920,39 +938,45 @@ body {
     border-color 0.14s ease,
     background 0.14s ease,
     box-shadow 0.14s ease;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
+  outline: none;
   overflow: hidden;
 }
 
 .wizard-choice-btn:hover {
   border-color: var(--border-strong);
   background: var(--surface);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  box-shadow: none;
 }
 
 .wizard-choice-btn-selected:not(.wizard-choice-btn-correct):not(.wizard-choice-btn-wrong) {
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
   background: var(--accent-soft);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
+  outline: none;
 }
 
 .wizard-choice-btn-correct {
   border: 2px solid var(--success);
   background: var(--success-soft);
+  outline: none;
+  box-shadow: none;
 }
 
 .wizard-choice-btn-wrong {
   border: 2px solid #dc2626;
   background: #fee2e2;
   color: #7f1d1d;
+  outline: none;
+  box-shadow: none;
 }
 
 .wizard-choice-btn.wizard-choice-btn-wrong:hover {
-  border-color: #b91c1c;
+  border: 2px solid #b91c1c;
   background: #fecaca;
   color: #450a0a;
   transform: none;
-  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.18);
+  box-shadow: none;
 }
 
 .wizard-choices[data-verdict-shown="true"] .wizard-choice-btn:not(.wizard-choice-btn-wrong):hover {
@@ -967,34 +991,27 @@ body {
 .wizard-choice-label {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 6;
   overflow: hidden;
-  text-align: center;
   width: 100%;
-  word-break: break-word;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .wizard-post {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.45rem;
   flex-shrink: 0;
   min-height: 0;
   max-height: min(38vh, 20rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-top: 0.85rem;
-  margin-top: 0.15rem;
-  border-top: 1px solid var(--border);
+  padding-top: 0.35rem;
 }
 
 .wizard-post .verdict-banner {
   margin-top: 0;
-  text-align: center;
-}
-
-.wizard-post .verdict-banner-text {
-  text-align: center;
 }
 
 .confirm-block {
@@ -1003,8 +1020,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.55rem;
-  text-align: center;
+  gap: 0.4rem;
 }
 
 .confirm-next {
@@ -1041,7 +1057,6 @@ body {
   background: var(--success-soft);
   border: 1px solid #6ee7b7;
   flex-shrink: 0;
-  text-align: center;
 }
 
 .wizard-complete-title {
@@ -1440,8 +1455,8 @@ body {
   }
 
   .wizard-choice-btn {
-    padding: 0.68rem 1rem 0.72rem;
-    min-height: 3.25rem;
+    padding: 0.68rem 1.2rem;
+    min-height: 3.4rem;
   }
 
   .profile-card {
