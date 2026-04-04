@@ -87,56 +87,97 @@
   </div>
 </div>
 
-<div class="sticky-site-header">
-<header>
-  <div class="header-inner">
-    <div class="header-left">
-      <div class="header-brand">
-        <div class="logo-mark">DF</div>
-        <div class="logo-text">DRIFTFORGE <span>Partner</span></div>
-      </div>
+<div class="app-shell">
+  <aside class="portal-sidebar" aria-label="Partner portal navigation">
+    <div class="portal-sidebar-brand">
+      <div class="logo-mark logo-mark--rail" title="DRIFTFORGE Partner">DF</div>
     </div>
-    <nav class="header-nav">
-      <a href="/" class="active" data-section="home">Home</a>
-      <a href="/" data-section="wealth">Wealth / Pricing</a>
-      <a href="/" data-section="intake">Intake</a>
-      <a href="/" class="vault-link" data-section="vault" title="Ledger, deal memo stubs, Rolodex & notes — local only. DRIFTFORGE cannot see this data.">Vault</a>
-      <a href="/" data-section="support">Support</a>
+    <nav class="portal-nav" aria-label="Sections">
+      <button type="button" class="portal-nav-btn active" data-section="home" title="Home" aria-label="Home">
+        <svg class="portal-nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+      </button>
+      <button type="button" class="portal-nav-btn" data-section="wealth" title="Wealth / Pricing" aria-label="Wealth and pricing">
+        <svg class="portal-nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 17V9"/><path d="M12 17v-5"/><path d="M16 17V7"/></svg>
+      </button>
+      <button type="button" class="portal-nav-btn" data-section="intake" title="Intake" aria-label="Intake">
+        <svg class="portal-nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><rect x="4" y="17" width="16" height="4" rx="1"/></svg>
+      </button>
+      <button type="button" class="portal-nav-btn portal-nav-btn--vault" data-section="vault" title="Vault — local only on this device" aria-label="Vault">
+        <svg class="portal-nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/></svg>
+      </button>
+      <button type="button" class="portal-nav-btn" data-section="support" title="Support" aria-label="Support">
+        <svg class="portal-nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/><path d="M4 20h16"/></svg>
+      </button>
     </nav>
-    <div class="header-actions">
-      <div class="header-actions-top">
-        <div class="header-capacity-cluster" id="capacity-bar" title="Fulfillment signal is set by DRIFTFORGE — check before quoting go-live dates">
-          <div class="header-capacity-left">
-            <span class="traffic-label traffic-label--header">Fulfillment</span>
-            <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
-              <span class="traffic-dot green active" data-cap="green">G</span>
-              <span class="traffic-dot yellow" data-cap="yellow">Y</span>
-              <span class="traffic-dot red" data-cap="red">R</span>
-            </div>
-          </div>
-          <div class="partner-menu-wrap" id="partner-menu-wrap">
-            <button type="button" class="partner-pill partner-pill--inline" id="partner-menu-trigger" aria-expanded="false" aria-haspopup="true" aria-controls="partner-menu" title="Account menu">
-              <span class="partner-name" id="partner-name">Partner</span>
-            </button>
-            <div id="partner-menu" class="partner-menu" role="menu" hidden>
-              <button type="button" class="partner-menu-item" role="menuitem" data-partner-action="display-name">Change display name</button>
-              <button type="button" class="partner-menu-item partner-menu-item--danger" role="menuitem" data-partner-action="logout">Log out</button>
-            </div>
-          </div>
+    <div class="portal-sidebar-glow" aria-hidden="true"></div>
+  </aside>
+  <div class="portal-workspace">
+    <div class="portal-glass">
+      <header class="portal-chrome">
+        <div class="portal-chrome-brand">
+          <div class="logo-text portal-chrome-logo-text">DRIFTFORGE <span>Partner</span></div>
         </div>
-      </div>
-      <span class="traffic-caption traffic-caption--header" id="traffic-caption">3 business days — under 50% weekly capacity</span>
-    </div>
-  </div>
-</header>
-</div>
-
-<main>
+        <div class="portal-chrome-actions">
+          <div class="header-capacity-cluster" id="capacity-bar" title="Fulfillment signal is set by DRIFTFORGE — check before quoting go-live dates">
+            <div class="header-capacity-left">
+              <span class="traffic-label traffic-label--header">Fulfillment</span>
+              <div class="traffic-lights traffic-lights-readonly" role="status" aria-live="polite" aria-label="Fulfillment capacity (read-only)">
+                <span class="traffic-dot green active" data-cap="green">G</span>
+                <span class="traffic-dot yellow" data-cap="yellow">Y</span>
+                <span class="traffic-dot red" data-cap="red">R</span>
+              </div>
+            </div>
+            <div class="partner-menu-wrap" id="partner-menu-wrap">
+              <button type="button" class="partner-pill partner-pill--inline" id="partner-menu-trigger" aria-expanded="false" aria-haspopup="true" aria-controls="partner-menu" title="Account menu">
+                <span class="partner-name" id="partner-name">Partner</span>
+              </button>
+              <div id="partner-menu" class="partner-menu" role="menu" hidden>
+                <button type="button" class="partner-menu-item" role="menuitem" data-partner-action="display-name">Change display name</button>
+                <button type="button" class="partner-menu-item partner-menu-item--danger" role="menuitem" data-partner-action="logout">Log out</button>
+              </div>
+            </div>
+          </div>
+          <span class="traffic-caption traffic-caption--header portal-chrome-caption" id="traffic-caption">3 business days — under 50% weekly capacity</span>
+        </div>
+      </header>
+      <main class="portal-main-inner">
 
 <section id="sec-home" class="section active">
-  <div class="pg-eyebrow">Partner Command Center</div>
-  <h1 class="pg-title">Welcome back</h1>
-  <p class="pg-sub">Your book. Your share. Green capacity = three business days. Bible v1.5 · Agreement V11.3.</p>
+  <div class="dash-hero">
+    <div class="dash-hero-copy">
+      <div class="pg-eyebrow">Partner Command Center</div>
+      <h1 class="pg-title dash-hero-title">Welcome back</h1>
+      <p class="dash-hero-kicker">Green capacity · three business days to go-live when signal is green</p>
+    </div>
+  </div>
+  <p class="pg-sub pg-sub--tight">Your book. Your share. Bible v1.5 · Agreement V11.3.</p>
+
+  <div class="dash-stat-row" aria-label="Snapshot">
+    <article class="dash-stat-card">
+      <div class="dash-stat-card-top">
+        <span class="dash-stat-label">Est. scale share</span>
+        <span class="dash-stat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M6 16l4-4 3 3 5-6"/></svg></span>
+      </div>
+      <div class="dash-stat-value" id="dash-stat-share">$139.40</div>
+      <div class="dash-stat-chart dash-stat-chart--line" role="img" aria-label="Trend illustration"></div>
+    </article>
+    <article class="dash-stat-card">
+      <div class="dash-stat-card-top">
+        <span class="dash-stat-label">Simulated actives</span>
+        <span class="dash-stat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15h2"/><path d="M11 12h2"/><path d="M15 9h2"/></svg></span>
+      </div>
+      <div class="dash-stat-value" id="dash-stat-entities">12</div>
+      <div class="dash-stat-chart dash-stat-chart--bars" role="img" aria-label="Bar illustration"></div>
+    </article>
+    <article class="dash-stat-card">
+      <div class="dash-stat-card-top">
+        <span class="dash-stat-label">Capacity signal</span>
+        <span class="dash-stat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 12V7"/><path d="M12 12h4.5"/></svg></span>
+      </div>
+      <div class="dash-stat-value dash-stat-capacity dash-stat-capacity--green" id="dash-stat-capacity">GREEN</div>
+      <div class="dash-stat-chart dash-stat-chart--ring" role="img" aria-label="Signal illustration"></div>
+    </article>
+  </div>
 
   <div class="df-ticker" style="margin-bottom:1.25rem">
     <div class="df-ticker-inner">
@@ -557,15 +598,15 @@
     </div>
   </div>
 
-  <div class="card card-purple">
-    <div class="card-head"><h2 class="card-title purple">Enterprise deal memo</h2></div>
+  <div class="card card-ember">
+    <div class="card-head"><h2 class="card-title ember">Enterprise deal memo</h2></div>
     <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">A signed Enterprise Deal Memo is required for any deal at or above <strong>$1,500/mo</strong> before the client sees pricing (V11.3 §2). Fill and copy — store executed PDFs offline.</p>
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Account name</label><input type="text" id="memo-acc" class="form-input" placeholder="Entity"></div>
       <div class="form-group"><label class="form-label">Threshold path</label><input type="text" id="memo-path" class="form-input" placeholder="e.g. Commercial floor + custom seats"></div>
       <div class="form-group" style="grid-column:1/-1"><label class="form-label">Commercial terms (internal)</label><textarea id="memo-terms" class="form-input form-textarea" placeholder="Seats, integrations, compliance notes"></textarea></div>
     </div>
-    <button type="button" class="btn-primary btn-purple" onclick="buildMemo()">Build memo draft</button>
+    <button type="button" class="btn-primary btn-ember" onclick="buildMemo()">Build memo draft</button>
     <pre id="memo-out" class="memo-preview" style="margin-top:12px;display:none"></pre>
     <button type="button" class="res-link" onclick="copyEl('memo-out')" style="margin-top:8px">Copy memo</button>
   </div>
@@ -576,19 +617,19 @@
     <button type="button" class="btn-primary" onclick="exportVaultCsv()">Download CSV</button>
   </div>
 
-  <div class="card card-purple">
-    <div class="card-head"><h2 class="card-title purple">Rolodex</h2></div>
+  <div class="card card-ember">
+    <div class="card-head"><h2 class="card-title ember">Rolodex</h2></div>
     <div class="rolo-row">
       <div class="form-group"><label class="form-label">Name</label><input type="text" id="ro-name" class="form-input" placeholder="Contact name"></div>
       <div class="form-group"><label class="form-label">Company</label><input type="text" id="ro-co" class="form-input" placeholder="Business"></div>
       <div class="form-group"><label class="form-label">Phone</label><input type="text" id="ro-ph" class="form-input" placeholder="555…"></div>
       <div class="form-group"><label class="form-label">Email</label><input type="text" id="ro-em" class="form-input" placeholder="email"></div>
-      <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn-primary btn-purple" onclick="roloAdd()">Add</button></div>
+      <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn-primary btn-ember" onclick="roloAdd()">Add</button></div>
     </div>
     <div class="form-group"><label class="form-label">Notes</label><input type="text" id="ro-no" class="form-input" placeholder="Relationship notes, warm intro angle…"></div>
     <div class="rolo-list" id="rolo-list"></div>
     <p class="vault-privacy-hint">Everything in this vault stays on <strong>your device</strong> — DRIFTFORGE does not see it. These tools are <strong>optional</strong>; use them only if they make your workflow easier.</p>
-    <div class="vault-scratch-card" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(168,85,247,0.22)">
+    <div class="vault-scratch-card" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(249,115,22,0.28)">
       <div class="form-group">
         <label class="form-label">Meeting prep (private scratch)</label>
         <textarea id="vault-meet" class="form-input form-textarea" placeholder="Agenda, names, objections to watch — stays on this device." oninput="saveVaultMeet()" style="min-height:100px"></textarea>
@@ -600,14 +641,14 @@
     </div>
   </div>
 
-  <div class="card card-purple">
-    <div class="card-head"><h2 class="card-title purple">Income goal & strategy</h2></div>
+  <div class="card card-ember">
+    <div class="card-head"><h2 class="card-title ember">Income goal & strategy</h2></div>
     <div class="form-group"><label class="form-label">Monthly revenue share target ($)</label><input type="text" id="vault-goal" class="form-input" placeholder="e.g. 5000" oninput="saveVaultGoals()"></div>
     <div class="form-group"><label class="form-label">Strategy notes (draft pitches, vertical focus)</label><textarea id="vault-strat" class="form-input form-textarea" placeholder="Private notes — not sent anywhere." oninput="saveVaultGoals()"></textarea></div>
   </div>
 
-  <div class="card card-purple">
-    <div class="card-head"><h2 class="card-title purple">Logic brief workspace</h2></div>
+  <div class="card card-ember">
+    <div class="card-head"><h2 class="card-title ember">Logic brief workspace</h2></div>
     <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px;line-height:1.55">Capture <strong>logic leaks</strong> by vertical (municipal, GC, etc.) for your own review or to bundle for partner success — stored only in this browser.</p>
     <div class="form-group"><label class="form-label">Vertical</label>
       <select id="brief-vert" class="form-input">
@@ -621,7 +662,7 @@
       </select>
     </div>
     <div class="form-group"><label class="form-label">Logic leak / pattern</label><textarea id="brief-body" class="form-input form-textarea" style="min-height:120px" placeholder="What breaks today? What would DRIFTFORGE change in positioning or product language?"></textarea></div>
-    <button type="button" class="btn-primary btn-purple btn-brief-queue" onclick="briefAdd()">Add to queue (local)</button>
+    <button type="button" class="btn-primary btn-ember btn-brief-queue" onclick="briefAdd()">Add to queue (local)</button>
   </div>
   <div class="card">
     <div class="card-head"><h2 class="card-title">Logic brief — review queue</h2></div>
@@ -629,8 +670,8 @@
     <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">Export or email a bundle to your partner success contact when ready — nothing syncs automatically here.</p>
   </div>
 
-  <div class="callout purple">
-    <div><strong>Why this exists:</strong> The Bible positions the Vault as trust architecture — your Rolodex and notes are yours. This prototype stores JSON in <code style="color:var(--purple)">localStorage</code> only. When the portal moves to a backend, a true private vault would use client-side encryption or explicit partner-held keys.</div>
+  <div class="callout ember">
+    <div><strong>Why this exists:</strong> The Bible positions the Vault as trust architecture — your Rolodex and notes are yours. This prototype stores JSON in <code style="color:var(--ember)">localStorage</code> only. When the portal moves to a backend, a true private vault would use client-side encryption or explicit partner-held keys.</div>
   </div>
 </section>
 
@@ -700,7 +741,11 @@ Two contacts:
   </div>
 </section>
 
-</main>
+      </main>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="index.js"></script>

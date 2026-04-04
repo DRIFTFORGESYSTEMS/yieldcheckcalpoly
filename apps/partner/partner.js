@@ -1,5 +1,5 @@
 /**
- * Partner portal bundle. Vault (purple UI) uses localStorage keys pp_vault_*,
+ * Partner portal bundle. Vault (ember accent UI) uses localStorage keys pp_vault_*,
  * pp_ledger_v1, pp_logic_briefs only — never send those payloads over the network.
  * Loaded as type="module"; inline handlers use globalThis exports at end of file.
  */
@@ -304,6 +304,8 @@ function applyHomeEconomicsDisplay() {
   setTxt('home-ent-example-billed', h.entBilled);
   setTxt('home-ent-example-share', h.entShare + (demo ? ' (demo)' : ''));
   setTxt('home-ent-breakdown', h.entBreakdown);
+  setTxt('dash-stat-share', h.scaleShare + (demo ? ' (demo)' : ''));
+  setTxt('dash-stat-entities', String(h.scaleClients));
   const sc = document.getElementById('scale-clients');
   if (sc && sc.dataset.econProfile !== __dfActiveEconomicsProfile) {
     sc.value = String(h.scaleClients);
@@ -1412,6 +1414,8 @@ function runScaleTracker() {
     pct = (n / 5) * 50;
   }
   if (fill) fill.style.width = Math.min(100, Math.max(4, pct)) + '%';
+  const dashEnt = document.getElementById('dash-stat-entities');
+  if (dashEnt) dashEnt.textContent = String(n);
   if (stat) {
     stat.textContent =
       n <= 5
@@ -1611,7 +1615,9 @@ function showToast(msg, ok) {
 }
 
 function go(sec) {
-  document.querySelectorAll('.header-nav a').forEach(a => a.classList.toggle('active', a.dataset.section === sec));
+  document.querySelectorAll('.portal-nav-btn[data-section]').forEach((el) =>
+    el.classList.toggle('active', el.dataset.section === sec)
+  );
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   const el = document.getElementById('sec-' + sec);
   if (el) el.classList.add('active');
@@ -1626,8 +1632,11 @@ function go(sec) {
   if (sec === 'support') renderClientBook();
 }
 
-document.querySelectorAll('.header-nav a').forEach(a => {
-  a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.section); });
+document.querySelectorAll('.portal-nav-btn[data-section]').forEach((el) => {
+  el.addEventListener('click', (e) => {
+    e.preventDefault();
+    go(el.dataset.section);
+  });
 });
 
 function setTrafficCaptions(cap) {
@@ -1643,6 +1652,11 @@ function initCapacityReadout() {
     el.classList.toggle('active', on);
   });
   setTrafficCaptions(cap);
+  const dashCap = document.getElementById('dash-stat-capacity');
+  if (dashCap) {
+    dashCap.textContent = cap.toUpperCase();
+    dashCap.className = 'dash-stat-value dash-stat-capacity dash-stat-capacity--' + cap;
+  }
 }
 
 function _escHtml(s) {
