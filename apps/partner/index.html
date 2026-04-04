@@ -222,7 +222,7 @@
         <p class="tier-showcase-foot" style="margin-top:12px">Progressive setup % on base + <strong>35%</strong> partner share on setup <strong>above the $1,500</strong> commercial setup floor.</p>
       </article>
     </div>
-    <p style="font-size:0.82rem;color:var(--text2);margin-top:14px;line-height:1.5;padding:12px;background:var(--bg1);border-radius:10px;border:1px solid rgba(245,158,11,0.2)"><strong>Above threshold:</strong> Memo enterprise deals keep base rates. Extra MRR and setup over the floors add <strong>35% partner split</strong> on the overage.</p>
+    <p class="home-memo-callout"><strong>Above threshold:</strong> Memo enterprise deals keep base rates. Extra MRR and setup over the floors add <strong>35% partner split</strong> on the overage.</p>
   </div>
   <div class="card card-gold">
     <div class="card-head"><h2 class="card-title">Tools</h2></div>
@@ -233,12 +233,12 @@
         <h3>Wealth simulator</h3>
         <p>Book growth, published pricing, and share by phase.</p>
       </button>
-      <button type="button" class="home-tool" onclick="go('vault')">
+      <button type="button" class="home-tool home-tool--vault" onclick="go('vault')">
         <span class="home-tool-icon">📄</span>
         <h3>Deal memo</h3>
         <p>Enterprise memo draft — in Vault.</p>
       </button>
-      <button type="button" class="home-tool" onclick="go('vault')">
+      <button type="button" class="home-tool home-tool--vault" onclick="go('vault')">
         <span class="home-tool-icon">🔒</span>
         <h3>Private vault</h3>
         <p>Ledger, Rolodex, logic briefs — local only.</p>
@@ -580,8 +580,8 @@
   <p id="vault-privacy-lead" class="sr-only">Vault stores data only in this browser. It is not uploaded to DRIFTFORGE or Supabase.</p>
   <div class="vault-badge"><span class="vault-shield">🔒</span> Local-only · Not visible to DRIFTFORGE · Data secured on this device</div>
 
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Commission ledger (demo)</h2></div>
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Commission ledger (demo)</h2></div>
     <p style="color:var(--text3);font-size:0.85rem;margin:0 0 12px;line-height:1.55">Illustrative active book, MRR, and <strong>31-day setup hold</strong> from each client’s <strong>Go-Live</strong> (Agreement V11.3 — confirmation date, not submission). Data stays on this device.</p>
     <div class="table-wrap table-wrap--ledger"><table class="data-table ledger-table">
       <thead><tr><th>Client</th><th>Tier MRR ($)</th><th>Your est. share/mo</th><th>Go-live</th><th>Setup hold (31d)</th></tr></thead>
@@ -594,42 +594,42 @@
         <div class="form-group"><label class="form-label">Client MRR ($)</label><input type="number" id="led-mrr" class="form-input" min="0" value="697"></div>
         <div class="form-group"><label class="form-label">Go-live date</label><input type="date" id="led-live" class="form-input"></div>
       </div>
-      <button type="button" class="btn-primary btn-ledger-add" onclick="ledgerAddRow()">Add to ledger</button>
+      <button type="button" class="btn-primary btn-purple btn-ledger-add" onclick="ledgerAddRow()">Add to ledger</button>
     </div>
   </div>
 
-  <div class="card card-ember">
-    <div class="card-head"><h2 class="card-title ember">Enterprise deal memo</h2></div>
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Enterprise deal memo</h2></div>
     <p style="color:var(--text3);font-size:0.88rem;margin-bottom:10px">A signed Enterprise Deal Memo is required for any deal at or above <strong>$1,500/mo</strong> before the client sees pricing (V11.3 §2). Fill and copy — store executed PDFs offline.</p>
     <div class="form-grid">
       <div class="form-group"><label class="form-label">Account name</label><input type="text" id="memo-acc" class="form-input" placeholder="Entity"></div>
       <div class="form-group"><label class="form-label">Threshold path</label><input type="text" id="memo-path" class="form-input" placeholder="e.g. Commercial floor + custom seats"></div>
       <div class="form-group" style="grid-column:1/-1"><label class="form-label">Commercial terms (internal)</label><textarea id="memo-terms" class="form-input form-textarea" placeholder="Seats, integrations, compliance notes"></textarea></div>
     </div>
-    <button type="button" class="btn-primary btn-ember" onclick="buildMemo()">Build memo draft</button>
+    <button type="button" class="btn-primary btn-purple" onclick="buildMemo()">Build memo draft</button>
     <pre id="memo-out" class="memo-preview" style="margin-top:12px;display:none"></pre>
     <button type="button" class="res-link" onclick="copyEl('memo-out')" style="margin-top:8px">Copy memo</button>
   </div>
 
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Export vault contacts (CSV)</h2></div>
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Export vault contacts (CSV)</h2></div>
     <p style="color:var(--text3);font-size:0.85rem;margin-bottom:10px">Downloads Rolodex from this Vault as a CSV file. Still private — file saves to your machine only.</p>
-    <button type="button" class="btn-primary" onclick="exportVaultCsv()">Download CSV</button>
+    <button type="button" class="btn-primary btn-purple" onclick="exportVaultCsv()">Download CSV</button>
   </div>
 
-  <div class="card card-ember">
-    <div class="card-head"><h2 class="card-title ember">Rolodex</h2></div>
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Rolodex</h2></div>
     <div class="rolo-row">
       <div class="form-group"><label class="form-label">Name</label><input type="text" id="ro-name" class="form-input" placeholder="Contact name"></div>
       <div class="form-group"><label class="form-label">Company</label><input type="text" id="ro-co" class="form-input" placeholder="Business"></div>
       <div class="form-group"><label class="form-label">Phone</label><input type="text" id="ro-ph" class="form-input" placeholder="555…"></div>
       <div class="form-group"><label class="form-label">Email</label><input type="text" id="ro-em" class="form-input" placeholder="email"></div>
-      <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn-primary btn-ember" onclick="roloAdd()">Add</button></div>
+      <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn-primary btn-purple" onclick="roloAdd()">Add</button></div>
     </div>
     <div class="form-group"><label class="form-label">Notes</label><input type="text" id="ro-no" class="form-input" placeholder="Relationship notes, warm intro angle…"></div>
     <div class="rolo-list" id="rolo-list"></div>
     <p class="vault-privacy-hint">Everything in this vault stays on <strong>your device</strong> — DRIFTFORGE does not see it. These tools are <strong>optional</strong>; use them only if they make your workflow easier.</p>
-    <div class="vault-scratch-card" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(249,115,22,0.28)">
+    <div class="vault-scratch-card" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(168,85,247,0.35)">
       <div class="form-group">
         <label class="form-label">Meeting prep (private scratch)</label>
         <textarea id="vault-meet" class="form-input form-textarea" placeholder="Agenda, names, objections to watch — stays on this device." oninput="saveVaultMeet()" style="min-height:100px"></textarea>
@@ -641,14 +641,14 @@
     </div>
   </div>
 
-  <div class="card card-ember">
-    <div class="card-head"><h2 class="card-title ember">Income goal & strategy</h2></div>
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Income goal & strategy</h2></div>
     <div class="form-group"><label class="form-label">Monthly revenue share target ($)</label><input type="text" id="vault-goal" class="form-input" placeholder="e.g. 5000" oninput="saveVaultGoals()"></div>
     <div class="form-group"><label class="form-label">Strategy notes (draft pitches, vertical focus)</label><textarea id="vault-strat" class="form-input form-textarea" placeholder="Private notes — not sent anywhere." oninput="saveVaultGoals()"></textarea></div>
   </div>
 
-  <div class="card card-ember">
-    <div class="card-head"><h2 class="card-title ember">Logic brief workspace</h2></div>
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Logic brief workspace</h2></div>
     <p style="color:var(--text3);font-size:0.85rem;margin-bottom:12px;line-height:1.55">Capture <strong>logic leaks</strong> by vertical (municipal, GC, etc.) for your own review or to bundle for partner success — stored only in this browser.</p>
     <div class="form-group"><label class="form-label">Vertical</label>
       <select id="brief-vert" class="form-input">
@@ -662,16 +662,16 @@
       </select>
     </div>
     <div class="form-group"><label class="form-label">Logic leak / pattern</label><textarea id="brief-body" class="form-input form-textarea" style="min-height:120px" placeholder="What breaks today? What would DRIFTFORGE change in positioning or product language?"></textarea></div>
-    <button type="button" class="btn-primary btn-ember btn-brief-queue" onclick="briefAdd()">Add to queue (local)</button>
+    <button type="button" class="btn-primary btn-purple btn-brief-queue" onclick="briefAdd()">Add to queue (local)</button>
   </div>
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Logic brief — review queue</h2></div>
+  <div class="card card-purple">
+    <div class="card-head"><h2 class="card-title purple">Logic brief — review queue</h2></div>
     <div id="brief-queue" class="brief-queue"></div>
     <p style="font-size:0.78rem;color:var(--text3);margin-top:8px">Export or email a bundle to your partner success contact when ready — nothing syncs automatically here.</p>
   </div>
 
-  <div class="callout ember">
-    <div><strong>Why this exists:</strong> The Bible positions the Vault as trust architecture — your Rolodex and notes are yours. This prototype stores JSON in <code style="color:var(--ember)">localStorage</code> only. When the portal moves to a backend, a true private vault would use client-side encryption or explicit partner-held keys.</div>
+  <div class="callout purple">
+    <div><strong>Why this exists:</strong> The Bible positions the Vault as trust architecture — your Rolodex and notes are yours. This prototype stores JSON in <code style="color:var(--purple)">localStorage</code> only. When the portal moves to a backend, a true private vault would use client-side encryption or explicit partner-held keys.</div>
   </div>
 </section>
 

@@ -44,12 +44,14 @@ main.portal-main-inner{
   font-weight:600;
 }
 main.portal-main-inner .pg-title,main.portal-main-inner .card-title,main.portal-main-inner th,main.portal-main-inner .form-label,main.portal-main-inner .intake-strategic-h2{font-weight:800}
+/* Wash kept minimal so gutters read as true #000 like driftforgesystems.com */
 .fx-aurora{
   position:fixed;
   inset:0;
   z-index:0;
   pointer-events:none;
   overflow:hidden;
+  opacity:0;
 }
 .fx-aurora::before,.fx-aurora::after{
   content:'';
@@ -106,24 +108,28 @@ body::before{
     radial-gradient(ellipse 50% 45% at 80% 95%,rgba(255,107,0,0.03) 0%,transparent 50%);
   pointer-events:none;
   z-index:0;
-  animation:bgBreath 16s ease-in-out infinite alternate;
+  opacity:0;
+  animation:none;
 }
 @keyframes bgBreath{
   0%{opacity:0.9;filter:blur(0);}
   100%{opacity:1;filter:blur(2px);}
 }
+/* Full-viewport blueprint grid — visible in side gutters + behind glass */
 body::after{
   content:'';
   position:fixed;
   inset:0;
+  background-color:#000000;
   background-image:
-    linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px),
-    linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px);
-  background-size:72px 100%,100% 52px;
-  mask-image:radial-gradient(ellipse 130% 90% at 50% 8%,#000 18%,rgba(0,0,0,0.55) 55%,transparent 92%);
+    linear-gradient(90deg,rgba(255,255,255,0.045) 1px,transparent 1px),
+    linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px);
+  background-size:64px 100%,100% 56px;
+  background-position:0 0,0 0;
+  mask-image:none;
   pointer-events:none;
   z-index:0;
-  opacity:0.45;
+  opacity:0.55;
 }
 .app-shell{
   position:relative;
@@ -136,6 +142,7 @@ body::after{
   padding:14px 16px 14px 14px;
   gap:14px;
   box-sizing:border-box;
+  background:transparent;
 }
 .portal-sidebar{
   flex:0 0 var(--sidebar-w);
@@ -220,6 +227,7 @@ body::after{
   min-width:0;
   display:flex;
   flex-direction:column;
+  background:transparent;
 }
 .portal-glass{
   flex:1;
@@ -1033,6 +1041,16 @@ button.partner-menu-item--danger:focus-visible{
   align-items:stretch;
 }
 @media(max-width:960px){.home-wealth-quick-row{grid-template-columns:1fr}}
+.home-memo-callout{
+  font-size:0.82rem;
+  color:var(--text2);
+  margin-top:14px;
+  line-height:1.5;
+  padding:12px;
+  background:rgba(49,18,78,0.35);
+  border-radius:10px;
+  border:1px solid rgba(168,85,247,0.3);
+}
 .home-cap-scale-row{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1366,6 +1384,17 @@ button.partner-menu-item--danger:focus-visible{
   transform:translateY(-3px);
   box-shadow:0 12px 32px rgba(0,0,0,.3),0 0 24px rgba(255,107,0,0.08);
 }
+.home-tool--vault{
+  background:linear-gradient(145deg,rgba(168,85,247,0.12),rgba(24,12,36,0.82));
+  border-color:rgba(168,85,247,0.38);
+  box-shadow:0 4px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(233,213,255,0.06);
+}
+.home-tool--vault:hover{
+  border-color:rgba(192,132,252,0.55);
+  background:linear-gradient(145deg,rgba(168,85,247,0.2),rgba(30,16,44,0.92));
+  box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 28px rgba(168,85,247,0.15);
+}
+.home-tool--vault h3{color:#f3e8ff}
 .home-tool-icon{font-size:1.65rem;line-height:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
 .home-tool h3{font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;color:var(--white);letter-spacing:0.04em;text-transform:uppercase;margin:0}
 .home-tool p{font-size:0.82rem;color:var(--text3);line-height:1.45;margin:0}
@@ -1904,7 +1933,7 @@ main.portal-main-inner input[type=number].form-input{font-family:'JetBrains Mono
   letter-spacing:-0.02em;
   color:var(--white);
 }
-.tier-showcase-enterprise .tier-mega-num{color:#ffedd5}
+.tier-showcase-enterprise .tier-mega-num{color:#faf5ff}
 .tier-mega-ent{font-size:clamp(1.65rem,3vw,2.05rem)}
 .tier-mega-sm{font-size:clamp(1.35rem,2.5vw,1.75rem)}
 .tier-mega-highlight{color:var(--teal);font-weight:700}
@@ -1948,6 +1977,10 @@ main.portal-main-inner input[type=number].form-input{font-family:'JetBrains Mono
   text-transform:uppercase;
   margin-bottom:6px;
   opacity:0.9;
+}
+.tier-showcase-enterprise .tier-example-box{
+  background:rgba(168,85,247,0.08);
+  border-color:rgba(192,132,252,0.28);
 }
 .tier-showcase-foot{font-size:0.82rem;color:var(--text2);line-height:1.55;margin:0;opacity:0.92}
 
