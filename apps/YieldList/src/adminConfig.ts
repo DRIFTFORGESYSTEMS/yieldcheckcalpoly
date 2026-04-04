@@ -1,9 +1,8 @@
 /**
- * Admin PIN is public if set via VITE_* (bundled). Use only for low-stakes training;
- * replace with a real server-backed admin when you need confidentiality or multi-device roster.
+ * Admin PIN is public if set via VITE_* (bundled). Default `0000` for training;
+ * set VITE_YIELDLIST_ADMIN_PIN to override. Use server-backed admin when you need real security.
  */
-export const YIELDLIST_ADMIN_PIN =
-  (import.meta.env.VITE_YIELDLIST_ADMIN_PIN as string | undefined)?.trim() ??
-  (import.meta.env.DEV ? "dev-admin" : "");
+const fromEnv = (import.meta.env.VITE_YIELDLIST_ADMIN_PIN as string | undefined)?.trim();
+export const YIELDLIST_ADMIN_PIN = fromEnv && fromEnv.length > 0 ? fromEnv : "0000";
 
-export const adminEnabled = YIELDLIST_ADMIN_PIN.length > 0;
+export const adminEnabled = true;
