@@ -418,9 +418,6 @@ export default function App() {
 
       {inQuiz ? (
       <main className="main wizard-main">
-        <p className="disclaimer disclaimer-compact">
-          Tap the line that matches the March 2026 audit. Top buttons open the full reference documents.
-        </p>
 
         {item ? (
           <div className="wizard-card">
@@ -446,7 +443,7 @@ export default function App() {
                           onClick={() => openRef(r.bundle, r.anchor)}
                         >
                           <span className="wizard-doc-ref-chip-label">{r.label}</span>
-                          <span className="wizard-doc-ref-chip-hint">View section</span>
+                          <span className="wizard-doc-ref-chip-hint">view</span>
                         </button>
                       </li>
                     ))}
