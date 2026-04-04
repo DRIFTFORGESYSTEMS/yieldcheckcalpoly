@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AdminPanel } from "./AdminPanel";
+import { adminEnabled } from "./adminConfig";
+import { appendCompletion, upsertRosterFromSession } from "./adminStorage";
 import { AUDIT_META, SECTIONS, allItemIds } from "./auditData";
 import {
   buildMimicOptions,
@@ -150,6 +153,8 @@ export default function App() {
   const [refOpen, setRefOpen] = useState(false);
   const [refBundle, setRefBundle] = useState<ReferenceBundle>("fsms");
   const [refScrollId, setRefScrollId] = useState<string | null>(null);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const completionLoggedRef = useRef(false);
 
   const openRef = useCallback((bundle: ReferenceBundle, anchor: string) => {
     setRefBundle(bundle);
@@ -197,7 +202,53 @@ export default function App() {
   const [moduleComplete, setModuleComplete] = useState(false);
   useEffect(() => {
     setModuleComplete(false);
+    completionLoggedRef.current = false;
   }, [safeStep]);
+
+  useEffect(() => {
+    if (!profile) return;
+    const t = window.setTimeout(() => {
+      upsertRosterFromSession({
+        profile,
+        step: safeStep,
+        totalQuestions: total,
+        answers,
+        moduleComplete,
+      });
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [profile, safeStep, total, answers, moduleComplete]);
+
+  useEffect(() => {
+    if (!moduleComplete || !isLast || !profile) return;
+    if (completionLoggedRef.current) return;
+    completionLoggedRef.current = true;
+    appendCompletion({
+      completedAt: new Date().toISOString(),
+      name: profile.name,
+      email: profile.email,
+      phone: profile.phone,
+      correctCount,
+      answered,
+      totalQuestions: total,
+    });
+    upsertRosterFromSession({
+      profile,
+      step: safeStep,
+      totalQuestions: total,
+      answers,
+      moduleComplete: true,
+    });
+  }, [
+    moduleComplete,
+    isLast,
+    profile,
+    correctCount,
+    answered,
+    total,
+    safeStep,
+    answers,
+  ]);
 
   const handleConfirmNext = useCallback(() => {
     if (isLast) {
@@ -238,6 +289,17 @@ export default function App() {
 
   return (
     <div className="app">
+      {adminEnabled ? (
+        <button
+          type="button"
+          className="app-admin-entry"
+          onClick={() => setAdminOpen(true)}
+        >
+          Admin
+        </button>
+      ) : null}
+      <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} />
+
       {!inQuiz ? (
         <main className="main profile-main">
           <div className="profile-card">
@@ -355,34 +417,36 @@ export default function App() {
 
         {item ? (
           <div className="wizard-card">
-            <div className="wizard-meta">
-              <span className="wizard-section-pill">{item.sectionTitle}</span>
-              {item.sectionSubtitle ? (
-                <span className="wizard-section-sub">{item.sectionSubtitle}</span>
+            <div className="wizard-card-top">
+              <div className="wizard-meta">
+                <span className="wizard-section-pill">{item.sectionTitle}</span>
+                {item.sectionSubtitle ? (
+                  <span className="wizard-section-sub">{item.sectionSubtitle}</span>
+                ) : null}
+              </div>
+              <div className="wizard-prompt">
+                <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
+              </div>
+              {docRefsForItem.length > 0 ? (
+                <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">
+                  <p className="wizard-doc-refs-heading">Open in reference</p>
+                  <ul className="wizard-doc-ref-list">
+                    {docRefsForItem.map((r) => (
+                      <li key={`${r.bundle}-${r.anchor}`}>
+                        <button
+                          type="button"
+                          className="wizard-doc-ref-chip"
+                          onClick={() => openRef(r.bundle, r.anchor)}
+                        >
+                          <span className="wizard-doc-ref-chip-label">{r.label}</span>
+                          <span className="wizard-doc-ref-chip-hint">View section</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
             </div>
-            <div className="wizard-prompt">
-              <RichDocText text={item.prompt} onOpenRef={onOpenRefTarget} />
-            </div>
-            {docRefsForItem.length > 0 ? (
-              <div className="wizard-doc-refs" role="navigation" aria-label="Related documents">
-                <p className="wizard-doc-refs-heading">Open in reference</p>
-                <ul className="wizard-doc-ref-list">
-                  {docRefsForItem.map((r) => (
-                    <li key={`${r.bundle}-${r.anchor}`}>
-                      <button
-                        type="button"
-                        className="wizard-doc-ref-chip"
-                        onClick={() => openRef(r.bundle, r.anchor)}
-                      >
-                        <span className="wizard-doc-ref-chip-label">{r.label}</span>
-                        <span className="wizard-doc-ref-chip-hint">View section</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
 
             <div className="wizard-choices" role="group" aria-label="Answer choices">
               {displayOptions.map((opt) => {
@@ -409,46 +473,48 @@ export default function App() {
               })}
             </div>
 
-            {chosen != null ? (
-              <div
-                className={`verdict-banner ${gotItRight ? "verdict-banner-ok" : "verdict-banner-bad"}`}
-                role="status"
-                aria-live="polite"
-              >
-                {gotItRight ? (
-                  <p className="verdict-banner-text">Correct — that matches the audit file.</p>
-                ) : (
-                  <div className="verdict-banner-text verdict-banner-rich">
-                    <strong>Correct answer:</strong>{" "}
-                    <RichDocText
-                      text={formatAnswerDisplay(item.referenceResponse.trim())}
-                      onOpenRef={onOpenRefTarget}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : null}
+            <div className="wizard-post">
+              {chosen != null ? (
+                <div
+                  className={`verdict-banner ${gotItRight ? "verdict-banner-ok" : "verdict-banner-bad"}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {gotItRight ? (
+                    <p className="verdict-banner-text">Correct — that matches the audit file.</p>
+                  ) : (
+                    <div className="verdict-banner-text verdict-banner-rich">
+                      <strong>Correct answer:</strong>{" "}
+                      <RichDocText
+                        text={formatAnswerDisplay(item.referenceResponse.trim())}
+                        onOpenRef={onOpenRefTarget}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : null}
 
-            {chosen != null && !moduleComplete ? (
-              <div className="confirm-block">
-                <button type="button" className="btn confirm-next" onClick={handleConfirmNext}>
-                  {isLast ? "Confirm and finish" : "Confirm and next"}
-                </button>
-                <p className="confirm-ack">
-                  By continuing, you confirm you have read the feedback above and understand which
-                  line matches the audit record for this question.
-                </p>
-              </div>
-            ) : null}
+              {chosen != null && !moduleComplete ? (
+                <div className="confirm-block">
+                  <button type="button" className="btn confirm-next" onClick={handleConfirmNext}>
+                    {isLast ? "Confirm and finish" : "Confirm and next"}
+                  </button>
+                  <p className="confirm-ack">
+                    By continuing, you confirm you have read the feedback above and understand which
+                    line matches the audit record for this question.
+                  </p>
+                </div>
+              ) : null}
 
-            {moduleComplete && isLast ? (
-              <div className="wizard-complete" role="status">
-                <p className="wizard-complete-title">You&apos;ve reached the end of this module.</p>
-                <p className="wizard-complete-sub">
-                  Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> below if you need a record.
-                </p>
-              </div>
-            ) : null}
+              {moduleComplete && isLast ? (
+                <div className="wizard-complete" role="status">
+                  <p className="wizard-complete-title">You&apos;ve reached the end of this module.</p>
+                  <p className="wizard-complete-sub">
+                    Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> below if you need a record.
+                  </p>
+                </div>
+              ) : null}
+            </div>
           </div>
         ) : null}
       </main>
