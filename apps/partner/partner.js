@@ -1522,12 +1522,12 @@ const TRAFFIC_CAPTIONS = {
 
 function cssCapacityGreen() {
   const v = getComputedStyle(document.documentElement).getPropertyValue('--capacity-green').trim();
-  return v || '#00D4B4';
+  return v || '#4FD1C5';
 }
 
 function hexToRgba(hex, alpha) {
   const m = /^#([0-9a-f]{6})$/i.exec((hex || '').trim());
-  if (!m) return `rgba(0,212,180,${alpha})`;
+  if (!m) return `rgba(79,209,197,${alpha})`;
   const n = parseInt(m[1], 16);
   const r = (n >> 16) & 255,
     g = (n >> 8) & 255,
@@ -1610,7 +1610,7 @@ function showToast(msg, ok) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  t.style.borderColor = ok ? 'rgba(0,212,180,0.4)' : 'rgba(255,45,107,0.45)';
+  t.style.borderColor = ok ? 'rgba(79,209,197,0.45)' : 'rgba(255,45,107,0.45)';
   setTimeout(() => t.classList.remove('show'), 2200);
 }
 
