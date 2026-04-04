@@ -28,6 +28,9 @@ function readPartnerRuntimeConfig() {
 const HARDCODED_PARTNER_SUPABASE_URL = 'https://mkncjjrtywalnmsypnic.supabase.co';
 const HARDCODED_PARTNER_SUPABASE_ANON_KEY = 'sb_publishable_zp8dPdWZThrTg_scOUevxA_O6A3n_NV';
 
+/** Email confirm, invite, and password reset links must land on the partner subdomain (Supabase redirect allowlist). */
+const PARTNER_AUTH_EMAIL_REDIRECT = 'https://partner.driftforgesystems.com';
+
 function getSupabaseConfig() {
   const hostname =
     typeof window !== 'undefined' && window.location && window.location.hostname
@@ -733,6 +736,139 @@ function hidePasswordRecoveryUi() {
     reset.hidden = true;
     reset.setAttribute('hidden', '');
   }
+  setLoginGateMode('signin');
+}
+
+/** When auth session becomes active from URL/email flows while the gate is still up, enter the dashboard. */
+function partnerPromoteSessionToDashboard(session) {
+  if (!session?.user || __dfPasswordRecoveryActive) return;
+  const gate = document.getElementById('login-gate');
+  if (!gate || gate.hidden) return;
+  localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+  const em = session.user.email;
+  if (em) localStorage.setItem(LS_PARTNER_EMAIL, em);
+  setPartnerHeaderLabel();
+  gate.hidden = true;
+  showToast('Partner session active', true);
+  goToHomeAfterLogin();
+}
+
+function setLoginGateMode(mode) {
+  const signin = document.getElementById('login-mode-signin');
+  const signup = document.getElementById('login-mode-signup');
+  const forgot = document.getElementById('login-mode-forgot');
+  const gate = document.getElementById('login-gate');
+  if (!signin || !signup || !forgot) return;
+  const m = mode === 'signup' || mode === 'forgot' ? mode : 'signin';
+  signin.hidden = m !== 'signin';
+  signup.hidden = m !== 'signup';
+  forgot.hidden = m !== 'forgot';
+  const labelledBy =
+    m === 'signup' ? 'signup-title' : m === 'forgot' ? 'forgot-title' : 'login-title';
+  if (gate) gate.setAttribute('aria-labelledby', labelledBy);
+}
+
+function setSignupAuthError(visible, message) {
+  const el = document.getElementById('signup-auth-error');
+  if (!el) return;
+  if (visible && message) {
+    el.textContent = message;
+    el.hidden = false;
+  } else {
+    el.textContent = '';
+    el.hidden = true;
+  }
+}
+
+function initPartnerSignupAndForgot() {
+  document.getElementById('login-show-signup')?.addEventListener('click', () => {
+    setSignupAuthError(false);
+    setLoginGateMode('signup');
+  });
+  document.getElementById('login-show-forgot')?.addEventListener('click', () => {
+    setLoginGateMode('forgot');
+    const le = document.getElementById('login-email');
+    const fe = document.getElementById('forgot-email');
+    if (le && fe && le.value) fe.value = le.value.trim();
+  });
+  document.getElementById('login-back-signin-from-signup')?.addEventListener('click', () => {
+    setSignupAuthError(false);
+    setLoginGateMode('signin');
+  });
+  document.getElementById('login-back-signin-from-forgot')?.addEventListener('click', () => setLoginGateMode('signin'));
+
+  document.getElementById('signup-btn')?.addEventListener('click', async () => {
+    setSignupAuthError(false);
+    const email = document.getElementById('signup-email')?.value.trim() || '';
+    const pass = document.getElementById('signup-pass')?.value || '';
+    const pass2 = document.getElementById('signup-pass2')?.value || '';
+    const ack = document.getElementById('signup-ack-partner')?.checked;
+    if (!ack || pass.length < 6 || pass !== pass2 || !email.includes('@')) {
+      showToast('Email, matching passwords (6+ characters), and attestation required');
+      return;
+    }
+    const client = getSupabaseClient();
+    if (!client) {
+      showToast('Partner auth unavailable');
+      return;
+    }
+    const btn = document.getElementById('signup-btn');
+    if (btn) btn.disabled = true;
+    const { data, error } = await client.auth.signUp({
+      email,
+      password: pass,
+      options: {
+        emailRedirectTo: PARTNER_AUTH_EMAIL_REDIRECT
+      }
+    });
+    if (btn) btn.disabled = false;
+    if (error) {
+      setSignupAuthError(true, error.message || 'Could not create account');
+      showToast(error.message || 'Could not create account');
+      return;
+    }
+    if (data.session) {
+      localStorage.setItem(LS_LOGIN_UNTIL, String(Date.now() + 24 * 60 * 60 * 1000));
+      if (data.user?.email) localStorage.setItem(LS_PARTNER_EMAIL, data.user.email);
+      setPartnerHeaderLabel();
+      const gate = document.getElementById('login-gate');
+      if (gate) gate.hidden = true;
+      showToast('Signed in', true);
+      goToHomeAfterLogin();
+      return;
+    }
+    showToast('Check your email to confirm, then sign in.', true);
+    setLoginGateMode('signin');
+  });
+
+  document.getElementById('forgot-send-btn')?.addEventListener('click', async () => {
+    const email = document.getElementById('forgot-email')?.value.trim() || '';
+    const msg = document.getElementById('forgot-msg');
+    if (!email.includes('@')) {
+      showToast('Enter a valid partner email');
+      return;
+    }
+    const sb = getSupabaseClient();
+    if (!sb) {
+      showToast('Partner auth unavailable');
+      return;
+    }
+    const btn = document.getElementById('forgot-send-btn');
+    if (btn) btn.disabled = true;
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: PARTNER_AUTH_EMAIL_REDIRECT
+    });
+    if (btn) btn.disabled = false;
+    if (error) {
+      showToast(error.message || 'Could not send reset email');
+      return;
+    }
+    if (msg) {
+      msg.textContent = 'If this email is registered, a reset link is on the way.';
+      msg.classList.add('show');
+    }
+    showToast('Reset link sent if account exists', true);
+  });
 }
 
 function initPasswordRecoveryAuthListener() {
@@ -741,8 +877,16 @@ function initPasswordRecoveryAuthListener() {
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') {
       showPasswordRecoveryUi();
+      void syncPartnerEconomicsFromSession(session);
+      return;
     }
     void syncPartnerEconomicsFromSession(session);
+    if (
+      session?.user &&
+      (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')
+    ) {
+      partnerPromoteSessionToDashboard(session);
+    }
   });
 }
 
@@ -1844,9 +1988,10 @@ function exportVaultCsv() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   loadPartnerPortalTheme();
+  /** Hash probe before auth listener so recovery links set __dfPasswordRecoveryActive before INITIAL_SESSION. */
+  probePasswordRecoveryFromUrl();
   initPasswordRecoveryAuthListener();
   initResetPasswordSaveButton();
-  probePasswordRecoveryFromUrl();
   await restoreSupabaseSessionUi();
   initEconomicsCalculatorUi();
   const sb0 = getSupabaseClient();
@@ -1857,6 +2002,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await syncPartnerEconomicsFromSession(null);
   }
   initLoginGate();
+  initPartnerSignupAndForgot();
   initPartnerAccountMenu();
   setPartnerHeaderLabel();
   initCapacityReadout();

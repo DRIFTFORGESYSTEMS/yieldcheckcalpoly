@@ -21,28 +21,77 @@
   <div class="login-card">
     <div class="logo-mark">DF</div>
     <div id="login-standard-section">
-      <h1 id="login-title">Partner access</h1>
-      <p class="login-sub">DRIFTFORGE Partner Command Center — authorized partners only.</p>
-      <div class="form-group" style="margin-bottom:12px">
-        <label class="form-label">Partner email</label>
-        <input type="email" id="login-email" class="form-input" placeholder="you@company.com" autocomplete="username">
+      <div id="login-mode-signin">
+        <h1 id="login-title">Partner access</h1>
+        <p class="login-sub">DRIFTFORGE Partner Command Center — authorized partners only.</p>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Partner email</label>
+          <input type="email" id="login-email" class="form-input" placeholder="you@company.com" autocomplete="username">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="login-ack-box">
+          <label>
+            <input type="checkbox" id="login-ack-partner">
+            <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
+          </label>
+        </div>
+        <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
+        <div class="login-auth-error-wrap">
+          <div id="login-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
+        <p class="login-note">Sign in with your partner Supabase account. Attestation required. Session is stored on this device.</p>
+        <p class="login-alt-actions">
+          <button type="button" class="login-link-btn" id="login-show-signup">Create partner account</button>
+          <span class="login-alt-sep" aria-hidden="true">·</span>
+          <button type="button" class="login-link-btn" id="login-show-forgot">Forgot password?</button>
+        </p>
       </div>
-      <div class="form-group" style="margin-bottom:12px">
-        <label class="form-label">Password</label>
-        <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+      <div id="login-mode-signup" hidden>
+        <h1 id="signup-title">Create partner account</h1>
+        <p class="login-sub">Confirm via email before full access. Redirects stay on the partner subdomain.</p>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Partner email</label>
+          <input type="email" id="signup-email" class="form-input" placeholder="you@company.com" autocomplete="email">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Password</label>
+          <input type="password" id="signup-pass" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Confirm password</label>
+          <input type="password" id="signup-pass2" class="form-input" placeholder="••••••••" autocomplete="new-password" minlength="6">
+        </div>
+        <div class="login-ack-box">
+          <label>
+            <input type="checkbox" id="signup-ack-partner">
+            <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
+          </label>
+        </div>
+        <div class="login-auth-error-wrap">
+          <div id="signup-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <button type="button" class="btn-primary" id="signup-btn" style="width:100%;margin-top:14px;justify-content:center">Create account</button>
+        <p class="login-alt-actions">
+          <button type="button" class="login-link-btn" id="login-back-signin-from-signup">Back to sign in</button>
+        </p>
       </div>
-      <div class="login-ack-box">
-        <label>
-          <input type="checkbox" id="login-ack-partner">
-          <span>I confirm I am an authorized DRIFTFORGE partner and will follow Company Bible intake and disclosure rules.</span>
-        </label>
+      <div id="login-mode-forgot" hidden>
+        <h1 id="forgot-title">Reset password</h1>
+        <p class="login-sub">We email a secure link. Open it on this device; you will land on partner.driftforgesystems.com to set a new password.</p>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Partner email</label>
+          <input type="email" id="forgot-email" class="form-input" placeholder="you@company.com" autocomplete="email">
+        </div>
+        <div id="forgot-msg" class="login-ack-ts" aria-live="polite"></div>
+        <button type="button" class="btn-primary" id="forgot-send-btn" style="width:100%;margin-top:14px;justify-content:center">Send reset link</button>
+        <p class="login-alt-actions">
+          <button type="button" class="login-link-btn" id="login-back-signin-from-forgot">Back to sign in</button>
+        </p>
       </div>
-      <div id="login-ack-ts" class="login-ack-ts" aria-live="polite"></div>
-      <div class="login-auth-error-wrap">
-        <div id="login-auth-error" class="login-auth-error" role="alert" aria-live="assertive" hidden></div>
-      </div>
-      <button type="button" class="btn-primary" id="login-btn" style="width:100%;margin-top:14px;justify-content:center">Enter command center</button>
-      <p class="login-note">Sign in with your partner Supabase account. Attestation required. Session is stored on this device.</p>
     </div>
     <div id="reset-password-section" class="reset-password-section" hidden>
       <h1 id="reset-password-title" class="reset-password-title">Set new password</h1>
