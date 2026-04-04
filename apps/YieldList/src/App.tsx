@@ -376,7 +376,7 @@ export default function App() {
                 {AUDIT_META.location} · {AUDIT_META.period} · {AUDIT_META.conductedNote}
               </p>
             </div>
-            <div className="hero-ref-row">
+            <div className="hero-ref-row" aria-label="Reference and export">
               <button
                 type="button"
                 className="btn secondary hero-ref-btn"
@@ -386,7 +386,7 @@ export default function App() {
                   setRefOpen(true);
                 }}
               >
-                FSMS doc
+                FSMS
               </button>
               <button
                 type="button"
@@ -397,7 +397,13 @@ export default function App() {
                   setRefOpen(true);
                 }}
               >
-                SOP GAP doc
+                SOP GAP
+              </button>
+              <button type="button" className="btn secondary hero-ref-btn" onClick={exportJson}>
+                Export JSON
+              </button>
+              <button type="button" className="btn secondary hero-ref-btn" onClick={() => window.print()}>
+                Print / PDF
               </button>
             </div>
           </div>
@@ -419,7 +425,8 @@ export default function App() {
       {inQuiz ? (
       <main className="main wizard-main">
         <p className="disclaimer disclaimer-compact">
-          Tap the line that matches the March 2026 audit. Top buttons open the full reference documents.
+          Select the line that matches the March 2026 audit record. Reference PDFs and export tools are in the
+          header.
         </p>
 
         {item ? (
@@ -525,7 +532,8 @@ export default function App() {
                 <div className="wizard-complete" role="status">
                   <p className="wizard-complete-title">You&apos;ve reached the end of this module.</p>
                   <p className="wizard-complete-sub">
-                    Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> below if you need a record.
+                    Use <strong>Export JSON</strong> or <strong>Print / PDF</strong> in the header if you need a
+                    record.
                   </p>
                 </div>
               ) : null}
@@ -536,18 +544,12 @@ export default function App() {
       ) : null}
 
       {inQuiz ? (
-      <footer className="toolbar">
+      <footer className="toolbar toolbar--audit">
         <button type="button" className="btn secondary" onClick={goPrev} disabled={safeStep <= 0}>
           Previous
         </button>
         <button type="button" className="btn secondary" onClick={clearAll}>
           Clear all
-        </button>
-        <button type="button" className="btn primary" onClick={exportJson}>
-          Export JSON
-        </button>
-        <button type="button" className="btn secondary" onClick={() => window.print()}>
-          Print / PDF
         </button>
       </footer>
       ) : null}
