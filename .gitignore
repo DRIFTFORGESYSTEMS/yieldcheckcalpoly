@@ -1,4 +1,5 @@
 # Root: never commit local env files (platform/apps have their own .gitignore too)
+/dist
 .env
 .env.local
 .env.*.local

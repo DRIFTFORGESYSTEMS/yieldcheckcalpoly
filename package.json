@@ -6,6 +6,6 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "npm --prefix apps/YieldList ci && npm --prefix apps/YieldList run build"
+    "build": "npm --prefix apps/YieldList ci && npm --prefix apps/YieldList run build && node scripts/sync-yieldlist-dist.js"
   }
 }
