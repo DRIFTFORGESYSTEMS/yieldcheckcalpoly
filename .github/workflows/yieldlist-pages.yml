@@ -1,0 +1,46 @@
+# YieldList / YieldCheck: do NOT use submodule checkout — apps/* submodules are private
+# and will fail on GitHub-hosted runners. If another workflow still fails on submodules,
+# edit it to add:   submodules: false   under actions/checkout@v4
+name: YieldList — build (no submodules)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/YieldList/**"
+      - ".github/workflows/yieldlist-pages.yml"
+  pull_request:
+    paths:
+      - "apps/YieldList/**"
+      - ".github/workflows/yieldlist-pages.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/YieldList
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/YieldList/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/YieldList/package-lock.json
+
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload dist (optional artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: yieldlist-dist
+          path: apps/YieldList/dist
