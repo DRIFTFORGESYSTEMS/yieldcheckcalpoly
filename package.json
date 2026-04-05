@@ -1,0 +1,11 @@
+{
+  "name": "driftforge-software-root",
+  "private": true,
+  "description": "Monorepo root: Cloudflare/Pages runs npm run build here — delegates to apps/YieldList.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm --prefix apps/YieldList ci && npm --prefix apps/YieldList run build"
+  }
+}
