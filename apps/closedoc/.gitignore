@@ -1,0 +1,4 @@
+# Ignore a full local clone; only track README + this file.
+*
+!.gitignore
+!README.md
