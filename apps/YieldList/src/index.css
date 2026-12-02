@@ -239,6 +239,16 @@ body {
   align-items: stretch;
 }
 
+.admin-welcome-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
 .admin-login-card {
   width: 100%;
   background: var(--surface);
@@ -599,7 +609,20 @@ body {
   color: var(--danger);
 }
 
-.profile-submit { margin-top: 0.25rem; }
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+
+.profile-submit { margin-top: 0; }
+
+.profile-test-btn {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 0.45rem 0.85rem;
+}
 
 /* ─── Hero / quiz header ─── */
 .hero {

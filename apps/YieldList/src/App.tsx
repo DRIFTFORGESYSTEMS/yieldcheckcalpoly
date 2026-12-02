@@ -378,9 +378,25 @@ export default function App() {
                 />
               </label>
               {profileError ? <p className="profile-error">{profileError}</p> : null}
-              <button type="submit" className="btn confirm-next profile-submit">
-                Continue to module
-              </button>
+              <div className="profile-actions">
+                <button type="submit" className="btn confirm-next profile-submit">
+                  Continue to module
+                </button>
+                <button
+                  type="button"
+                  className="btn secondary profile-test-btn"
+                  onClick={() => {
+                    setProfileError(null);
+                    setProfileDraft({
+                      name: "Test Tester",
+                      email: "tester@example.com",
+                      phone: "555-0199",
+                    });
+                  }}
+                >
+                  Fill test details
+                </button>
+              </div>
             </form>
           </div>
         </main>

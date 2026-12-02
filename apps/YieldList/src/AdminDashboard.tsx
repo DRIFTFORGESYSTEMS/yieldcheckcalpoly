@@ -218,6 +218,7 @@ export function AdminDashboard({ onClose }: Props) {
           </div>
         ) : (
           <div className="admin-dashboard-center admin-dashboard-center-wide">
+            <h2 className="admin-welcome-title">{session.displayName}</h2>
             <p className="admin-dashboard-lead">
               Signed in as <strong>{session.displayName}</strong> ({session.role}). Roster and completions are
               stored on <strong>this browser only</strong>. Other devices keep separate lists unless you add a

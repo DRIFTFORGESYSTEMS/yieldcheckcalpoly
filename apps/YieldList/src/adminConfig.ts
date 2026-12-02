@@ -21,14 +21,14 @@ export const ADMIN_ACCOUNTS: AdminAccount[] = [
     username: "spencer",
     displayName: "Spencer Bray",
     role: "Food Safety Consultant",
-    pin: readEnvPin(import.meta.env.VITE_YIELDLIST_SPENCER_PIN, "4821"),
+    pin: readEnvPin(import.meta.env.VITE_YIELDLIST_SPENCER_PIN, "2026"),
   },
   {
     id: "kathleen",
     username: "kathleen",
     displayName: "Kathleen Blakistone",
     role: "Operations Supervisor",
-    pin: readEnvPin(import.meta.env.VITE_YIELDLIST_KATHLEEN_PIN, "7394"),
+    pin: readEnvPin(import.meta.env.VITE_YIELDLIST_KATHLEEN_PIN, "2026"),
   },
 ];
 
