@@ -156,6 +156,7 @@ export default function App() {
   const [refJumpGen, setRefJumpGen] = useState(0);
   const [adminOpen, setAdminOpen] = useState(false);
   const completionLoggedRef = useRef(false);
+  const wizardMainRef = useRef<HTMLElement>(null);
 
   const openRef = useCallback((bundle: ReferenceBundle, anchor: string) => {
     setRefBundle(bundle);
@@ -214,6 +215,7 @@ export default function App() {
   useEffect(() => {
     setModuleComplete(false);
     completionLoggedRef.current = false;
+    wizardMainRef.current?.scrollTo({ top: 0 });
   }, [safeStep]);
 
   useEffect(() => {
@@ -308,7 +310,7 @@ export default function App() {
 
   return (
     <div className={`app${!inQuiz && !adminOpen ? " app--profile-pad" : ""}`}>
-      {adminEnabled ? (
+      {adminEnabled && !inQuiz ? (
         <button
           type="button"
           className="app-admin-entry"
@@ -321,6 +323,14 @@ export default function App() {
       {!inQuiz ? (
         <main className="main profile-main">
           <div className="profile-card">
+            <div className="profile-brand">
+              <img
+                src="/cpp-logo.png"
+                alt="Cal Poly Pomona"
+                className="profile-brand-logo"
+              />
+              <span className="profile-brand-ranch">Cal Poly Pomona Farm - Spadra Ranch</span>
+            </div>
             <p className="eyebrow profile-eyebrow">Before you begin</p>
             <h1 className="profile-title">Your details</h1>
             <p className="profile-lead">
@@ -381,8 +391,17 @@ export default function App() {
         <div className="hero-inner">
           <div className="hero-top-row">
             <div className="hero-top-main">
-              <p className="eyebrow">Internal audit checklist</p>
-              <h1 className="hero-title">{AUDIT_META.title}</h1>
+              <div className="hero-brand-row">
+                <img
+                  src="/cpp-seal.webp"
+                  alt="Cal Poly Pomona Seal"
+                  className="hero-seal"
+                />
+                <div className="hero-brand-text">
+                  <p className="eyebrow">Cal Poly Pomona Farm - Spadra Ranch</p>
+                  <h1 className="hero-title">{AUDIT_META.title}</h1>
+                </div>
+              </div>
               <p className="hero-sub">
                 {AUDIT_META.location} · {AUDIT_META.period} · {AUDIT_META.conductedNote}
               </p>
@@ -410,6 +429,15 @@ export default function App() {
               >
                 SOP GAP doc
               </button>
+              {adminEnabled ? (
+                <button
+                  type="button"
+                  className="btn secondary hero-ref-btn hero-admin-btn"
+                  onClick={() => setAdminOpen(true)}
+                >
+                  Admin
+                </button>
+              ) : null}
             </div>
           </div>
           <div className="progress-wrap" aria-label="Question progress">
@@ -428,7 +456,7 @@ export default function App() {
       ) : null}
 
       {inQuiz ? (
-      <main className="main wizard-main">
+      <main ref={wizardMainRef} className="main wizard-main">
 
         {item ? (
           <div className="wizard-card">

@@ -41,7 +41,7 @@ export interface MimicOption {
 type Op = (s: string) => string;
 
 const OPS: Op[] = [
-  (s) => s.replace(/\bJavier Zendejas\b/g, "Maria Lopez"),
+  (s) => s.replace(/\bKathleen Blakistone\b/g, "Maria Lopez"),
   (s) => s.replace(/\bSpencer Bray\b/g, "Jordan Kim"),
   (s) => s.replace(/\bOperations Supervisor\b/g, "Warehouse Lead"),
   (s) => s.replace(/\bPrimus Labs\b/g, "Eurofins Food Assurance"),

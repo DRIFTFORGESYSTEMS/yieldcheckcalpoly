@@ -21,6 +21,12 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
+function normalizeOrganizationText(s) {
+  return String(s)
+    .replace(/\bZendejas\s+Farms\b/gi, "Cal Poly Pomona Farm - Spadra Ranch")
+    .replace(/\bJavier\s+Zendejas\b/gi, "Kathleen Blakistone");
+}
+
 /** Anchor id used in-app (matches docLinks.ts). */
 function fsmsAnchorFromFilename(name) {
   const range = name.match(/^SOP FSMS (\d+\.\d+-\d+\.\d+)/i);
@@ -120,7 +126,7 @@ async function buildBundle(dir, kind) {
 
   for (const item of ok) {
     try {
-      const html = await extractOfficeFile(item.path);
+      const html = normalizeOrganizationText(await extractOfficeFile(item.path));
       if (!html.trim()) {
         sections.push({
           id: item.id,

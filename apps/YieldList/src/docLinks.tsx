@@ -131,46 +131,61 @@ export function extractDocRefsFromMeta(subtitle?: string, title?: string): DocNa
   return dedupeNavTargets(found);
 }
 
-/** Exact question-level fallback links for rows whose wording does not name the SOP directly. */
-const ITEM_FALLBACK_DOC: Record<string, DocNavTarget> = {
-  m1: { bundle: "fsms", anchor: "fsms-1-1", label: "SOP FSMS 1.1" },
-  m2: { bundle: "fsms", anchor: "fsms-1-2", label: "SOP FSMS 1.2" },
-  m3: { bundle: "fsms", anchor: "fsms-1-3", label: "SOP FSMS 1.3" },
-  m4: { bundle: "fsms", anchor: "fsms-1-4", label: "SOP FSMS 1.4" },
-  m5: { bundle: "fsms", anchor: "fsms-1-5", label: "SOP FSMS 1.5" },
-  d1: { bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" },
-  d2: { bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" },
-  d3: { bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" },
-  d4: { bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" },
-  d5: { bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" },
-  s1: { bundle: "fsms", anchor: "fsms-3-1-3-2", label: "SOP FSMS 3.1-3.2" },
-  s2: { bundle: "fsms", anchor: "fsms-3-1-3-2", label: "SOP FSMS 3.1-3.2" },
-  s3: { bundle: "fsms", anchor: "fsms-3-3", label: "SOP FSMS 3.3" },
-  s4: { bundle: "fsms", anchor: "fsms-3-3", label: "SOP FSMS 3.3" },
-  a1: { bundle: "fsms", anchor: "fsms-4-1", label: "SOP FSMS 4.1" },
-  a2: { bundle: "fsms", anchor: "fsms-4-2", label: "SOP FSMS 4.2" },
-  a3: { bundle: "fsms", anchor: "fsms-4-2", label: "SOP FSMS 4.2" },
-  a4: { bundle: "fsms", anchor: "fsms-4-4", label: "SOP FSMS 4.4" },
-  e1: { bundle: "fsms", anchor: "fsms-4-4", label: "SOP FSMS 4.4" },
-  p1: { bundle: "fsms", anchor: "fsms-5-3", label: "SOP FSMS 5.3" },
-  p2: { bundle: "fsms", anchor: "fsms-5-3", label: "SOP FSMS 5.3" },
-  p3: { bundle: "fsms", anchor: "fsms-5-1", label: "SOP FSMS 5.1" },
-  p4: { bundle: "fsms", anchor: "fsms-5-5", label: "SOP FSMS 5.5" },
-  u1: { bundle: "fsms", anchor: "fsms-6-3", label: "SOP FSMS 6.3" },
-  u2: { bundle: "fsms", anchor: "fsms-6-1", label: "SOP FSMS 6.1" },
-  u3: { bundle: "fsms", anchor: "fsms-6-1", label: "SOP FSMS 6.1" },
-  u4: { bundle: "fsms", anchor: "fsms-6-3", label: "SOP FSMS 6.3" },
-  t1: { bundle: "fsms", anchor: "fsms-7-1", label: "SOP FSMS 7.1" },
-  t2: { bundle: "fsms", anchor: "fsms-7-2", label: "SOP FSMS 7.2" },
-  t3: { bundle: "fsms", anchor: "fsms-7-2", label: "SOP FSMS 7.2" },
-  f1: { bundle: "fsms", anchor: "fsms-8-1", label: "SOP FSMS 8.1" },
-  f2: { bundle: "gap", anchor: "gap-6-0", label: "SOP GAP 6.0" },
-  f3: { bundle: "gap", anchor: "gap-6-0", label: "SOP GAP 6.0" },
-  f4: { bundle: "fsms", anchor: "fsms-8-4", label: "SOP FSMS 8.4" },
-  f5: { bundle: "gap", anchor: "gap-6-0", label: "SOP GAP 6.0" },
+const ITEM_FALLBACK_DOCS: Record<string, DocNavTarget[]> = {
+  m1: [{ bundle: "fsms", anchor: "fsms-1-1", label: "SOP FSMS 1.1" }],
+  m2: [{ bundle: "fsms", anchor: "fsms-1-2", label: "SOP FSMS 1.2" }],
+  m3: [{ bundle: "fsms", anchor: "fsms-1-3", label: "SOP FSMS 1.3" }],
+  m4: [{ bundle: "fsms", anchor: "fsms-1-4", label: "SOP FSMS 1.4" }],
+  m5: [{ bundle: "fsms", anchor: "fsms-1-5", label: "SOP FSMS 1.5" }],
+  m6: [
+    { bundle: "fsms", anchor: "fsms-1-5", label: "SOP FSMS 1.5" },
+    { bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" },
+  ],
+  d1: [{ bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" }],
+  d2: [{ bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" }],
+  d3: [{ bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" }],
+  d4: [{ bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" }],
+  d5: [{ bundle: "fsms", anchor: "fsms-2-1", label: "SOP FSMS 2.1" }],
+  s1: [{ bundle: "fsms", anchor: "fsms-3-1-3-2", label: "SOP FSMS 3.1-3.2" }],
+  s2: [{ bundle: "fsms", anchor: "fsms-3-1-3-2", label: "SOP FSMS 3.1-3.2" }],
+  s3: [{ bundle: "fsms", anchor: "fsms-3-3", label: "SOP FSMS 3.3" }],
+  s4: [{ bundle: "fsms", anchor: "fsms-3-3", label: "SOP FSMS 3.3" }],
+  a1: [{ bundle: "fsms", anchor: "fsms-4-1", label: "SOP FSMS 4.1" }],
+  a2: [{ bundle: "fsms", anchor: "fsms-4-2", label: "SOP FSMS 4.2" }],
+  a3: [
+    { bundle: "fsms", anchor: "fsms-1-5", label: "SOP FSMS 1.5" },
+    { bundle: "fsms", anchor: "fsms-4-2", label: "SOP FSMS 4.2" },
+  ],
+  a4: [{ bundle: "fsms", anchor: "fsms-4-4", label: "SOP FSMS 4.4" }],
+  e1: [{ bundle: "fsms", anchor: "fsms-4-4", label: "SOP FSMS 4.4" }],
+  p1: [{ bundle: "fsms", anchor: "fsms-5-3", label: "SOP FSMS 5.3" }],
+  p2: [{ bundle: "fsms", anchor: "fsms-5-3", label: "SOP FSMS 5.3" }],
+  p3: [{ bundle: "fsms", anchor: "fsms-5-1", label: "SOP FSMS 5.1" }],
+  p4: [{ bundle: "fsms", anchor: "fsms-5-5", label: "SOP FSMS 5.5" }],
+  u1: [{ bundle: "fsms", anchor: "fsms-6-3", label: "SOP FSMS 6.3" }],
+  u2: [{ bundle: "fsms", anchor: "fsms-6-1", label: "SOP FSMS 6.1" }],
+  u3: [{ bundle: "fsms", anchor: "fsms-6-1", label: "SOP FSMS 6.1" }],
+  u4: [
+    { bundle: "fsms", anchor: "fsms-6-3", label: "SOP FSMS 6.3" },
+    { bundle: "fsms", anchor: "fsms-6-1", label: "SOP FSMS 6.1" },
+  ],
+  l1: [
+    { bundle: "fsms", anchor: "fsms-6-1", label: "SOP FSMS 6.1" },
+    { bundle: "gap", anchor: "gap-3-0", label: "SOP GAP 3.0" },
+  ],
+  t1: [
+    { bundle: "fsms", anchor: "fsms-7-1", label: "SOP FSMS 7.1" },
+    { bundle: "fsms", anchor: "fsms-7-1a", label: "SOP FSMS 7.1a" },
+  ],
+  t2: [{ bundle: "fsms", anchor: "fsms-7-2", label: "SOP FSMS 7.2" }],
+  t3: [{ bundle: "fsms", anchor: "fsms-7-2", label: "SOP FSMS 7.2" }],
+  f1: [{ bundle: "fsms", anchor: "fsms-8-1", label: "SOP FSMS 8.1" }],
+  f2: [{ bundle: "gap", anchor: "gap-6-0", label: "SOP GAP 6.0" }],
+  f3: [{ bundle: "gap", anchor: "gap-6-0", label: "SOP GAP 6.0" }],
+  f4: [{ bundle: "fsms", anchor: "fsms-8-4", label: "SOP FSMS 8.4" }],
+  f5: [{ bundle: "gap", anchor: "gap-6-0", label: "SOP GAP 6.0" }],
 };
 
-/** All document links for a checklist row (body + headings + answer option text). */
 export function extractDocRefsForItem(
   prompt: string,
   referenceResponse: string,
@@ -179,9 +194,22 @@ export function extractDocRefsForItem(
   itemId?: string
 ): DocNavTarget[] {
   const fromBody = extractDocRefsFromText(`${prompt}\n${referenceResponse}`);
+  if (fromBody.length > 0) {
+    if (itemId === "t1") {
+      const extra = toExistingNav("fsms", "fsms-7-1a", "SOP FSMS 7.1a");
+      return dedupeNavTargets(extra ? [...fromBody, extra] : fromBody);
+    }
+    return dedupeNavTargets(fromBody);
+  }
+  const fallbacks = itemId ? ITEM_FALLBACK_DOCS[itemId] : undefined;
+  if (fallbacks && fallbacks.length > 0) {
+    return dedupeNavTargets(
+      fallbacks
+        .map((t) => toExistingNav(t.bundle, t.anchor, t.label))
+        .filter((t): t is DocNavTarget => t !== null)
+    );
+  }
   const fromMeta = extractDocRefsFromMeta(sectionSubtitle, sectionTitle);
-  if (fromBody.length > 0) return dedupeNavTargets([...fromBody, ...fromMeta]);
-  if (itemId && ITEM_FALLBACK_DOC[itemId]) return [ITEM_FALLBACK_DOC[itemId]!];
   if (fromMeta.length > 0) return fromMeta;
   return [];
 }

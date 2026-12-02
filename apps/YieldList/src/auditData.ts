@@ -37,7 +37,7 @@ export const SECTIONS: AuditSection[] = [
         prompt:
           "Food safety / FSMS policy is documented, current, and signed by responsible management.",
         referenceResponse:
-          "Yes, there is a documented policy, signed by Javier Zendejas, Operations Supervisor.",
+          "Yes, there is a documented policy, signed by Kathleen Blakistone, Operations Supervisor.",
       },
       {
         id: "m2",

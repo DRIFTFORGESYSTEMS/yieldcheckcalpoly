@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { YIELDLIST_ADMIN_PIN } from "./adminConfig";
+import {
+  ADMIN_ACCOUNTS,
+  authenticateAdmin,
+  type AdminAccount,
+  type AdminAccountId,
+} from "./adminConfig";
 import {
   clearAdminLocalData,
   loadCompletions,
@@ -8,21 +13,51 @@ import {
   type RosterEntry,
 } from "./adminStorage";
 
-const ADMIN_SESS_UNTIL = "yieldlist-admin-until";
+const ADMIN_SESSION_KEY = "yieldlist-admin-session-v2";
 
-function isAdminSessionValid(): boolean {
-  const v = sessionStorage.getItem(ADMIN_SESS_UNTIL);
-  if (!v) return false;
-  const t = parseInt(v, 10);
-  return Number.isFinite(t) && Date.now() < t;
+type AdminSession = {
+  accountId: AdminAccountId;
+  displayName: string;
+  role: string;
+  expiresAt: number;
+};
+
+function readAdminSession(): AdminSession | null {
+  try {
+    const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AdminSession>;
+    if (
+      !parsed ||
+      (parsed.accountId !== "spencer" && parsed.accountId !== "kathleen") ||
+      typeof parsed.displayName !== "string" ||
+      typeof parsed.role !== "string" ||
+      typeof parsed.expiresAt !== "number" ||
+      !Number.isFinite(parsed.expiresAt) ||
+      Date.now() >= parsed.expiresAt
+    ) {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      return null;
+    }
+    return parsed as AdminSession;
+  } catch {
+    return null;
+  }
 }
 
-function grantAdminSession(): void {
-  sessionStorage.setItem(ADMIN_SESS_UNTIL, String(Date.now() + 8 * 3600 * 1000));
+function grantAdminSession(account: AdminAccount): AdminSession {
+  const session: AdminSession = {
+    accountId: account.id,
+    displayName: account.displayName,
+    role: account.role,
+    expiresAt: Date.now() + 8 * 3600 * 1000,
+  };
+  sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+  return session;
 }
 
 function revokeAdminSession(): void {
-  sessionStorage.removeItem(ADMIN_SESS_UNTIL);
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
 }
 
 function formatTime(iso: string): string {
@@ -43,11 +78,17 @@ type Props = {
 };
 
 export function AdminDashboard({ onClose }: Props) {
-  const [authed, setAuthed] = useState(() => isAdminSessionValid());
+  const [session, setSession] = useState<AdminSession | null>(() => readAdminSession());
+  const [selectedId, setSelectedId] = useState<AdminAccountId>("spencer");
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
   const [roster, setRoster] = useState<RosterEntry[]>([]);
   const [completions, setCompletions] = useState<CompletionRecord[]>([]);
+
+  const selectedAccount = useMemo(
+    () => ADMIN_ACCOUNTS.find((a) => a.id === selectedId) ?? ADMIN_ACCOUNTS[0]!,
+    [selectedId]
+  );
 
   const refresh = useCallback(() => {
     setRoster(loadRosterList());
@@ -55,7 +96,7 @@ export function AdminDashboard({ onClose }: Props) {
   }, []);
 
   useEffect(() => {
-    setAuthed(isAdminSessionValid());
+    setSession(readAdminSession());
     refresh();
     const id = window.setInterval(refresh, 4000);
     return () => window.clearInterval(id);
@@ -68,21 +109,22 @@ export function AdminDashboard({ onClose }: Props) {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin === YIELDLIST_ADMIN_PIN) {
+    const matched = authenticateAdmin(selectedId, pin);
+    if (matched) {
       setPinError(null);
-      grantAdminSession();
-      setAuthed(true);
+      setSession(grantAdminSession(matched));
       setPin("");
       refresh();
     } else {
-      setPinError("Incorrect PIN.");
+      setPinError(`Incorrect passcode for ${selectedAccount.displayName}.`);
     }
   };
 
   const handleLogout = () => {
     revokeAdminSession();
-    setAuthed(false);
+    setSession(null);
     setPin("");
+    setPinError(null);
   };
 
   const handleClearData = () => {
@@ -101,7 +143,19 @@ export function AdminDashboard({ onClose }: Props) {
     <div className="admin-dashboard" role="application" aria-label="Administration">
       <header className="admin-dashboard-header">
         <div className="admin-dashboard-header-inner">
-          <h1 className="admin-dashboard-brand">Administration</h1>
+          <div className="admin-dashboard-brand-wrap">
+            <img
+              src="/cpp-seal.webp"
+              alt="Cal Poly Pomona Seal"
+              className="admin-brand-seal"
+            />
+            <h1 className="admin-dashboard-brand">Administration</h1>
+            {session ? (
+              <span className="admin-dashboard-user-pill">
+                {session.displayName} · {session.role}
+              </span>
+            ) : null}
+          </div>
           <button type="button" className="btn admin-dashboard-back-btn admin-dash-btn" onClick={onClose}>
             Back to training
           </button>
@@ -109,32 +163,65 @@ export function AdminDashboard({ onClose }: Props) {
       </header>
 
       <div className="admin-dashboard-body">
-        {!authed ? (
+        {!session ? (
           <div className="admin-dashboard-center">
-            <p className="admin-dashboard-tagline">Sign in to view learner activity on this device</p>
-            <form className="admin-login-form" onSubmit={handleLogin}>
-              <label className="admin-login-label">
-                <span>PIN</span>
-                <input
-                  type="password"
-                  className="admin-login-input"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  autoComplete="current-password"
-                  placeholder="Enter admin PIN"
-                />
-              </label>
-              {pinError ? <p className="admin-login-error">{pinError}</p> : null}
-              <button type="submit" className="btn primary admin-dash-btn">
-                Sign in
-              </button>
-            </form>
+            <div className="admin-login-card">
+              <img
+                src="/cpp-logo.png"
+                alt="Cal Poly Pomona"
+                className="admin-login-logo"
+              />
+              <p className="admin-login-eyebrow">Authorized Access</p>
+              <h2 className="admin-login-title">Admin Sign In</h2>
+              <p className="admin-dashboard-tagline">
+                Select your administrator profile and enter your passcode to view learner activity on this device.
+              </p>
+              <form className="admin-login-form" onSubmit={handleLogin}>
+                <div className="admin-account-picker" role="radiogroup" aria-label="Administrator account">
+                  {ADMIN_ACCOUNTS.map((account) => {
+                    const active = account.id === selectedId;
+                    return (
+                      <button
+                        key={account.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`admin-account-option${active ? " admin-account-option-active" : ""}`}
+                        onClick={() => {
+                          setSelectedId(account.id);
+                          setPinError(null);
+                        }}
+                      >
+                        <span className="admin-account-name">{account.displayName}</span>
+                        <span className="admin-account-role">{account.role}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="admin-login-label">
+                  <span>Passcode for {selectedAccount.displayName}</span>
+                  <input
+                    type="password"
+                    className="admin-login-input"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value)}
+                    autoComplete="current-password"
+                    placeholder="Enter passcode"
+                  />
+                </label>
+                {pinError ? <p className="admin-login-error">{pinError}</p> : null}
+                <button type="submit" className="btn primary admin-login-submit">
+                  Sign in as {selectedAccount.displayName}
+                </button>
+              </form>
+            </div>
           </div>
         ) : (
           <div className="admin-dashboard-center admin-dashboard-center-wide">
             <p className="admin-dashboard-lead">
-              Roster and completions are stored on <strong>this browser only</strong>. Other devices keep
-              separate lists unless you add a server later.
+              Signed in as <strong>{session.displayName}</strong> ({session.role}). Roster and completions are
+              stored on <strong>this browser only</strong>. Other devices keep separate lists unless you add a
+              server later.
             </p>
 
             <div className="admin-dash-actions">

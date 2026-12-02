@@ -1,8 +1,42 @@
-/**
- * Admin PIN is public if set via VITE_* (bundled). Default `0000` for training;
- * set VITE_YIELDLIST_ADMIN_PIN to override. Use server-backed admin when you need real security.
- */
-const fromEnv = (import.meta.env.VITE_YIELDLIST_ADMIN_PIN as string | undefined)?.trim();
-export const YIELDLIST_ADMIN_PIN = fromEnv && fromEnv.length > 0 ? fromEnv : "0000";
+export type AdminAccountId = "spencer" | "kathleen";
+
+export type AdminAccount = {
+  id: AdminAccountId;
+  username: string;
+  displayName: string;
+  role: string;
+  pin: string;
+};
+
+function readEnvPin(value: unknown, fallback: string): string {
+  if (typeof value === "string" && value.trim().length > 0) {
+    return value.trim();
+  }
+  return fallback;
+}
+
+export const ADMIN_ACCOUNTS: AdminAccount[] = [
+  {
+    id: "spencer",
+    username: "spencer",
+    displayName: "Spencer Bray",
+    role: "Food Safety Consultant",
+    pin: readEnvPin(import.meta.env.VITE_YIELDLIST_SPENCER_PIN, "4821"),
+  },
+  {
+    id: "kathleen",
+    username: "kathleen",
+    displayName: "Kathleen Blakistone",
+    role: "Operations Supervisor",
+    pin: readEnvPin(import.meta.env.VITE_YIELDLIST_KATHLEEN_PIN, "7394"),
+  },
+];
+
+export function authenticateAdmin(accountId: AdminAccountId, passcode: string): AdminAccount | null {
+  const account = ADMIN_ACCOUNTS.find((entry) => entry.id === accountId);
+  if (!account) return null;
+  if (passcode.trim() !== account.pin) return null;
+  return account;
+}
 
 export const adminEnabled = true;
