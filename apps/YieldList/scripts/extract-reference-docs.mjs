@@ -24,7 +24,9 @@ function escapeHtml(s) {
 function normalizeOrganizationText(s) {
   return String(s)
     .replace(/\bZendejas\s+Farms\b/gi, "Cal Poly Pomona Farm - Spadra Ranch")
-    .replace(/\bJavier\s+Zendejas\b/gi, "Kathleen Blakistone");
+    .replace(/\bJavier\s+Zendejas\b/gi, "Kathleen Blakistone")
+    .replace(/\bSpencer\s+Bray\b/gi, "Kathleen Blakistone")
+    .replace(/\bCoachella\b/gi, "Spadra");
 }
 
 /** Anchor id used in-app (matches docLinks.ts). */

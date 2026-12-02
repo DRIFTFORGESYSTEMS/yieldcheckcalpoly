@@ -21,9 +21,9 @@ export interface AuditSection {
 
 export const AUDIT_META = {
   title: "Module 1 Internal Audit",
-  location: "Coachella",
-  period: "March 2026",
-  conductedNote: "Conducted 3/25/26 · Spencer Bray",
+  location: "Spadra",
+  period: "December 2026",
+  conductedNote: "Conducted 12/2/26 · Kathleen Blakistone",
 };
 
 export const SECTIONS: AuditSection[] = [
@@ -100,7 +100,7 @@ export const SECTIONS: AuditSection[] = [
       {
         id: "d5",
         prompt: "Records and test results are reviewed and signed off by authorized personnel.",
-        referenceResponse: "Yes, records and test results are signed off by Spencer Bray.",
+        referenceResponse: "Yes, records and test results are signed off by Kathleen Blakistone.",
       },
     ],
   },

@@ -13,7 +13,7 @@ import { extractDocRefsForItem, RichDocText, type DocNavTarget } from "./docLink
 import { ReferencePanel } from "./ReferencePanel";
 import type { ReferenceBundle } from "./referenceSources";
 
-const STORAGE_KEY = "yieldlist-module1-coachella-2026-v6";
+const STORAGE_KEY = "yieldlist-module1-spadra-2026-v6";
 
 export type LearnerProfile = {
   name: string;
@@ -145,7 +145,7 @@ export default function App() {
     });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "module1-audit-coachella-2026.json";
+    a.download = "module1-audit-spadra-2026.json";
     a.click();
     URL.revokeObjectURL(a.href);
   }, [answers, correctCount, answered, safeStep, profile]);
