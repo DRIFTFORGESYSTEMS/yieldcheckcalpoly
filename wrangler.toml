@@ -1,5 +1,5 @@
-# Cloudflare Pages: build output lives under apps/YieldList (Vite default).
-# Match `name` to your Pages project slug if required by the dashboard.
-name = "yieldcheck"
+name = "yieldcheckcalpoly"
 compatibility_date = "2025-04-05"
-pages_build_output_dir = "apps/YieldList/dist"
+
+[assets]
+directory = "./dist"
